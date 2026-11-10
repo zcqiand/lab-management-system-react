@@ -1,4 +1,4 @@
-# 流程与功能对齐 — 建筑工程实验室管理系统React前端
+# 流程对齐（Flow → Function） — lab-management-system-react
 
 > 人填、人评审。机器只检查引用的功能 ID 是否存在。
 > 评审时把流程图投出来，逐行念「这一步靠哪些功能完成」。念不出来的行，
@@ -28,65 +28,6 @@ flowchart TD
 
 | 功能 ID | 为什么合法 |
 |---|---|
-| M01.F04.I01 | 动态菜单下发（前端静态 MENU_TREE；旧 SSR/CSR mix 时不再需要服务端 /auth/menus 轮询） |
-| M01.F04.I02 | 动态权限集；路由守卫前置 (M01.F04.I03) |
-| M01.F04.I03 | 客户端路由守卫（无 token 时跳 /login） |
-| M01.F05.I02 | axios 拦截器：在 baseURL = getBaseUrl() 上自动跑；注入 Bearer token |
-| M01.F05.I03 | SSO OAuth 2.0 授权码流：lab /login 无回调 → GET authorize 跳 saas → saas 回跳带 ?code=&state= → POST sso/callback（grant_type=authorization_code，client_secret 仅后端持）→ lab 后端用 saas id_token 解身份 + 签自家 JWT |
-| M01.F05.I04 | 登出：侧栏 logout 按钮 → POST /api/auth/logout |
-| M02.F01.I01 | 合同管理是上游资源池，所有接样单通过 contractId 引用；不参与流程转换 |
-| M02.F01.I02 | 同上（合同新建/编辑） |
-| M02.F01.I03 | 同上（合同删除；与试验流程解耦） |
-| M03.F01.I01 | 试验流程 S01 接样 — 列表 |
-| M03.F01.I02 | 试验流程 S01 接样 — 新建/编辑 |
-| M03.F01.I03 | 试验流程 S01 接样 — 删除 |
-| M03.F01.I04 | 试验流程 S01 接样 — 提交（receiving → submitted） |
-| M03.F01.I07 | 试验流程 S01 接样 — ext 字段补录（接样收完字段后再扩） |
-| M03.F02.I01 | 试验流程 S02 任务分配 — 列表 |
-| M03.F02.I02 | 试验流程 S02 任务分配 — 安排/编辑 assignee |
-| M03.F03.I01 | 试验流程 S03 数据录入 — page header 多 endpoint 拉取 |
-| M03.F03.I02 | 试验流程 S03 数据录入 — 弹窗内 保存（创建/更新 test_records） |
-| M03.F03.I03 | 试验流程 S03 数据录入 — verdict 改判（本地状态，进入 M03.F03.I02 save 时落库） |
-| M03.F05.I01 | 试验流程 S04 报告审核 — 队列 |
-| M03.F05.I02 | 试验流程 S04 报告审核 — 批量 通过/退回 |
-| M03.F06.I01 | 试验流程 S05 报告批准 — 队列 |
-| M03.F06.I02 | 试验流程 S05 报告批准 — 批量 通过/退回 |
-| M03.F07.I01 | 试验流程 S06 报告发放 — 队列 |
-| M03.F07.I02 | 试验流程 S06 报告发放 — 批量 发放/退回 |
-| M03.F08.I01 | 试验流程 S07 报告归档 — 队列 |
-| M03.F08.I02 | 试验流程 S07 报告归档 — 批量 归档完成/退回 |
-| M03.F09.I01 | 试验流程 S08 详情查看 — 详情 card |
-| M03.F09.I02 | 试验流程 S08 详情查看 — 流程历史 card |
-| M03.F09.I03 | 试验流程 S08 详情查看 — 报告预览 button |
-| M04.F06.I01 | M04 字典维护 — 型号 list（FLOW-02 S01） |
-| M04.F06.I02 | M04 字典维护 — 型号 新建/编辑（FLOW-02 S02 + S04） |
-| M04.F06.I04 | M04 字典维护 — 型号 删除（FLOW-02 S05） |
-| M04.F07.I01 | M04 字典维护 — 规格 list（FLOW-02 S01） |
-| M04.F07.I02 | M04 字典维护 — 规格 新建/编辑（FLOW-02 S02 + S04） |
-| M04.F07.I04 | M04 字典维护 — 规格 删除（FLOW-02 S05） |
-| M04.F08.I01 | M04 字典维护 — 等级 list（FLOW-02 S01） |
-| M04.F08.I02 | M04 字典维护 — 等级 新建/编辑（FLOW-02 S02 + S04） |
-| M04.F08.I04 | M04 字典维护 — 等级 删除（FLOW-02 S05） |
-| M04.F09.I01 | M04 字典维护 — 牌号 list（FLOW-02 S01） |
-| M04.F09.I02 | M04 字典维护 — 牌号 新建/编辑（FLOW-02 S02 + S04） |
-| M04.F09.I03 | M04 字典维护 — 牌号 删除（FLOW-02 S05） |
-| M05.F01.I01 | 试验报告汇总：按 categoryCode 聚合 sample_receipts；流程末端读视图，不参与状态流转 |
-| M05.F01.I02 | 仪表盘聚合：跨 sample_receipts/contracts 计数 + 3 桶 + pendingTask；只读 |
-| M05.F01.I06 | 仪表盘统计基础端点：GET /api/summary/stats 基础字段（3 计数 + 报告状态 3 桶 + 待办任务）；流程末端读视图，只读 |
-| M06.F01.I01 | M06 字典子域 — 专项 list（FLOW-02 S06） |
-| M06.F02.I01 | M06 字典子域 — 项目 list（FLOW-02 S06） |
-| M06.F02.I02 | M06 字典子域 — 项目 新建/编辑（FLOW-02 S06） |
-| M06.F03.I01 | M06 字典子域 — 参数 list（FLOW-02 S06） |
-| M06.F03.I02 | M06 字典子域 — 参数 关联标准（FLOW-02 S07） |
-| M06.F04.I01 | M06 字典子域 — 标准 list（FLOW-02 S06） |
-| M06.F04.I02 | M06 字典子域 — 标准 CRUD（FLOW-02 S06） |
-| M06.F05.I01 | M06 字典子域 — 计算方法 list（FLOW-02 S03） |
-| M06.F06.I01 | M06 字典子域 — 技术要求 list（FLOW-02 S03） |
-| M06.F06.I02 | M06 字典子域 — 技术要求 新建/编辑 |
-| M06.F06.I05 | M06 字典子域 — 技术要求 删除 |
-| M06.F07.I01 | M06 字典子域 — 报告名称 list（FLOW-02 S06） |
-| M06.F07.I02 | M06 字典子域 — 报告名称 关联 button（FLOW-02 S07） |
-| M06.F08.I01 | M06 字典子域 — 参数界面 list（FLOW-02 S06） |
 
 ---
 

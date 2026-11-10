@@ -1,11 +1,11 @@
-# CLAUDE.md — 实验室管理系统React前端
+# CLAUDE.md — 建筑工程实验室管理系统React前端
 
 > 书稿配套仓 + harness 门禁仓双身份。入口，不是手册。L0 门强制上限 60 行。
 > 本仓为《（书稿信息待补）》案例（待补）的可运行配套工程，是书稿代码块的 **source of truth**。
 
 ## 1. 项目定位
 
-实验室管理系统的 React 前端（前端 only 镜像仓）：镜像 nextjs 仓 26 页 UI，**不实现 `/api` route**。
+建筑工程实验室管理系统的 React 前端（前端 only 镜像仓）：镜像 nextjs 仓 26 页 UI，**不实现 `/api` route**。
 后端由 msw / nextjs / springboot / aspnetcore 提供。lab 自己写组件，不复用 saas 仓组件。
 
 ## 2. 铁律
