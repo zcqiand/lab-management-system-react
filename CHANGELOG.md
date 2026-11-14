@@ -4,6 +4,12 @@
 
 
 ## [Unreleased]
+- chore(seeds): **B1 Phase4 Task 13 镜像退役回放**——git rm -r `src/data/generated`
+  （零 import 消费面实证，数据链已 API 化；26 表 JSON 受控面零残留，唯一落点
+  shared/seeds）。gate L0-L5 exit 0（35 文件 217 测试；首跑 1 条 categoryDictPages
+  为首屏窗口时序假红，隔离复跑 12/12 绿 + 全门复跑绿）。同步清单：nextjs 36c578d
+  主删除批（src/seeds、generated、vendor fixtures 面、死文件 fixtures-runtime、守门
+  扩面、9 测试文件换锚）；shared 收官条。
 - refactor(seeds): **种子唯一源改造 B1 Phase3 Task 11——前端模板链数据面切 SDK**（spec
   `docs/superpowers/specs/2026-11-14-seeds-single-source-b1-design.md`，suite 仓）——
   data-entry 三文件撤 `@/data/generated/*.json` bundle 快照，改 orval SDK 异步取数
