@@ -1,24 +1,27 @@
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 import type { Sample } from "@/api/endpoints/model/sample";
 import type { TestRecord } from "@/api/endpoints/model/testRecord";
-import generatedReportNameParameters from "@/data/generated/inspection-report-name-parameter.json";
-import generatedReportNames from "@/data/generated/inspection-report-name.json";
-import generatedParameters from "@/data/generated/inspection-parameter.json";
+import type { ExtFieldDef } from "@/api/endpoints/model/extFieldDef";
+import {
+  reportNamesListReportNameParameterLinks,
+  reportNamesListReportNames,
+} from "@/api/endpoints/report-names/report-names";
 import { MANIFEST_BY_BASENAME as MANIFESTS_RAW } from "@/data/templates/manifests";
 import {
+  initReportTemplateSeed,
   mockResult,
+  parametersList,
   requirementByZoneAndSieve,
   requirementFor,
   requirementsByGrade,
+  type ReportTemplateSeedInput,
 } from "./reportTemplateSeed";
 
+// B1 Phase3 Task 11：数据源 = bundle JSON → orval SDK 异步取数（initReportTemplateData）。
+// 未 init 时缓存为空 = 显式空态（模板路径 null → 「暂无报告模板」分支），不再吃 bundle 快照。
+
 /** RN → fullName 映射（报告标题占位符 {bgmc} 替换来源）。 */
-const REPORT_FULL_NAME: Map<string, string> = new Map(
-  (generatedReportNames as Array<{ code: string; fullName: string }>).map((r) => [
-    r.code,
-    r.fullName,
-  ]),
-);
+let REPORT_FULL_NAME = new Map<string, string>();
 
 /**
  * 机构信息（M01.F01）——报告模板表头的检测单位信息。
@@ -279,12 +282,90 @@ export function assembleConcreteReport(input: AssembleInput): ConcreteReportData
 
 // —— 通用 assembleReport：参数轴 + 试件轴 ——
 
-const RN_PARAMS = generatedReportNameParameters as Array<{
+// B1 Phase3 Task 11：可变缓存 + initReportTemplateData 装载（未 init = 空 = 显式空态）。
+let RN_PARAMS: Array<{
   reportNameCode: string;
   inspectionParameterCode: string;
-}>;
-const PARAMETERS = generatedParameters as Array<{ code: string; name: string }>;
-const PARAM_NAME = new Map(PARAMETERS.map((p) => [p.code, p.name]));
+}> = [];
+let PARAM_NAME = new Map<string, string>();
+let TEMPLATE_PATH_BY_CODE = new Map<string, string>();
+/** RN 原始行（extFields 补录判定用；契约已退役 ext_fields，live 后端不返回 → 恒空数组）。 */
+let REPORT_NAMES_RAW: Array<{
+  code: string;
+  extFields?: Array<Omit<ExtFieldDef, "type"> & { type?: ExtFieldDef["type"] }>;
+}> = [];
+
+/** RN → 扩展属性补录字段定义（ReportPreviewModal 类别级补录弹窗用）。无 → 空数组。 */
+export function extFieldsFor(categoryCode: string): ExtFieldDef[] {
+  const rname = REPORT_NAMES_RAW.find((r) => r.code === categoryCode);
+  return (rname?.extFields ?? []).map((f) => ({
+    ...f,
+    type: f.type ?? "text",
+  }));
+}
+
+/** RN → data/templates 模板文件名（ReportPreviewModal.pickTemplateUrl 用）。无 → null。 */
+export function templatePathFor(categoryCode: string): string | null {
+  return TEMPLATE_PATH_BY_CODE.get(categoryCode) ?? null;
+}
+
+/** Task 11 per-test 注入形状：测试直接供数（seed 透传 reportTemplateSeed 缓存）。 */
+export interface ReportTemplateDataInput {
+  reportNames?: ReadonlyArray<{
+    code: string;
+    fullName?: string | null;
+    templatePath?: string | null;
+    extFields?: Array<Omit<ExtFieldDef, "type"> & { type?: ExtFieldDef["type"] }>;
+  }>;
+  reportNameParameterLinks?: ReadonlyArray<{
+    reportNameCode: string;
+    inspectionParameterCode: string;
+  }>;
+  seed?: ReportTemplateSeedInput;
+}
+
+/**
+ * 装载报告名称 / RN→参数关联 / 参数名 / 扩展属性缓存（幂等，可重复调用刷新）。
+ * 生产路径无参调用 → SDK 取数（axios 形状，`.data` 解包）；测试传 input 直接注入。
+ */
+export async function initReportTemplateData(
+  input?: ReportTemplateDataInput,
+): Promise<void> {
+  await initReportTemplateSeed(input?.seed);
+  if (input) {
+    REPORT_FULL_NAME = new Map(
+      (input.reportNames ?? [])
+        .filter((r) => r.fullName)
+        .map((r) => [r.code, r.fullName as string]),
+    );
+    RN_PARAMS = [...(input.reportNameParameterLinks ?? [])];
+    REPORT_NAMES_RAW = [...(input.reportNames ?? [])];
+    TEMPLATE_PATH_BY_CODE = new Map(
+      (input.reportNames ?? [])
+        .filter((r) => r.templatePath)
+        .map((r) => [r.code, r.templatePath as string]),
+    );
+  } else {
+    const [names, links] = await Promise.all([
+      reportNamesListReportNames().then((r) => r.data.items ?? []),
+      reportNamesListReportNameParameterLinks().then((r) => r.data.items ?? []),
+    ]);
+    REPORT_FULL_NAME = new Map(
+      names.filter((r) => !!r.fullName).map((r) => [r.code, r.fullName as string]),
+    );
+    RN_PARAMS = links.map((l) => ({
+      reportNameCode: l.reportNameCode,
+      inspectionParameterCode: l.inspectionParameterCode,
+    }));
+    REPORT_NAMES_RAW = names;
+    TEMPLATE_PATH_BY_CODE = new Map(
+      names
+        .filter((r) => !!r.templatePath)
+        .map((r) => [r.code, r.templatePath as string]),
+    );
+  }
+  PARAM_NAME = new Map(parametersList().map((p) => [p.code, p.name]));
+}
 
 /** 参数轴结果表一行。 */
 export interface ParameterItem {

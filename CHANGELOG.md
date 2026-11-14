@@ -4,6 +4,19 @@
 
 
 ## [Unreleased]
+- refactor(seeds): **种子唯一源改造 B1 Phase3 Task 11——前端模板链数据面切 SDK**（spec
+  `docs/superpowers/specs/2026-11-14-seeds-single-source-b1-design.md`，suite 仓）——
+  data-entry 三文件撤 `@/data/generated/*.json` bundle 快照，改 orval SDK 异步取数
+  （nextjs 9b 同构，axios `.data` 解包）：`reportTemplateSeed.ts` 新增
+  `initReportTemplateSeed(input?)`（inspection-dictionary 参数 + tech-requirements 两
+  SDK，per-test 注入形状同 nextjs）；`reportTemplateData.ts` 三缓存（fullName/links/
+  参数名）改 mutable + `initReportTemplateData(input?)`（report-names +
+  report-name-parameter-links 两 SDK）+ 新导出 `templatePathFor` / `extFieldsFor`；
+  `ReportPreviewModal.tsx` 渲染前先 `await initReportTemplateData()`（fail-fast），
+  `pickTemplateUrl` 走 `templatePathFor`。未 init 缓存空 = 显式空态。注记：extFields
+  补录定义随契约退役（live 后端不返回）→ 补录弹窗退化为恒不弹；react 侧
+  report-name-interfaces schema 链移植挂账（对齐 nextjs 2026-11-10 迁移）。
+  验证：vitest 35 文件 / 217 tests 全绿（live :5201）。
 - chore(templates): 批H 模板 parity 回放——IP-0554 并入 IP-0006（shared 单源
   assets/templates 同步，4 处 param 标签）。shared 侧详单见 shared/nextjs CHANGELOG 同日批H 条。
 
