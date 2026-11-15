@@ -55,6 +55,7 @@ import {
 } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import type { TechnicalRequirement } from "@/api/endpoints/model/technicalRequirement";
 import type { RequirementComparison } from "@/api/endpoints/model/requirementComparison";
+import { sortTechReqRows } from "@/features/inspection-capability/techReqSort";
 import { PageLoading } from "@/components/app/page-loading";
 
 /** 行结构 = 契约 TechnicalRequirement（三段组合键寻址，无 id）。 */
@@ -123,7 +124,9 @@ export function TechnicalRequirementList() {
           if (specFilter && (it.spec ?? "") !== specFilter) return false;
           return true;
         });
-        setItems(filtered);
+        // 展示序：检测参数→规格→型号→等级→牌号（2026-11-15 用户裁定；后端
+        // V020 返回的是稳定兜底序，展示序归前端层，nextjs sortBy 同款）
+        setItems(sortTechReqRows(filtered));
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : "加载失败");
