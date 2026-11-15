@@ -4,6 +4,11 @@
 
 
 ## [Unreleased]
+- feat(inspection): 技术要求列表展示序——检测参数→规格→型号→等级→牌号（M06.F06.I01，
+  2026-11-15 用户裁定）。比较器抽纯函数 `techReqSort.ts`（null 排尾，语义镜像
+  nextjs TwoLevelObjectStandardTree）+ 纯单测 6 例（红→绿；TDD 红灯证据 L3）；
+  load() 筛选后出口接线。后端 V020 稳定兜底序不动。gate L0-L5 exit 0。同步清单：
+  vue 同批镜像提交；nextjs sortBy 2026-11-14 已达标无改动。
 - chore(seeds): **B1 Phase4 Task 13 镜像退役回放**——git rm -r `src/data/generated`
   （零 import 消费面实证，数据链已 API 化；26 表 JSON 受控面零残留，唯一落点
   shared/seeds）。gate L0-L5 exit 0（35 文件 217 测试；首跑 1 条 categoryDictPages
