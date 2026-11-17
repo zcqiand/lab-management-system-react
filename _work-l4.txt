@@ -1,0 +1,38 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vitest.config.ts:14:42). Use `import.meta.dirname` instead
+  - import "./tests/fnReporter" without a file extension (vitest.config.ts:3:24). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react
+
+No test files found, exiting with code 1
+
+filter: tests/features/data-entry/
+
+|node| 
+
+include: tests/**/*.test.{ts,tsx}
+exclude:  tests/**/*.dom.test.{ts,tsx}
+
+|jsdom| 
+
+include: tests/**/*.dom.test.{ts,tsx}
+exclude:  **/node_modules/**, **/.git/**
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: fail-fast: DATABASE_URL 只认 process.env，缺失（禁 .env.local 回落——该键驱动 seed-db 全量重灌，回落会误伤真库）。gate/CI 会注入 DATABASE_URL；本地裸跑必须显式 export，例：DATABASE_URL=postgresql://… npx --no vitest run（禁兜底，ADR-0019）
+ ❯ readDbUrl tests/global-setup.ts:44:11
+ ❯ [as setup] tests/global-setup.ts:99:17
+ ❯ TestProject._initializeGlobalSetup node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js:10746:50
+ ❯ Vitest.initializeGlobalSetup node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js:13745:35
+ ❯ node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js:13588:6
+ ❯ node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js:13617:11
+ ❯ node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js:13479:19
+ ❯ startVitest node_modules/vitest/dist/chunks/cli-api.BK8pd4xc.js:14554:8
+ ❯ start node_modules/vitest/dist/chunks/cac.DdICfEr1.js:2340:15
+ ❯ CAC.run node_modules/vitest/dist/chunks/cac.DdICfEr1.js:2318:2
+
+
+
+
