@@ -275,7 +275,7 @@
         "output\\lab-management-system-contract-test\\tests\\auth-me.test.ts:644 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:518 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:1133 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:2111 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:2806 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:4881 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:1704 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:1836 (annot)",
@@ -286,7 +286,8 @@
         "output\\lab-management-system-contract-test\\tests\\samples.test.ts:2066 (annot)",
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:1977 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:1119 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:1996 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:5574 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:2910 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:810 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:2104 (annot)"
       ],
@@ -328,7 +329,7 @@
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:3716 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts-write.test.ts:2944 (annot)",
         "output\\lab-management-system-contract-test\\tests\\samples-write.test.ts:2321 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:2468 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:2497 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:2333 (annot)"
       ],
       "entry": [
@@ -446,7 +447,7 @@
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:4374 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts-write.test.ts:3538 (annot)",
         "output\\lab-management-system-contract-test\\tests\\samples-write.test.ts:2964 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:3165 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:3194 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:2978 (annot)"
       ],
       "entry": []
@@ -2332,7 +2333,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/endpoints-smoke.test.ts::report name endpoint generated",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/report-names/reportNameList.dom.test.tsx::报告名称：新建按钮开弹窗（带 extFields 文本域）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/report-names/reportNameList.dom.test.tsx::报告名称：新建按钮开弹窗",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/report-names/reportNameList.dom.test.tsx::报告名称：渲染标题 + 列表行（真后端种子数据穿透）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/report-names/reportNameList.dom.test.tsx::报告名称：行内删除按钮开确认弹窗"
       ],
@@ -2350,7 +2351,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/report-names/reportNameLink.dom.test.tsx::toggle 参数：未关联参数 IP-0003 → POST 后按钮翻「解除」",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/report-names/reportNameLink.dom.test.tsx::toggle 参数：未关联参数 IP-0001 → POST 后按钮翻「解除」",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/report-names/reportNameLink.dom.test.tsx::关联弹窗：两段列表渲染（标准 + 参数，真后端种子数据穿透）"
       ],
       "entry": [

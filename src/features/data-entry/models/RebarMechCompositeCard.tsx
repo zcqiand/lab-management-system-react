@@ -418,7 +418,8 @@ export function RebarMechCompositeCard({
         parameterCode: sub.parameterCode,
         result: JSON.stringify(result),
         ...(v ? { verdict: v } : {}),
-        ...(state.techReqId ? { requirementCode: state.techReqId } : {}),
+        // requirementCode 已随契约退役：技术要求只落 requirement 文案
+        ...(req ? { requirement: requirementLabel(req) } : {}),
       } as TestRecord);
     }
     onSave(sampleId, updates);

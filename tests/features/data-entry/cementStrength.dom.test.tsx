@@ -83,7 +83,6 @@ describe("computeCementFlexural / computeCementCompress", () => {
 describe("autoVerdict 均值 vs 技术要求", () => {
   const req = (over: Partial<TechnicalRequirement>): TechnicalRequirement =>
     ({
-      tenantId: "TENANT-TEST",
       inspectionObjectCode: "OBJ-SP01-P1",
       inspectionParameterCode: "IP-0556",
       judgmentStandardCode: "GB 175-2023",
@@ -151,7 +150,6 @@ function makeProps(over: Partial<ParamModelProps> = {}): ParamModelProps {
 }
 
 const verifiedReq: TechnicalRequirement = {
-  tenantId: "TENANT-TEST",
   inspectionObjectCode: "OBJ-SP01-P1",
   inspectionParameterCode: "IP-0556",
   judgmentStandardCode: "GB 175-2023",
@@ -189,8 +187,8 @@ fnTest(
     inputs.forEach((el) => fireEvent.change(el, { target: { value: "80" } })); // → 50 MPa ≥ 17
     const last = onChange.mock.calls.at(-1)![0];
     expect(last.verdict).toBe("合格");
-    // 契约实体无 id：requirementCode 现在是复合键 techReqKey（判定标准|品牌|型号|等级|规格）
-    expect(last.requirementCode).toBe("GB 175-2023||||");
+    // requirementCode 已随契约退役：技术要求只落 requirement 文案（requirementLabel 形状）
+    expect(last.requirement).toBe("≥ 17");
   },
 );
 

@@ -49,8 +49,16 @@ export function StrengthCardBase({
     () => techReqs.filter((r) => r.verificationStatus === "verified"),
     [techReqs],
   );
+  // 契约退役 TestRecord.requirementCode：已选技术要求由 requirement 文案反查复合键回显
+  const reqFromRecord = record?.requirement
+    ? reqOptions.find((r) => requirementLabel(r) === record.requirement)
+    : undefined;
   const [reqId, setReqId] = useState<string>(
-    record?.requirementCode ?? (reqOptions[0] ? techReqKey(reqOptions[0]) : ""),
+    reqFromRecord
+      ? techReqKey(reqFromRecord)
+      : reqOptions[0]
+        ? techReqKey(reqOptions[0])
+        : "",
   );
   const selectedReq: TechnicalRequirement | undefined = reqOptions.find(
     (r) => techReqKey(r) === reqId,
@@ -79,7 +87,7 @@ export function StrengthCardBase({
     };
     if (reqOptions.length > 0) {
       patch.verdict = autoVerdict(res.mean, req);
-      patch.requirementCode = nextReqId;
+      // requirementCode 已随契约退役：技术要求只落 requirement 文案
       patch.requirement = req ? requirementLabel(req) : "";
     } else if (manualVerdict !== undefined) {
       patch.verdict = manualVerdict;

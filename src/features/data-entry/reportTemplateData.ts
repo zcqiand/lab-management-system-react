@@ -1,7 +1,7 @@
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 import type { Sample } from "@/api/endpoints/model/sample";
 import type { TestRecord } from "@/api/endpoints/model/testRecord";
-import type { ExtFieldDef } from "@/api/endpoints/model/extFieldDef";
+import type { ExtFieldDefLike } from "./SampleExtFieldsModal";
 import {
   reportNamesListReportNameParameterLinks,
   reportNamesListReportNames,
@@ -228,8 +228,8 @@ export function assembleConcreteReport(input: AssembleInput): ConcreteReportData
       gccm: s.specification ?? "",
       cxrq: s.arrivalDate ?? "",
       jcrq: receipt.testEndDate ?? "",
-      lq: s.age ?? "",
-      yhtj: s.curingCondition ?? "",
+      lq: s.ext?.["age"] ?? "",
+      yhtj: s.ext?.["curingCondition"] ?? "",
       kyqd0: ks[0] !== undefined ? fmtNum(ks[0]) : fallback,
       kyqd1: ks[1] !== undefined ? fmtNum(ks[1]) : fallback,
       kyqd2: ks[2] !== undefined ? fmtNum(ks[2]) : fallback,
@@ -292,11 +292,11 @@ let TEMPLATE_PATH_BY_CODE = new Map<string, string>();
 /** RN 原始行（extFields 补录判定用；契约已退役 ext_fields，live 后端不返回 → 恒空数组）。 */
 let REPORT_NAMES_RAW: Array<{
   code: string;
-  extFields?: Array<Omit<ExtFieldDef, "type"> & { type?: ExtFieldDef["type"] }>;
+  extFields?: ExtFieldDefLike[];
 }> = [];
 
 /** RN → 扩展属性补录字段定义（ReportPreviewModal 类别级补录弹窗用）。无 → 空数组。 */
-export function extFieldsFor(categoryCode: string): ExtFieldDef[] {
+export function extFieldsFor(categoryCode: string): ExtFieldDefLike[] {
   const rname = REPORT_NAMES_RAW.find((r) => r.code === categoryCode);
   return (rname?.extFields ?? []).map((f) => ({
     ...f,
@@ -315,7 +315,7 @@ export interface ReportTemplateDataInput {
     code: string;
     fullName?: string | null;
     templatePath?: string | null;
-    extFields?: Array<Omit<ExtFieldDef, "type"> & { type?: ExtFieldDef["type"] }>;
+    extFields?: ExtFieldDefLike[];
   }>;
   reportNameParameterLinks?: ReadonlyArray<{
     reportNameCode: string;

@@ -27,22 +27,16 @@ describe("M06.F07 报告名称维护", () => {
     },
   );
 
-  fnTest(
-    ["M06.F07.I01"],
-    "报告名称：新建按钮开弹窗（带 extFields 文本域）",
-    { timeout: 45_000 },
-    async () => {
-      render(<ReportNameList />);
-      await waitFor(() => {
-        expect(screen.getAllByRole("row").length).toBeGreaterThan(1);
-      });
-      fireEvent.click(screen.getByRole("button", { name: "新建报告名称" }));
-      await waitFor(() => {
-        expect(screen.getByText("新建报告名称", { selector: "h2" })).toBeTruthy();
-        expect(screen.getByText("扩展属性 extFields（JSON 数组）")).toBeTruthy();
-      });
-    },
-  );
+  fnTest(["M06.F07.I01"], "报告名称：新建按钮开弹窗", { timeout: 45_000 }, async () => {
+    render(<ReportNameList />);
+    await waitFor(() => {
+      expect(screen.getAllByRole("row").length).toBeGreaterThan(1);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "新建报告名称" }));
+    await waitFor(() => {
+      expect(screen.getByText("新建报告名称", { selector: "h2" })).toBeTruthy();
+    });
+  });
 
   fnTest(
     ["M06.F07.I01"],

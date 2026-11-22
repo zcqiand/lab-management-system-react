@@ -47,7 +47,11 @@ export function DefaultParamCard({
   const reqOptions = techReqs.filter((r) => r.inspectionParameterCode === p.code);
   const inputVal = rec?.result ?? "";
   const basisVal = rec?.standardCode ?? "";
-  const reqVal = rec?.requirementCode ?? "";
+  // 契约退役 TestRecord.requirementCode：已选技术要求由 requirement 文案反查复合键回显
+  const reqSel = rec?.requirement
+    ? reqOptions.find((r) => requirementLabel(r) === rec.requirement)
+    : undefined;
+  const reqVal = reqSel ? techReqKey(reqSel) : "";
   const verdictVal = rec?.verdict ?? "";
 
   return (
@@ -82,8 +86,8 @@ export function DefaultParamCard({
             value={reqVal}
             onChange={(e) => {
               const found = reqOptions.find((r) => techReqKey(r) === e.target.value);
+              // requirementCode 已随契约退役：技术要求只落 requirement 文案
               onChange({
-                requirementCode: e.target.value,
                 requirement: found ? requirementLabel(found) : "",
               });
             }}

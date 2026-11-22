@@ -5,11 +5,11 @@
  * OpenAPI spec version: 0.0.0
  */
 
-export type ExtFieldDefSource =
-  (typeof ExtFieldDefSource)[keyof typeof ExtFieldDefSource];
+export type RetestMode = (typeof RetestMode)[keyof typeof RetestMode];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export const ExtFieldDefSource = {
-  sample: "sample",
-  receipt: "receipt",
+export const RetestMode = {
+  none: "none",
+  double: "double",
+  original: "original",
 } as const;

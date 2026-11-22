@@ -8,15 +8,15 @@
   "ran": [
     "L3"
   ],
-  "checked_at": "2026-11-15T18:34:28+0800",
+  "checked_at": "2026-11-22T09:09:33+0800",
   "gates": [
     {
       "level": "L3",
       "name": "类型",
       "passed": false,
       "returncode": 2,
-      "duration_s": 5.891,
-      "output": "tests/features/inspection-capability/techReqSort.test.ts(84,12): error TS2532: Object is possibly 'undefined'."
+      "duration_s": 9.125,
+      "output": "src/features/data-entry/ReportPreviewModal.tsx(108,22): error TS2339: Property 'source' does not exist on type 'ExtFieldDefLike'."
     }
   ]
 }

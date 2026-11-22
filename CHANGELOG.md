@@ -4,6 +4,21 @@
 
 
 ## [Unreleased]
+
+- chore(gen-shared): gen-shared marker 刷新批（shared 413cb67，141 commit 契约累积漂移
+  收口，消费侧 mirror 同步按家族治理免批）。契约演进适配：`requirementCode`→`requirement`
+  文本（ADR-0056）；`Sample.age/curingCondition`→`Sample.ext`（camelCase key，新增
+  SampleExtFieldsModal）；`CalculationMethod.specimenCount` 摘除；`ParamInterface`
+  componentPath/isOfficial/sortOrder 摘除；`ParamInterfaceLink.config` 摘除；
+  `InspectionReportName.extFields`/`ExtFieldDef` 摘除（采集结构移交 ReportNameInterface，
+  新增 report-name-interfaces 端点面）；新增 `RetestMode`。手写面 ~10 文件
+  （DefaultParamCard/StrengthCardBase/RebarMechCompositeCard/resolveInterfaceByParam/
+  reportTemplateData/SampleExtFieldsModal/ReportPreviewModal/CalculationMethodList/
+  ParamInterfaceList/ReportNameList）随契约字段演进适配；陈旧测试按新契约形状改写
+  （extFields 断言摘除）。gate L0-L5 exit 0。同步清单：vue/aspnetcore/springboot 同批
+  同节奏提交（marker 全家族统一 413cb67）。
+  挂账（禁顺手做）：ReportNameInterface 维护 UI 本仓缺位（功能新增非漂移修复）；
+  specimenCount 语义收窄、requirement 复合键持久化收窄（requirement 文案匹配取首个）。
 - feat(inspection): 技术要求列表展示序——检测参数→规格→型号→等级→牌号（M06.F06.I01，
   2026-11-15 用户裁定）。比较器抽纯函数 `techReqSort.ts`（null 排尾，语义镜像
   nextjs TwoLevelObjectStandardTree）+ 纯单测 6 例（红→绿；TDD 红灯证据 L3）；

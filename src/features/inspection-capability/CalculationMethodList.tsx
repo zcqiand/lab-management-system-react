@@ -82,7 +82,6 @@ const EMPTY_FORM: Record<string, string> = {
   inspectionParameterCode: "",
   testingStandardCode: "",
   algorithmType: "manual",
-  specimenCount: "1",
   roundingRule: "",
   remark: "",
 };
@@ -159,7 +158,6 @@ export function CalculationMethodList() {
       inspectionParameterCode: row.inspectionParameterCode,
       testingStandardCode: row.testingStandardCode ?? "",
       algorithmType: row.algorithmType,
-      specimenCount: String(row.specimenCount ?? 1),
       roundingRule: row.roundingRule ?? "",
       remark: row.remark ?? "",
     });
@@ -174,7 +172,6 @@ export function CalculationMethodList() {
       inspectionParameterCode: form.inspectionParameterCode ?? "",
       testingStandardCode: form.testingStandardCode || undefined,
       algorithmType: form.algorithmType as CalculationAlgorithmType,
-      specimenCount: Number(form.specimenCount) || 1,
       roundingRule: form.roundingRule || undefined,
       remark: form.remark || undefined,
     };
@@ -264,7 +261,6 @@ export function CalculationMethodList() {
                   <TableHead>检测参数</TableHead>
                   <TableHead>判定标准</TableHead>
                   <TableHead>算法类型</TableHead>
-                  <TableHead>试件数量</TableHead>
                   <TableHead>备注</TableHead>
                   <TableHead className="w-32">操作</TableHead>
                 </TableRow>
@@ -300,7 +296,6 @@ export function CalculationMethodList() {
                         {ALGO_LABEL[row.algorithmType] ?? row.algorithmType}
                       </Badge>
                     </TableCell>
-                    <TableCell>{row.specimenCount}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {row.remark ?? "-"}
                     </TableCell>
@@ -442,15 +437,6 @@ export function CalculationMethodList() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-              <div>
-                <Label htmlFor="specimenCount">试件数量</Label>
-                <Input
-                  id="specimenCount"
-                  type="number"
-                  value={form.specimenCount}
-                  onChange={(e) => setForm({ ...form, specimenCount: e.target.value })}
-                />
               </div>
               <div>
                 <Label htmlFor="roundingRule">修约规则</Label>

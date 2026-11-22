@@ -2,9 +2,12 @@
 //
 // 简化版（对齐 nextjs REF ParamInterfaceList.tsx，单 Tab 而非 2 Tab）：
 //   - 顶部筛选条（keyword input）
-//   - 表格：编码 / 组件路径 / 排序
-//   - 「新建」按钮 → Dialog 弹窗（code + componentPath + sortOrder）
+//   - 表格：编码 / 名称 / 版本
+//   - 「新建」按钮 → Dialog 弹窗（code + name + description + config JSON）
 //   - 编辑/删除同合同模式
+//
+// 契约形变（ADR-0056）：componentPath/isOfficial/sortOrder 已随契约退役，
+// 界面真源 = config 表单结构 schema（{ title?, fields[], computed?, params? }）。
 //
 // react 仓镜像要点：
 //   - data-fn 用静态字面量字符串
@@ -33,6 +36,8 @@ import {
   paramInterfacesUpdateParamInterface,
 } from "@/api/endpoints/param-interfaces/param-interfaces";
 import type { ParamInterface } from "@/api/endpoints/model/paramInterface";
+import type { CreateParamInterfaceRequest } from "@/api/endpoints/model/createParamInterfaceRequest";
+import type { UpdateParamInterfaceRequest } from "@/api/endpoints/model/updateParamInterfaceRequest";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
 
@@ -40,15 +45,29 @@ type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string }
 
 interface ParamInterfaceBody {
   code: string;
-  componentPath: string;
-  sortOrder: number;
+  name: string;
+  description: string;
+  configText: string; // 表单结构 schema JSON 字符串
 }
 
 const EMPTY_BODY: ParamInterfaceBody = {
   code: "",
-  componentPath: "",
-  sortOrder: 0,
+  name: "",
+  description: "",
+  configText: "",
 };
+
+/** config JSON 文本 → 契约 config 对象；空串=不传；非法 JSON → null（调用方报错）。 */
+function parseConfig(text: string): Record<string, unknown> | null | undefined {
+  if (!(text ?? "").trim()) return undefined;
+  try {
+    const v = JSON.parse(text);
+    if (v === null || typeof v !== "object" || Array.isArray(v)) return null;
+    return v as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
 
 export function ParamInterfaceList() {
   const [items, setItems] = useState<ParamInterface[]>([]);
@@ -113,8 +132,19 @@ export function ParamInterfaceList() {
           </DialogHeader>
           <ParamInterfaceFormBody
             onSubmit={async (body) => {
+              const config = parseConfig(body.configText);
+              if (config === null) {
+                toast.error("config 非合法 JSON 对象");
+                return;
+              }
+              const payload: CreateParamInterfaceRequest = {
+                code: body.code,
+                name: body.name || undefined,
+                description: body.description || undefined,
+                config,
+              };
               try {
-                await paramInterfacesCreateParamInterface(body);
+                await paramInterfacesCreateParamInterface(payload);
                 toast.success("参数界面已创建");
                 setMode({ kind: "idle" });
                 await load();
@@ -143,8 +173,18 @@ export function ParamInterfaceList() {
             <ParamInterfaceFormBody
               initial={editing}
               onSubmit={async (body) => {
+                const config = parseConfig(body.configText);
+                if (config === null) {
+                  toast.error("config 非合法 JSON 对象");
+                  return;
+                }
+                const payload: UpdateParamInterfaceRequest = {
+                  name: body.name || undefined,
+                  description: body.description || undefined,
+                  config,
+                };
                 try {
-                  await paramInterfacesUpdateParamInterface(editing.code, body);
+                  await paramInterfacesUpdateParamInterface(editing.code, payload);
                   toast.success("参数界面已更新");
                   setMode({ kind: "idle" });
                   await load();
@@ -188,8 +228,8 @@ export function ParamInterfaceList() {
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-4 py-2 text-left">编码</th>
-                <th className="px-4 py-2 text-left">组件路径</th>
-                <th className="px-4 py-2 text-left">排序</th>
+                <th className="px-4 py-2 text-left">名称</th>
+                <th className="px-4 py-2 text-left">版本</th>
                 <th className="px-4 py-2 text-right">操作</th>
               </tr>
             </thead>
@@ -208,8 +248,8 @@ export function ParamInterfaceList() {
                   className="border-t hover:bg-slate-50"
                 >
                   <td className="px-4 py-2 font-mono text-xs">{r.code}</td>
-                  <td className="px-4 py-2 font-mono text-xs">{r.componentPath}</td>
-                  <td className="px-4 py-2 text-xs text-slate-500">{r.sortOrder}</td>
+                  <td className="px-4 py-2 text-xs">{r.name ?? "—"}</td>
+                  <td className="px-4 py-2 text-xs text-slate-500">{r.version}</td>
                   <td className="px-4 py-2 text-right">
                     <Button
                       variant="outline"
@@ -272,7 +312,7 @@ function Filters({
     <div className="mb-4 flex gap-2">
       <Input
         className="max-w-sm"
-        placeholder="按编码 / 组件路径搜索"
+        placeholder="按编码 / 名称搜索"
         value={keyword}
         onChange={(e) => onKeywordChange(e.target.value)}
         onKeyDown={(e) => {
@@ -297,8 +337,9 @@ function ParamInterfaceFormBody({
     initial
       ? {
           code: initial.code,
-          componentPath: initial.componentPath,
-          sortOrder: initial.sortOrder,
+          name: initial.name ?? "",
+          description: initial.description ?? "",
+          configText: initial.config ? JSON.stringify(initial.config, null, 2) : "",
         }
       : EMPTY_BODY,
   );
@@ -315,20 +356,25 @@ function ParamInterfaceFormBody({
           />
         </div>
         <div>
-          <Label>组件路径 *</Label>
+          <Label>名称</Label>
           <Input
-            value={body.componentPath}
-            onChange={(e) => setBody((b) => ({ ...b, componentPath: e.target.value }))}
+            value={body.name}
+            onChange={(e) => setBody((b) => ({ ...b, name: e.target.value }))}
           />
         </div>
         <div>
-          <Label>排序</Label>
+          <Label>描述</Label>
           <Input
-            type="number"
-            value={body.sortOrder}
-            onChange={(e) =>
-              setBody((b) => ({ ...b, sortOrder: Number(e.target.value) || 0 }))
-            }
+            value={body.description}
+            onChange={(e) => setBody((b) => ({ ...b, description: e.target.value }))}
+          />
+        </div>
+        <div>
+          <Label>表单结构 config（JSON 对象，可空）</Label>
+          <textarea
+            className="border rounded w-full h-32 px-2 py-1 text-sm font-mono bg-white"
+            value={body.configText}
+            onChange={(e) => setBody((b) => ({ ...b, configText: e.target.value }))}
           />
         </div>
       </div>

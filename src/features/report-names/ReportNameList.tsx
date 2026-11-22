@@ -1,17 +1,19 @@
-// M06.F07 报告名称维护 — 列表 + Dialog 弹窗（基础信息 + extFields 模板）
+// M06.F07 报告名称维护 — 列表 + Dialog 弹窗（基础信息）
 //
 // 简化版（对齐 nextjs REF ReportNameList.tsx，单 Tab 而非 5 Tab）：
 //   - 顶部筛选条（keyword input）
 //   - 表格：编码 / 简称 / 全称 / 模板路径 / 描述 / 排序
-//   - 「新建」按钮 → Dialog 弹窗（基础信息 + extFields 模板）
+//   - 「新建」按钮 → Dialog 弹窗（基础信息）
 //   - 编辑/删除同合同模式
 //
-// react 仓镜像要点：
-//   - extFields 是 JSON 数组字符串（textarea 输入），保存时 JSON.parse
-//   - data-fn 用静态字面量字符串
-//   - 全表 + extFields 简单保存到后端
+// 契约形变：InspectionReportName.extFields 已随 ExtFieldDef 退役——样品扩展属性
+// 界面真源改为报告名称界面（report-name-interfaces，schema 驱动），维护页另批。
 //
-// 后续 batch 增强：5 Tab 多对多关联（基础 / 项目 / 标准 / 参数 / 扩展属性）
+// react 仓镜像要点：
+//   - data-fn 用静态字面量字符串
+//   - 全表简单保存到后端
+//
+// 后续 batch 增强：5 Tab 多对多关联（基础 / 项目 / 标准 / 参数）+ 报告名称界面维护
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -35,7 +37,6 @@ import {
 } from "@/api/endpoints/report-names/report-names";
 import { ReportNameLinkDialog } from "@/features/report-names/ReportNameLinkDialog";
 import type { InspectionReportName } from "@/api/endpoints/model/inspectionReportName";
-import type { ExtFieldDef } from "@/api/endpoints/model/extFieldDef";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
 
@@ -48,7 +49,6 @@ interface ReportNameBody {
   templatePath?: string;
   description?: string;
   sortOrder: number;
-  extFieldsText: string; // 表单内 textarea 字符串
 }
 
 const EMPTY_BODY: ReportNameBody = {
@@ -58,7 +58,6 @@ const EMPTY_BODY: ReportNameBody = {
   templatePath: "",
   description: "",
   sortOrder: 0,
-  extFieldsText: "[]",
 };
 
 export function ReportNameList() {
@@ -122,20 +121,12 @@ export function ReportNameList() {
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>新建报告名称</DialogTitle>
-            <DialogDescription>
-              创建一条报告名称记录。extFields 为 JSON 数组格式，例如
-              <code className="mx-1">[{`{key:"x",label:"X"}`}]</code>。
-            </DialogDescription>
+            <DialogDescription>创建一条报告名称记录。</DialogDescription>
           </DialogHeader>
           <ReportNameFormBody
             onSubmit={async (body) => {
-              const parsed = parseExtFields(body.extFieldsText);
-              if (!parsed.ok) {
-                toast.error(`extFields 解析失败：${parsed.error}`);
-                return;
-              }
               try {
-                await reportNamesCreateReportName(toPayload(body, parsed.value));
+                await reportNamesCreateReportName(toPayload(body));
                 toast.success("报告名称已创建");
                 setMode({ kind: "idle" });
                 await load();
@@ -164,16 +155,8 @@ export function ReportNameList() {
             <ReportNameFormBody
               initial={editing}
               onSubmit={async (body) => {
-                const parsed = parseExtFields(body.extFieldsText);
-                if (!parsed.ok) {
-                  toast.error(`extFields 解析失败：${parsed.error}`);
-                  return;
-                }
                 try {
-                  await reportNamesUpdateReportName(
-                    editing.code,
-                    toPayload(body, parsed.value),
-                  );
+                  await reportNamesUpdateReportName(editing.code, toPayload(body));
                   toast.success("报告名称已更新");
                   setMode({ kind: "idle" });
                   await load();
@@ -307,7 +290,7 @@ function Header({ onNew }: { onNew: () => void }) {
     <div className="mb-4 flex items-center justify-between">
       <div>
         <h1 className="text-2xl font-semibold">报告名称维护</h1>
-        <p className="text-sm text-slate-500">M06.F07 报告名称 + extFields 模板</p>
+        <p className="text-sm text-slate-500">M06.F07 报告名称维护</p>
       </div>
       {/* @entry M06.F07.I01 新建按钮（按报告名称主入口） */}
       <Button onClick={onNew} data-fn="M06.F07.I01">
@@ -344,19 +327,7 @@ function Filters({
   );
 }
 
-function parseExtFields(
-  text: string,
-): { ok: true; value: ExtFieldDef[] } | { ok: false; error: string } {
-  try {
-    const v = JSON.parse(text);
-    if (!Array.isArray(v)) return { ok: false, error: "extFields 必须是 JSON 数组" };
-    return { ok: true, value: v as ExtFieldDef[] };
-  } catch (e) {
-    return { ok: false, error: (e as Error).message };
-  }
-}
-
-function toPayload(body: ReportNameBody, extFields: ExtFieldDef[]) {
+function toPayload(body: ReportNameBody) {
   return {
     code: body.code,
     name: body.name,
@@ -364,7 +335,6 @@ function toPayload(body: ReportNameBody, extFields: ExtFieldDef[]) {
     templatePath: body.templatePath || undefined,
     description: body.description || undefined,
     sortOrder: body.sortOrder,
-    extFields,
   };
 }
 
@@ -384,7 +354,6 @@ function ReportNameFormBody({
           templatePath: initial.templatePath,
           description: initial.description,
           sortOrder: initial.sortOrder,
-          extFieldsText: JSON.stringify(initial.extFields ?? [], null, 2),
         }
       : EMPTY_BODY,
   );
@@ -435,14 +404,6 @@ function ReportNameFormBody({
           <Input
             value={body.description ?? ""}
             onChange={(e) => setBody((b) => ({ ...b, description: e.target.value }))}
-          />
-        </div>
-        <div className="md:col-span-2">
-          <Label>扩展属性 extFields（JSON 数组）</Label>
-          <textarea
-            className="border rounded w-full h-32 px-2 py-1 text-sm font-mono bg-white"
-            value={body.extFieldsText}
-            onChange={(e) => setBody((b) => ({ ...b, extFieldsText: e.target.value }))}
           />
         </div>
       </div>

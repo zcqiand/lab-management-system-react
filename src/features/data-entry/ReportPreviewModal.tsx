@@ -7,7 +7,7 @@ import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-re
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 import type { Sample } from "@/api/endpoints/model/sample";
 import type { TestRecord } from "@/api/endpoints/model/testRecord";
-import type { ExtFieldDef } from "@/api/endpoints/model/extFieldDef";
+import type { ExtFieldDefLike } from "./SampleExtFieldsModal";
 import {
   assembleReport,
   extFieldsFor,
@@ -65,7 +65,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
   const [extModalOpen, setExtModalOpen] = useState(false);
   const [extDraftReady, setExtDraftReady] = useState<Record<string, string> | null>(null);
   const [extDraftSample, setExtDraftSample] = useState<Sample | null>(null);
-  const [extDraftFields, setExtDraftFields] = useState<ExtFieldDef[]>([]);
+  const [extDraftFields, setExtDraftFields] = useState<ExtFieldDefLike[]>([]);
 
   useEffect(() => {
     if (!open) return;
