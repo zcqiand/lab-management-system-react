@@ -48,16 +48,23 @@ export function toApiError(err: unknown): ApiError {
  * anonymous；不在此直接跳路由——FSM 状态变化由 useRequireAuth 守卫消费）。
  */
 type UnauthorizedHandler = () => void;
+type TryRefresh = () => Promise<string | null>;
 let currentGetToken: () => string | null = () => null;
 let currentOnUnauthorized: UnauthorizedHandler | null = null;
+let currentTryRefresh: TryRefresh | null = null;
 let interceptorsInstalled = false;
+
+// 单飞：并发 401 共享同一次 refresh（2026-11-24 refresh-token 链批）。
+let refreshInflight: Promise<string | null> | null = null;
 
 export function installHttpClient(
   getToken: () => string | null,
   onUnauthorized?: UnauthorizedHandler,
+  tryRefresh?: TryRefresh,
 ): void {
   currentGetToken = getToken;
   if (onUnauthorized) currentOnUnauthorized = onUnauthorized;
+  if (tryRefresh) currentTryRefresh = tryRefresh;
   if (interceptorsInstalled) return;
   interceptorsInstalled = true;
 
@@ -70,7 +77,9 @@ export function installHttpClient(
     // 的 cookie 校验会因 "missing lab_sso_state cookie" 失败）。同源模式无副作用。
     config.withCredentials = true;
     const token = currentGetToken();
-    if (token) {
+    // _retry 的重放请求已由 401 handler 写入新 Authorization，
+    // getToken 的旧 token 不再覆盖（getToken 返回 null 时也保留原头）。
+    if (token && !(config as InternalAxiosRequestConfig & { _retry?: boolean })._retry) {
       config.headers.set("Authorization", `Bearer ${token}`);
     }
     return config;
@@ -78,15 +87,34 @@ export function installHttpClient(
 
   axios.interceptors.response.use(
     (response) => response,
-    (error: unknown) => {
-      if (
-        currentOnUnauthorized &&
+    async (error: unknown) => {
+      const is401 =
         axios.isAxiosError(error) &&
-        error.response?.status === 401
-      ) {
-        currentOnUnauthorized();
+        error.response?.status === 401 &&
+        currentOnUnauthorized !== null;
+      if (!is401) return Promise.reject(error);
+
+      const config = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+      const url = config?.url ?? "";
+      // refresh 端点自身 401：不重入，直接落 onUnauthorized。
+      if (!currentTryRefresh || !config || url.includes("/api/auth/refresh") || config._retry) {
+        currentOnUnauthorized?.();
+        return Promise.reject(error);
       }
-      return Promise.reject(error);
+
+      // 单飞刷新：await 共享 inflight；null = 刷新失败 → 回匿名链路。
+      const token = await (refreshInflight ??= currentTryRefresh().finally(() => {
+        refreshInflight = null;
+      }));
+      if (token === null) {
+        currentOnUnauthorized?.();
+        return Promise.reject(error);
+      }
+
+      // 重放一次（_retry 防循环）；新 Authorization 覆盖旧头。
+      config._retry = true;
+      config.headers.set("Authorization", `Bearer ${token}`);
+      return axios.request(config);
     },
   );
 }

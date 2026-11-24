@@ -2,13 +2,14 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
-import { AuthProvider } from "./state/auth-context";
+import { AuthProvider, refreshSessionForInterceptor } from "./state/auth-context";
 import { installHttpClient } from "./api/http-client";
 import { TOKEN_STORAGE_KEYS } from "./api/contracts";
 
 // axios 拦截器（orval 全局 axios，features 层数据获取同走这里）：baseUrl 走
-// env（VITE_API_BASE_URL），token 走契约 key lab.accessToken；401 时清持久化
-// 落 anonymous（不在此直接跳路由 — FSM 状态变化由 useRequireAuth 守卫消费并重定向）
+// env（VITE_API_BASE_URL），token 走契约 key lab.accessToken；401 时单飞刷新
+// （refreshSessionForInterceptor）后重放一次，刷新失败清持久化落 anonymous
+// （不在此直接跳路由 — FSM 状态变化由 useRequireAuth 守卫消费并重定向）
 installHttpClient(
   () => {
     try {
@@ -26,6 +27,7 @@ installHttpClient(
       }
     }
   },
+  refreshSessionForInterceptor,
 );
 
 // ADR-0012 v0.3.0：删除 SW bootstrap（Service Worker 模式完全删除）。
