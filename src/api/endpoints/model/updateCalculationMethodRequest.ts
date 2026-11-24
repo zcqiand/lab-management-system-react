@@ -8,7 +8,6 @@ import type { CalculationAlgorithmType } from "./calculationAlgorithmType";
 
 export interface UpdateCalculationMethodRequest {
   testingStandardCode?: string;
-  reportNameCode?: string;
   algorithmType?: CalculationAlgorithmType;
   formula?: string;
   conditions?: string;

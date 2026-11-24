@@ -5,6 +5,17 @@
 
 ## [Unreleased]
 
+- chore(gen): **calc 契约生成物刷新（2026-11-24 人批 evaluate 查找式批，spec
+  `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-evaluate-lookup-design.md`）**——
+  gen:shared 刷 marker → shared d3e9489；CalcEvaluateRequest 新形状
+  （parameterCode/testingStandardCode/contexts/sample）+ CalcSampleContext 首入 +
+  CalculationMethod/Create/Update DTO 删 reportNameCode + CalcTechReqRef 族退役。
+  本仓无 calc evaluate 消费面（唯一 formula 字面为算法枚举 UI 文案）——纯生成物
+  同步。门 L4 有 17 失败 = 在册「lab-react L4 竞态真修」搭车候选（真库穿透 dom
+  族 ~45s 超时，负值守卫批同数在案），非本批引入。
+  **同步清单**：shared d3e9489 / rules 1e44679+2514eec / nextjs 2a7cadb / CT
+  3ca26e9 / springboot f69d9b3 / vue（marker-only）/ aspnetcore 挂起待人批。
+
 - chore(gen-shared): gen-shared marker 刷新——api_synced_sha 413cb67→8c95025（shared calc 契约段 REQ-2026-043），消费侧同步免批——orval 产出 calc client SDK 首入仓（9 文件）。兄弟仓刷新批 nextjs/vue/springboot 同批；aspnetcore 护栏拒刷挂账 R5（2026-11-23 人批）。
 
 - chore(gen-shared): gen-shared marker 刷新批（shared 413cb67，141 commit 契约累积漂移

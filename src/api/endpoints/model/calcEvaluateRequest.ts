@@ -5,17 +5,15 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { CalcEvaluateRequestContextsItem } from "./calcEvaluateRequestContextsItem";
-import type { CalcTechReqRef } from "./calcTechReqRef";
+import type { CalcSampleContext } from "./calcSampleContext";
 
 export interface CalcEvaluateRequest {
-  /** calc 表 formula 列原文 */
-  formula: string;
-  /** 每组试件一个上下文（装配器产物） */
+  /** 检测参数码（calc_methods.inspection_parameter_code，服务端选行键之一） */
+  parameterCode: string;
+  /** 检测依据标准码（calc_methods.testing_standard_code，服务端选行键之二） */
+  testingStandardCode: string;
+  /** 每组试件一个上下文（实测值键值集） */
   contexts: CalcEvaluateRequestContextsItem[];
-  /** 判定参照；缺省 = 不产 verdict（返回 ""） */
-  techReq?: CalcTechReqRef;
-  /** 计算方法行 conditions 携带的物理非负旗标（2026-11-24 spec 裁定 3：true 时
-mean<0 ⇒ errors 追加 NEGATIVE_RESULT 且 verdict=""——物理有效性守卫；
-缺省/false 不守卫，禁兜底只认 === true） */
-  resultNonNegative?: boolean;
+  /** 样品属性上下文（裁定 3：techReq 行属性过滤）；缺省=零过滤 */
+  sample?: CalcSampleContext;
 }
