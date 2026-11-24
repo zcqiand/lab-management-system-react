@@ -5,6 +5,17 @@
 
 ## [Unreleased]
 
+- feat(auth): **401 单飞 refresh 拦截器（2026-11-24 refresh-token 链批 T6，spec
+  `xr-code-suite/docs/superpowers/specs/2026-11-24-refresh-token-chain-design.md`
+  R1）**——http-client.ts 三参 installHttpClient(getToken, onUnauthorized?,
+  tryRefresh?)：response interceptor 六分支 + 模块级 refreshInflight 单飞 +
+  _retry 防循环 + is401 门槛（onUnauthorized!==null，旧 1 参调用方行为不变）；
+  重放走 axios.request(config)。auth-context refreshSessionForInterceptor 接线
+  （getRefreshToken → authRefresh → 成功写两键失败清两键）。http-client-401
+  5 用例 TDD 红→绿；全量 17 dom 红预存在册（Task 6 定性链）。**同步清单**：
+  rules cd8637e..db25466 / nextjs 9737a97..28e3fb4 / vue 1f8956d / CT
+  1842ed2+0e544be / shared 零改动。
+
 - chore(gen): **calc 契约生成物刷新（2026-11-24 人批 evaluate 查找式批，spec
   `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-evaluate-lookup-design.md`）**——
   gen:shared 刷 marker → shared d3e9489；CalcEvaluateRequest 新形状
