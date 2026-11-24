@@ -34,9 +34,7 @@ function installFakeAdapter(routes: FakeRoute[]) {
     });
     const url = config.url ?? "";
     const route = routes.find((r) => r.match(url));
-    const out = route
-      ? route.respond(config)
-      : { status: 404, data: {} as unknown };
+    const out = route ? route.respond(config) : { status: 404, data: {} as unknown };
     if (out.status >= 200 && out.status < 300) {
       return {
         data: out.data ?? {},
@@ -46,13 +44,19 @@ function installFakeAdapter(routes: FakeRoute[]) {
         config,
       };
     }
-    throw new AxiosError(`status ${out.status}`, String(out.status), config, {}, {
-      data: out.data ?? {},
-      status: out.status,
-      statusText: "",
-      headers: {},
+    throw new AxiosError(
+      `status ${out.status}`,
+      String(out.status),
       config,
-    });
+      {},
+      {
+        data: out.data ?? {},
+        status: out.status,
+        statusText: "",
+        headers: {},
+        config,
+      },
+    );
   });
   const original = axios.defaults.adapter;
   axios.defaults.adapter = adapter as unknown as AxiosAdapter;
@@ -75,8 +79,12 @@ afterEach(() => {
 describe("http-client 401 单飞 refresh 拦截器", () => {
   it("401 → refresh 成功 → 新 Authorization 重放一次，resolve 原响应", async () => {
     const fake = installFakeAdapter([
-      { match: (u) => u.includes("/report-names"), respond: (cfg) =>
-        cfg._retry ? { status: 200, data: { names: ["r1"] } } : { status: 401, data: {} },
+      {
+        match: (u) => u.includes("/report-names"),
+        respond: (cfg) =>
+          cfg._retry
+            ? { status: 200, data: { names: ["r1"] } }
+            : { status: 401, data: {} },
       },
     ]);
     const onUnauthorized = vi.fn();
@@ -100,10 +108,17 @@ describe("http-client 401 单飞 refresh 拦截器", () => {
 
   it("401 → refresh 失败 → onUnauthorized 调用，原请求 reject", async () => {
     installFakeAdapter([
-      { match: (u) => u.includes("/report-names"), respond: () => ({ status: 401, data: {} }) },
+      {
+        match: (u) => u.includes("/report-names"),
+        respond: () => ({ status: 401, data: {} }),
+      },
     ]);
     const onUnauthorized = vi.fn();
-    installHttpClient(() => "old-token", onUnauthorized, vi.fn(async () => null));
+    installHttpClient(
+      () => "old-token",
+      onUnauthorized,
+      vi.fn(async () => null),
+    );
 
     await expect(axios.get("/api/report-names")).rejects.toThrow();
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
@@ -112,11 +127,15 @@ describe("http-client 401 单飞 refresh 拦截器", () => {
   it("并发双 401 → tryRefresh 单飞只调 1 次，两请求都重放成功", async () => {
     const fake = installFakeAdapter([
       // endsWith 非 includes："/api/b" 也以 "/a" 开头（"/a"pi…），includes 会串路由
-      { match: (u) => u.endsWith("/a"), respond: (cfg) =>
-        cfg._retry ? { status: 200, data: { a: 1 } } : { status: 401, data: {} },
+      {
+        match: (u) => u.endsWith("/a"),
+        respond: (cfg) =>
+          cfg._retry ? { status: 200, data: { a: 1 } } : { status: 401, data: {} },
       },
-      { match: (u) => u.endsWith("/b"), respond: (cfg) =>
-        cfg._retry ? { status: 200, data: { b: 2 } } : { status: 401, data: {} },
+      {
+        match: (u) => u.endsWith("/b"),
+        respond: (cfg) =>
+          cfg._retry ? { status: 200, data: { b: 2 } } : { status: 401, data: {} },
       },
     ]);
     const tryRefresh = vi.fn(async () => {
@@ -138,13 +157,18 @@ describe("http-client 401 单飞 refresh 拦截器", () => {
 
   it("/api/auth/refresh 自身 401 → 不重入，直接 onUnauthorized", async () => {
     installFakeAdapter([
-      { match: (u) => u.includes("/api/auth/refresh"), respond: () => ({ status: 401, data: {} }) },
+      {
+        match: (u) => u.includes("/api/auth/refresh"),
+        respond: () => ({ status: 401, data: {} }),
+      },
     ]);
     const tryRefresh = vi.fn(async () => "should-not-happen");
     const onUnauthorized = vi.fn();
     installHttpClient(() => "old-token", onUnauthorized, tryRefresh);
 
-    await expect(axios.post("/api/auth/refresh", { refreshToken: "x" })).rejects.toThrow();
+    await expect(
+      axios.post("/api/auth/refresh", { refreshToken: "x" }),
+    ).rejects.toThrow();
     expect(tryRefresh).not.toHaveBeenCalled();
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
