@@ -14,4 +14,8 @@ export interface CalcEvaluateRequest {
   contexts: CalcEvaluateRequestContextsItem[];
   /** 判定参照；缺省 = 不产 verdict（返回 ""） */
   techReq?: CalcTechReqRef;
+  /** 计算方法行 conditions 携带的物理非负旗标（2026-11-24 spec 裁定 3：true 时
+mean<0 ⇒ errors 追加 NEGATIVE_RESULT 且 verdict=""——物理有效性守卫；
+缺省/false 不守卫，禁兜底只认 === true） */
+  resultNonNegative?: boolean;
 }
