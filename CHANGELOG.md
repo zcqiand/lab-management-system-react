@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 
+- chore(templates): **批R34人裁1 工序二同步——102/106 模板副本 sync-templates 分发（2026-11-29 人裁九裁，shared 单源同批）**：src/data + public 两消费位 ×102 力学（record:IP-0097→IP-0151 ×9）/106 外加剂（IP-0564→IP-0751/0752 ×12）字节级随 shared 单源推进（shared parity --check 0）；IP-0097 删码合一 IP-0151（⑨c）、IP-0564 拆双码（⑨a）消费面随批。**门状态注记：本批只动模板副本，L4 有 pre-existing 一件红（reportNameList.dom 真链路红——2026-11-24 nextjs rules 域直连改造删 5201 路由后 react 真链路测试未随批同步，rules 域消费面测试 ×8 文件待盘点）挂账另批（react rules-直连同步批，镜像 nextjs Task 3/4 形状），与本批无关。**
+
 - feat(auth): **401 单飞 refresh 拦截器（2026-11-24 refresh-token 链批 T6，spec
   `xr-code-suite/docs/superpowers/specs/2026-11-24-refresh-token-chain-design.md`
   R1）**——http-client.ts 三参 installHttpClient(getToken, onUnauthorized?,
