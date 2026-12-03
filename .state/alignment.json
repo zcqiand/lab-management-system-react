@@ -2641,7 +2641,9 @@
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\calc.test.ts:5783 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/calc/CalcReproductionCard.tsx"
+      ]
     }
   }
 }

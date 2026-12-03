@@ -75,4 +75,32 @@ describe("M03.F09 接样单详情", () => {
       });
     },
   );
+
+  fnTest(
+    ["M06.F10.I02"],
+    "接样单详情：检测记录行挂公式复现卡，展开触发记录复现查询",
+    // 种子锚：RECEIPT-FM-0003 → SAMPLE-FM-0003 → TR-FM-0003（test_records 种子
+    // 120 行中经 sample→receipt 归到该单的唯一记录）。展开后终端态断言容忍
+    // rules 侧两种真值：无适用计算方法（404 映射文案）或真复算出均值段——
+    // calc_methods 种子覆盖面决定走哪支，映射语义由 calcReproduction 单卡
+    // 用例（adapter stub）逐字锁定，这里只锁挂卡触发。
+    { timeout: 45_000 },
+    async () => {
+      renderDetail("RECEIPT-FM-0003");
+      await waitFor(() => {
+        expect(screen.getByText("检测数据")).toBeTruthy();
+        expect(screen.getByText("TR-FM-0003")).toBeTruthy();
+      });
+      const trigger = screen.getByRole("button", { name: "公式复现" });
+      expect(trigger.getAttribute("data-fn")).toBe("M06.F10.I02");
+      fireEvent.click(trigger);
+      await waitFor(() => {
+        expect(
+          /(该记录无适用计算方法|计算服务不可达|均值)/.test(
+            document.body.textContent ?? "",
+          ),
+        ).toBe(true);
+      });
+    },
+  );
 });

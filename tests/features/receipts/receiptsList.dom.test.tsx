@@ -15,6 +15,7 @@ import {
   receiptsListReceipts,
 } from "@/api/endpoints/receipts/receipts";
 import { ReceiptsList } from "@/features/receipts/ReceiptsList";
+import { AuthProvider } from "@/state/auth-context";
 
 /**
  * M03.F01 接样管理 smoke —— 真链路（直连真 nextjs :5201，msw 已拆）。
@@ -95,9 +96,13 @@ describe("M03.F01 接样管理", () => {
 
   fnTest(["M03.F01.I02"], "接样管理：新建按钮开弹窗", { timeout: 45_000 }, async () => {
     render(
-      <MemoryRouter>
-        <ReceiptsList />
-      </MemoryRouter>,
+      // T6 起新建弹窗 = ReceiptFormModal（消费 useAuth）——测试树补挂 AuthProvider
+      //（App 壳在生产树里挂）
+      <AuthProvider>
+        <MemoryRouter>
+          <ReceiptsList />
+        </MemoryRouter>
+      </AuthProvider>,
     );
     await waitFor(() => {
       expect(screen.getAllByRole("row").length).toBeGreaterThan(1);

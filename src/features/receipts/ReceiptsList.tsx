@@ -21,16 +21,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   receiptsActFlowReceiving,
   receiptsCreateReceipt,
@@ -39,38 +30,15 @@ import {
   receiptsUpdateReceipt,
 } from "@/api/endpoints/receipts/receipts";
 import { contractsListContracts } from "@/api/endpoints/contracts/contracts";
-import { reportNamesListReportNames } from "@/api/endpoints/report-names/report-names";
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 import type { Contract } from "@/api/endpoints/model/contract";
-import type { InspectionReportName } from "@/api/endpoints/model/inspectionReportName";
 import { FLOW_STAGE_LABELS } from "@/lib/flow-labels";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
+import { ReceiptFormModal, type ReceiptFormValues } from "./ReceiptFormModal";
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
 type FlowFilter = "" | "receiving" | "submitted";
-
-type ReceiptBody = {
-  contractId: string;
-  commissionCode: string;
-  commissionDate: string;
-  projectName: string;
-  clientUnit: string;
-  testCategory: string;
-  sampleSource: string;
-  categoryCode: string;
-};
-
-const EMPTY_BODY: ReceiptBody = {
-  contractId: "",
-  commissionCode: "",
-  commissionDate: "",
-  projectName: "",
-  clientUnit: "",
-  testCategory: "委托检验",
-  sampleSource: "施工送检",
-  categoryCode: "",
-};
 
 export function ReceiptsList() {
   const [items, setItems] = useState<SampleReceipt[]>([]);
@@ -84,8 +52,9 @@ export function ReceiptsList() {
   const [submitting, setSubmitting] = useState<string | null>(null);
   // 合同下拉选项（创建接样必选合同——契约 contractId FK 校验，占位字面量必 400）
   const [contracts, setContracts] = useState<Contract[]>([]);
-  // 报告名称下拉（categoryCode FK→inspection_report_names.code，自由文本必 400）
-  const [reportNames, setReportNames] = useState<InspectionReportName[]>([]);
+  const [contractsLoading, setContractsLoading] = useState(true);
+  // 表单保存中（ReceiptFormModal 保存钮 loading 态）
+  const [saving, setSaving] = useState(false);
   const mounted = useRef(false);
 
   const load = async () => {
@@ -122,14 +91,63 @@ export function ReceiptsList() {
   useEffect(() => {
     contractsListContracts({ page: 1, pageSize: 200 })
       .then((r) => setContracts(Array.isArray(r.data?.items) ? r.data.items : []))
-      .catch(() => setContracts([]));
-    reportNamesListReportNames({ page: 1, pageSize: 200 })
-      .then((r) => setReportNames(Array.isArray(r.data?.items) ? r.data.items : []))
-      .catch(() => setReportNames([]));
+      .catch(() => setContracts([]))
+      .finally(() => setContractsLoading(false));
   }, []);
 
-  const editing =
-    mode.kind === "edit" ? (items.find((r) => r.id === mode.id) ?? null) : null;
+  // 表单初始行：显式持有（create 成功后服务端回传行直接进编辑态，不依赖列表
+  // 翻页回查——列表 pageSize=50，新行不必然在第一页）
+  const [editingRow, setEditingRow] = useState<SampleReceipt | null>(null);
+
+  // 接样表单全字段提交（nextjs ReceiptList 同款 payload 映射）：
+  // create 成功后切进编辑态——内嵌 SampleManagerModal（建样链：
+  // ReceiptsList → ReceiptFormModal → (inline) SampleManagerModal → POST samples）
+  const handleSubmitValues = async (values: ReceiptFormValues) => {
+    setSaving(true);
+    try {
+      const payload = {
+        contractId: values.contractId,
+        categoryCode: values.categoryCode,
+        commissionCode: values.commissionCode,
+        commissionDate: values.commissionDate,
+        projectName: values.projectName,
+        clientUnit: values.clientUnit,
+        buildingUnit: values.buildingUnit,
+        supervisorUnit: values.supervisorUnit,
+        constructionUnit: values.constructionUnit,
+        witnessUnit: values.witnessUnit,
+        samplingLocation: values.samplingLocation,
+        witness: values.witness,
+        witnessPhone: values.witnessPhone,
+        inspector: values.inspector,
+        inspectorPhone: values.inspectorPhone,
+        receivedBy: values.receivedBy,
+        sampleSource: values.sampleSource,
+        testCategory: values.testCategory,
+        retestMode: values.retestMode,
+        judgmentBasis: values.judgmentBasis,
+        testingBasis: values.testingBasis,
+        testParameters: values.testParameters,
+        remark: values.remark,
+      };
+      if (mode.kind === "create") {
+        const created = await receiptsCreateReceipt(payload);
+        toast.success("接样单已创建");
+        setEditingRow(created.data);
+        setMode({ kind: "edit", id: created.data.id });
+        await load();
+      } else if (editingRow) {
+        await receiptsUpdateReceipt(editingRow.id, payload);
+        toast.success("接样单已更新");
+        setMode({ kind: "idle" });
+        await load();
+      }
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleSubmitReceipt = async (id: string) => {
     setSubmitting(id);
@@ -168,87 +186,21 @@ export function ReceiptsList() {
         onSearch={() => void load()}
       />
 
-      <Dialog
-        open={mode.kind === "create"}
-        onOpenChange={(open) => {
-          if (!open) setMode({ kind: "idle" });
-        }}
-      >
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>新建接样</DialogTitle>
-            <DialogDescription>录入委托书基础信息（带 * 字段必填）。</DialogDescription>
-          </DialogHeader>
-          <ReceiptFormBody
-            contracts={contracts}
-            reportNames={reportNames}
-            onSubmit={async (body) => {
-              if (!body.contractId) {
-                toast.error("请选择合同");
-                return;
-              }
-              if (!body.categoryCode) {
-                toast.error("请选择报告名称");
-                return;
-              }
-              try {
-                await receiptsCreateReceipt({
-                  ...body,
-                  receivedBy: "current-user",
-                });
-                toast.success("接样单已创建");
-                setMode({ kind: "idle" });
-                await load();
-              } catch (err) {
-                toast.error((err as Error).message);
-              }
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={mode.kind === "edit"}
-        onOpenChange={(open) => {
-          if (!open) setMode({ kind: "idle" });
-        }}
-      >
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>
-              {editing ? `编辑接样 ${editing.commissionCode}` : "编辑接样"}
-            </DialogTitle>
-            <DialogDescription>修改接样字段后保存。</DialogDescription>
-          </DialogHeader>
-          {editing && (
-            <ReceiptFormBody
-              contracts={contracts}
-              reportNames={reportNames}
-              initial={{
-                contractId: editing.contractId,
-                commissionCode: editing.commissionCode,
-                commissionDate: editing.commissionDate,
-                projectName: editing.projectName ?? "",
-                clientUnit: editing.clientUnit ?? "",
-                testCategory: editing.testCategory,
-                sampleSource: editing.sampleSource,
-                categoryCode: editing.categoryCode,
-              }}
-              contractLocked
-              onSubmit={async (body) => {
-                try {
-                  await receiptsUpdateReceipt(editing.id, body);
-                  toast.success("接样单已更新");
-                  setMode({ kind: "idle" });
-                  await load();
-                } catch (err) {
-                  toast.error((err as Error).message);
-                }
-              }}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* 接样表单（全量字段，对齐 nextjs ReceiptFormModal）——edit 态内嵌
+          SampleManagerModal（建样链入口）。条件挂载：open=false 时组件自身
+          返回 null，但三源字典 fetch 会先跑——空转网络面收进条件挂载内。 */}
+      {mode.kind !== "idle" && (
+        <ReceiptFormModal
+          open
+          mode={mode.kind === "edit" ? "edit" : "create"}
+          initialValues={editingRow ?? undefined}
+          contracts={contracts}
+          contractsLoading={contractsLoading}
+          loading={saving}
+          onSubmit={handleSubmitValues}
+          onCancel={() => setMode({ kind: "idle" })}
+        />
+      )}
 
       <ConfirmModal
         open={deleteTarget !== null}
@@ -343,6 +295,7 @@ export function ReceiptsList() {
                       className="ml-2"
                       onClick={(e) => {
                         e.stopPropagation();
+                        setEditingRow(r);
                         setMode({ kind: "edit", id: r.id });
                       }}
                     >
@@ -439,128 +392,5 @@ function FlowStatusBadge({ status }: { status: SampleReceipt["flowStatus"] }) {
         : "bg-slate-200 text-slate-600";
   return (
     <span className={`inline-block rounded px-2 py-0.5 text-xs ${color}`}>{label}</span>
-  );
-}
-
-function ReceiptFormBody({
-  contracts,
-  reportNames,
-  initial,
-  contractLocked = false,
-  onSubmit,
-}: {
-  contracts: Contract[];
-  reportNames: InspectionReportName[];
-  initial?: ReceiptBody;
-  /** 编辑态锁合同（nextjs 同款：合同绑定后不可改） */
-  contractLocked?: boolean;
-  onSubmit: (body: ReceiptBody) => Promise<void> | void;
-}) {
-  const [body, setBody] = useState<ReceiptBody>(initial ?? EMPTY_BODY);
-
-  function patch<K extends keyof ReceiptBody>(key: K, value: ReceiptBody[K]) {
-    setBody((b) => ({ ...b, [key]: value }));
-  }
-
-  return (
-    <>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto">
-        <div className="flex flex-col gap-1">
-          <Label className="text-xs">所属合同 *</Label>
-          <select
-            className="border rounded h-9 px-2 text-sm bg-white disabled:bg-slate-100"
-            value={body.contractId}
-            disabled={contractLocked}
-            onChange={(e) => patch("contractId", e.target.value)}
-          >
-            <option value="">请选择合同</option>
-            {contracts.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.contractCode}　{c.projectName}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Field
-          label="委托书编号 *"
-          value={body.commissionCode}
-          onChange={(v) => patch("commissionCode", v)}
-        />
-        <Field
-          label="委托日期 *"
-          value={body.commissionDate}
-          onChange={(v) => patch("commissionDate", v)}
-        />
-        <Field
-          label="工程名称 *"
-          value={body.projectName}
-          onChange={(v) => patch("projectName", v)}
-        />
-        <Field
-          label="委托单位 *"
-          value={body.clientUnit}
-          onChange={(v) => patch("clientUnit", v)}
-        />
-        <div className="flex flex-col gap-1">
-          <Label className="text-xs">检测类别 *</Label>
-          <select
-            className="border rounded h-9 px-2 text-sm bg-white"
-            value={body.testCategory}
-            onChange={(e) => patch("testCategory", e.target.value)}
-          >
-            <option value="委托检验">委托检验</option>
-            <option value="监督检验">监督检验</option>
-            <option value="仲裁检验">仲裁检验</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label className="text-xs">样品来源 *</Label>
-          <select
-            className="border rounded h-9 px-2 text-sm bg-white"
-            value={body.sampleSource}
-            onChange={(e) => patch("sampleSource", e.target.value)}
-          >
-            <option value="施工送检">施工送检</option>
-            <option value="监督抽检">监督抽检</option>
-            <option value="委托送样">委托送样</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label className="text-xs">报告名称 *</Label>
-          <select
-            className="border rounded h-9 px-2 text-sm bg-white"
-            value={body.categoryCode}
-            onChange={(e) => patch("categoryCode", e.target.value)}
-          >
-            <option value="">请选择报告名称</option>
-            {reportNames.map((r) => (
-              <option key={r.code} value={r.code}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <DialogFooter className="mt-4">
-        <Button onClick={() => void onSubmit(body)}>保存</Button>
-      </DialogFooter>
-    </>
-  );
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div>
-      <Label>{label}</Label>
-      <Input value={value} onChange={(e) => onChange(e.target.value)} />
-    </div>
   );
 }

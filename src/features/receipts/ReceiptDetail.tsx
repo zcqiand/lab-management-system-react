@@ -16,10 +16,20 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { receiptsGetReceipt } from "@/api/endpoints/receipts/receipts";
+import { samplesListSamples } from "@/api/endpoints/samples/samples";
+import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-records";
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 import { FLOW_STAGE_LABELS } from "@/lib/flow-labels";
 import { ReportPreviewModal } from "@/features/data-entry/ReportPreviewModal";
+import { CalcReproductionCard } from "@/features/calc/CalcReproductionCard";
+import { InlineLoading } from "@/components/app/inline-loading";
 import { PageLoading } from "@/components/app/page-loading";
+
+/** 检测数据记录行（复现卡挂载面）：记录 id + 参数码 + 只读复现卡（M06.F10.I02）。 */
+interface RecordRow {
+  id: string;
+  parameterCode: string;
+}
 
 export function ReceiptDetail() {
   const { id } = useParams<{ id: string }>();
@@ -29,15 +39,21 @@ export function ReceiptDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  // 检测数据区（M06.F10.I02 复现卡挂载）：samples(testRecords)→逐样品取记录行。
+  const [records, setRecords] = useState<RecordRow[]>([]);
+  const [recordsLoading, setRecordsLoading] = useState(true);
 
   useEffect(() => {
     if (!id) {
       // B6 修复 R1：loading 初值 true，id 缺失早退也必须落定，否则整页永久 PageLoading
       setLoading(false);
+      setRecordsLoading(false);
       return;
     }
     setLoading(true);
     setError(null);
+    setRecordsLoading(true);
+    setRecords([]);
     (async () => {
       try {
         const res = await receiptsGetReceipt(id);
@@ -46,6 +62,25 @@ export function ReceiptDetail() {
         setError(e instanceof Error ? e.message : "加载失败");
       } finally {
         setLoading(false);
+      }
+      // 检测记录链：接样单 → 样品 → 检测记录（契约 test-records 参数集只有
+      // sampleId，按样品逐单拉取后摊平；失败不阻塞详情主面，显空态）。
+      try {
+        const sRes = await samplesListSamples({ receiptId: id, page: 1, pageSize: 200 });
+        const perSample = await Promise.all(
+          (sRes.data.items ?? []).map((s) =>
+            testRecordsListTestRecords({ sampleId: s.id, page: 1, pageSize: 200 })
+              .then((r) => r.data.items ?? [])
+              .catch(() => []),
+          ),
+        );
+        const rows: RecordRow[] = perSample.flat().map((rec) => ({
+          id: rec.id,
+          parameterCode: rec.parameterCode,
+        }));
+        setRecords(rows);
+      } finally {
+        setRecordsLoading(false);
       }
     })();
   }, [id]);
@@ -217,6 +252,38 @@ export function ReceiptDetail() {
                 );
               })}
             </ol>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* 检测数据记录行 × 记录复现卡（R3 spec 2026-11-23 G3，M06.F10.I02）——
+          对齐 nextjs ReceiptDetail「记录行挂复现卡」语义；react 详情页原无记录
+          列表（只有接样信息+流程历史），此处补最小记录行区块作为挂载面。 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">检测数据</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {recordsLoading ? (
+            <div className="py-4 text-center">
+              <InlineLoading />
+            </div>
+          ) : records.length === 0 ? (
+            <div className="py-4 text-center text-sm text-slate-400">
+              （暂无检测记录）
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {records.map((rec) => (
+                <div key={rec.id} className="border-t pt-2 first:border-t-0 first:pt-0">
+                  <div className="text-sm">
+                    <span className="font-mono text-xs">{rec.id}</span>
+                    <span className="ml-3 text-slate-500">参数：{rec.parameterCode}</span>
+                  </div>
+                  <CalcReproductionCard recordId={rec.id} />
+                </div>
+              ))}
+            </div>
           )}
         </CardContent>
       </Card>
