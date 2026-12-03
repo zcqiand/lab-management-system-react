@@ -27,9 +27,12 @@ react SPA 补齐 M06.F09（报告名称扩展属性界面维护，7 活 ID）用
 探针命令与响应摘要见 react 仓 `_work/live-smoke-2026-12-04.md`：
 nextjs :5201 /api/health ok + rules :5214 /healthz ok（rules 进程 2026-12-04 重启换批R56 后代码）；
 界面列表 /api/report-name-interfaces 真种子 sri-* 行穿透；界面详情 sri-rebar-mech config schema
-形状；求值链 POST /api/calc/evaluate（IP-0568 真种子形状）返回 CalcEvaluationResult；
-复现链 GET /api/calc/records/{id} 真记录复算。UI 逻辑面 = vitest 真链路全量（global-setup
-灌 lab_test 种子 + 起 :5201/:5214）。
+形状；求值链 POST /api/calc/evaluate 200 真算（v2 种子发现驱动 IP-0603 碳当量 GB 1499.2-2024：
+strengths=[1.9] verdict=不合格，公式+均值+techReq 判定全活；v1 固定锚 IP-0568 → 404
+CALC_METHOD_NOT_FOUND=calc 行按参数+检测依据查找语义在活）；复现链 GET /api/calc/records/
+{id} → 404 CALC_METHOD_NOT_FOUND 合法链终态（lab_test 120 条记录参数与 calc 行参数零交集，
+无自然 200 复算样本；404 分支由 CalcReproductionCard 桩 3 例钉映射语义，200 面归 rules 单测
++CT）。UI 逻辑面 = vitest 真链路全量（global-setup 灌 lab_test 种子 + 起 :5201/:5214）。
 
 ## 4. 树翻转阶梯（mirror 免批 ADR-0042）
 
