@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 
+- fix(templates): **110 报告死源 repoint 批（2026-12-03，④收帐项，真源=nextjs 同名批）**：110-2 密封材料 p3「拉伸粘结性（MPa）」行 ×3 格 `param:IP-0023` → `param:IP-0757`（拆码正典：卷材/涂料规格轴批 IP-0023 拉伸粘结性 → IP-0757 最大拉伸强度 + IP-0017 断裂伸长率复用，TR 面 IP-0023 零行）；110-4 涂料 p7「低柔度」行 ×3 格 `param:IP-0012` → `param:IP-0022`（批R49 重复条目摘除在册码）。src 真源×2 + public 分发×2 + manifests.ts 手工六行（本仓 gen-template-index.mjs 输出形状与入库版不一致，禁跑后整文件重写——只手工 patch 参数行）。**门状态注记：L4 pre-existing 红在册（11-24/11-29 两批注记在案：rules-直连同步批挂账 ×8 文件待盘点），与本批无关，照 11-24 refresh-token 批「红在册放行」先例提交。**
 - chore(templates): **批R34人裁1 工序二同步——102/106 模板副本 sync-templates 分发（2026-11-29 人裁九裁，shared 单源同批）**：src/data + public 两消费位 ×102 力学（record:IP-0097→IP-0151 ×9）/106 外加剂（IP-0564→IP-0751/0752 ×12）字节级随 shared 单源推进（shared parity --check 0）；IP-0097 删码合一 IP-0151（⑨c）、IP-0564 拆双码（⑨a）消费面随批。**门状态注记：本批只动模板副本，L4 有 pre-existing 一件红（reportNameList.dom 真链路红——2026-11-24 nextjs rules 域直连改造删 5201 路由后 react 真链路测试未随批同步，rules 域消费面测试 ×8 文件待盘点）挂账另批（react rules-直连同步批，镜像 nextjs Task 3/4 形状），与本批无关。**
 
 - feat(auth): **401 单飞 refresh 拦截器（2026-11-24 refresh-token 链批 T6，spec
