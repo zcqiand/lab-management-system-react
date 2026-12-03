@@ -17,7 +17,10 @@ import {
 } from "@/features/data-entry/models/cement-strength";
 import { CementCompressCard } from "@/features/data-entry/models/CementCompressCard";
 import { CementFlexuralCard } from "@/features/data-entry/models/CementFlexuralCard";
-import type { ParamModelProps } from "@/features/data-entry/models/types";
+import type {
+  ParamModelProps,
+  TechnicalRequirementRow,
+} from "@/features/data-entry/models/types";
 import type { InspectionParameter } from "@/api/endpoints/model/inspectionParameter";
 import type { TechnicalRequirement } from "@/api/endpoints/model/technicalRequirement";
 
@@ -149,7 +152,10 @@ function makeProps(over: Partial<ParamModelProps> = {}): ParamModelProps {
   };
 }
 
-const verifiedReq: TechnicalRequirement = {
+const verifiedReq: TechnicalRequirementRow = {
+  // 后端 list 响应附加派生 id（types.ts TechnicalRequirementRow 注记）——
+  // 测试 mock 同形状带 id（Task 4：ParamModelProps.techReqs 放宽为 Row）
+  id: "tr-objsp01p1-ip0556-gb175",
   inspectionObjectCode: "OBJ-SP01-P1",
   inspectionParameterCode: "IP-0556",
   judgmentStandardCode: "GB 175-2023",

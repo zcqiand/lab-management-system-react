@@ -47,6 +47,12 @@ export function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+/** 圆整 0.5（0.5 档）。断后伸长率 A 产品标准习惯口径（2026-11-12 用户裁定速查表）。
+ *  （对齐 nextjs 同名导出——算法域 algorithms.ts elongation 消费。） */
+export function roundHalf(n: number): number {
+  return Math.round(n * 2) / 2;
+}
+
 /**
  * 抗拉/屈服强度 R = 4000·F / (π·d²)；F 单位 kN，d 单位 mm。
  * d≤0 或 F≤0 → 0（按未填处理）。GB/T 228.1 拉伸/屈服同一 UI 口径（力/公称面积）。

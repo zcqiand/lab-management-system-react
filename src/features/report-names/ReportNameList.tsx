@@ -36,6 +36,7 @@ import {
   reportNamesUpdateReportName,
 } from "@/api/endpoints/report-names/report-names";
 import { ReportNameLinkDialog } from "@/features/report-names/ReportNameLinkDialog";
+import { ReportNamePreviewModal } from "@/features/inspection-capability/ReportNamePreviewModal";
 import type { InspectionReportName } from "@/api/endpoints/model/inspectionReportName";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
@@ -70,6 +71,8 @@ export function ReportNameList() {
   const [deleteTarget, setDeleteTarget] = useState<InspectionReportName | null>(null);
   // M06.F07.I02 报告名称↔标准/参数关联弹窗
   const [linking, setLinking] = useState<InspectionReportName | null>(null);
+  // 界面预览（M06.F09.I02，Task 4 解禁接线）：样品界面 + 参数界面两段堆叠只读渲染
+  const [previewRow, setPreviewRow] = useState<InspectionReportName | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -249,6 +252,18 @@ export function ReportNameList() {
                     >
                       编辑
                     </Button>
+                    {/* 预览（M06.F09.I02）：Task 4 解禁接线——两段堆叠只读预览 */}
+                    <button
+                      type="button"
+                      className="ml-2 text-blue-600 hover:underline"
+                      data-fn="M06.F09.I02"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPreviewRow(r);
+                      }}
+                    >
+                      预览
+                    </button>
                     <Button
                       variant="outline"
                       size="sm"
@@ -278,6 +293,15 @@ export function ReportNameList() {
           reportNameCode={linking.code}
           reportNameLabel={linking.name}
           onChanged={() => void load()}
+        />
+      )}
+
+      {/* 界面预览弹窗（M06.F09.I02）：样品界面 + 参数界面两段堆叠只读渲染 */}
+      {previewRow && (
+        <ReportNamePreviewModal
+          code={previewRow.code}
+          name={previewRow.name}
+          onClose={() => setPreviewRow(null)}
         />
       )}
     </>

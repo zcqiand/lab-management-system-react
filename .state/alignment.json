@@ -2531,7 +2531,8 @@
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2624 (annot)"
       ],
       "entry": [
-        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx",
+        "src/features/report-names/ReportNameList.tsx"
       ]
     },
     "M06.F09.I03": {

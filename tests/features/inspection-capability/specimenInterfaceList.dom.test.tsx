@@ -5,9 +5,8 @@
 //   - 主表 /api/report-name-interfaces 与 junction links 均走 rules :5214
 //     （src/api/rules-dispatch.ts 前缀分流），种子 sri-* 5 行来自 shared seeds
 //     inspection_report_name_interfaces（globalSetup 每次灌库 upsert）。
-//   - I02 预览按钮：Task 3 现场裁定暂不入库 ParamInterfacePreviewModal（其依赖
-//     DynamicFormRenderer 属 Task 4 交付面，react 尚无）→ 按钮挂锚 disabled 占位
-//     + title 注记；本用例断言占位形状，Task 4 落预览后改真弹窗断言。
+//   - I02 预览按钮：Task 4 解禁接线（ParamInterfacePreviewModal + DynamicFormRenderer
+//     已入库）→ 本用例断言真弹窗（点击开预览、schema 字段 label 渲染可见）。
 // 只读用例集：不调 POST/PUT/DELETE，零数据副作用（拖拽是纯客户端 pointer 事件）。
 import { describe, expect, beforeEach } from "vitest";
 import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
@@ -141,24 +140,32 @@ describe("样品界面维护面（真链路 rules :5214）", () => {
 
   fnTest(
     ["M06.F09.I02"],
-    "行预览按钮挂锚 disabled 占位（预览渲染面随弹窗工程件批次解禁）",
+    "行预览按钮开预览弹窗：schema 驱动渲染面可见（Task 4 解禁接线）",
     { timeout: 45_000 },
     async () => {
       render(<SpecimenInterfaceList />);
+      // 锚定种子行（config 有「质保单编号」input 字段），不依赖列表排序
       await waitFor(
         () => {
-          expect(screen.getAllByRole("button", { name: /预览/ }).length).toBeGreaterThan(
-            0,
-          );
+          expect(screen.getByText("sri-rebar-mech")).toBeTruthy();
         },
         { timeout: 45_000 },
       );
-      const btn = screen.getAllByRole("button", { name: /预览/ })[0]!;
+      const row = screen.getByText("sri-rebar-mech").closest("tr")!;
+      const btn = within(row).getByRole("button", { name: /预览/ });
       expect(btn.getAttribute("data-fn")).toBe("M06.F09.I02");
-      // 占位裁定：DynamicFormRenderer 未入库（属后续弹窗工程批交付面）→
-      // 按钮 disabled + title 注记，锚位保留
-      expect(btn).toBeDisabled();
-      expect(btn.getAttribute("title")).toContain("后续弹窗工程批");
+      const user = userEvent.setup();
+      await user.click(btn);
+      const dialog = await screen.findByRole("dialog");
+      expect(dialog.getAttribute("aria-label")).toBe("样品界面预览");
+      // 预览渲染面 = DynamicFormRenderer schema 卡：种子 config 的 input 字段
+      // label 渲染为表单 label（通用采集卡回退面没有 schema 字段 label）
+      await waitFor(
+        () => {
+          expect(screen.getByLabelText(/质保单编号/)).toBeTruthy();
+        },
+        { timeout: 45_000 },
+      );
     },
   );
 

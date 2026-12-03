@@ -6,10 +6,8 @@
 // 移植适配点（唯一语义差异）：
 //   - react orval 是 axios 客户端生成物（nextjs mutator 直出 data）——响应统一取
 //     `.data.items`；错误面 `err.response.data.message` 形状两端一致。
-//   - 预览按钮（M06.F09.I02）：Task 3 现场裁定暂不入库 ParamInterfacePreviewModal
-//     （其依赖 DynamicFormRenderer 属后续弹窗工程批交付面，react 尚无）→ 按钮
-//     disabled 占位 + title 注记，锚位保留；预览入库批次解禁（照搬
-//     ParamInterfacePreviewModal + previewSampleMock，接 setPreviewRow 真弹窗）。
+//   - 预览按钮（M06.F09.I02）：Task 4 解禁接线——ParamInterfacePreviewModal +
+//     DynamicFormRenderer 已入库，接 setPreviewRow 真弹窗（照 nextjs 同形状）。
 import { useEffect, useState } from "react";
 import { PageLoading } from "@/components/app/page-loading";
 import {
@@ -27,6 +25,7 @@ import type {
   UpdateReportNameInterfaceRequest,
 } from "@/api/endpoints/model";
 import { AssociationManager } from "./AssociationManager";
+import { ParamInterfacePreviewModal } from "./ParamInterfacePreviewModal";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
@@ -76,6 +75,10 @@ export function SpecimenInterfaceList() {
   const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
   const [editId, setEditId] = useState<string | null>(null);
   const [savedCode, setSavedCode] = useState<string | null>(null); // 用于关联页签
+  // 界面预览（M06.F09.I02，Task 4 解禁接线）：DynamicFormRenderer 只读渲染
+  const [previewRow, setPreviewRow] = useState<InspectionReportNameInterface | null>(
+    null,
+  );
   const [activeTab, setActiveTab] = useState<TabKey>("basic");
   const [form, setForm] = useState<Record<string, string>>(emptyForm);
   const [error, setError] = useState<string | null>(null);
@@ -276,16 +279,14 @@ export function SpecimenInterfaceList() {
                         <AggregateList items={rns} emptyText="-" />
                       </td>
                       <td className="px-4 py-2 text-xs whitespace-nowrap">
-                        {/* 预览（M06.F09.I02）：占位 disabled——ParamInterfacePreviewModal
-                            及其依赖 DynamicFormRenderer 属后续弹窗工程批交付面，届时解禁
-                            （onClick=setPreviewRow + 真弹窗挂锚，照 nextjs 同形状） */}
+                        {/* 预览（M06.F09.I02）：Task 4 解禁接线——
+                            ParamInterfacePreviewModal 只读渲染（照 nextjs 同形状） */}
                         <button
                           type="button"
-                          disabled
+                          onClick={() => setPreviewRow(r)}
                           data-fn="M06.F09.I02"
                           aria-label={`预览 ${r.code}`}
-                          title="预览渲染面属后续弹窗工程批交付面，届时解禁"
-                          className="text-gray-400 mr-3 cursor-not-allowed"
+                          className="text-gray-600 hover:underline mr-3"
                         >
                           预览
                         </button>
@@ -487,6 +488,15 @@ export function SpecimenInterfaceList() {
             </div>
           </div>
         </div>
+      )}
+
+      {previewRow && (
+        <ParamInterfacePreviewModal
+          row={previewRow}
+          onClose={() => setPreviewRow(null)}
+          fnId="M06.F09.I02"
+          label="样品界面"
+        />
       )}
     </div>
   );
