@@ -2527,7 +2527,11 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行预览按钮挂锚 disabled 占位（预览渲染面随弹窗工程件批次解禁）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::序号只挂参数界面段（样品界面段无序号；参数段自 1 连续编号）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::标题栏最大化/恢复切换（最大化清拖拽位移，恢复回常规框）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::水泥报告名：3 天/28 天抗折同界面两卡各带真实参数名（不是两个一模一样的卡）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::预览弹窗标题栏可拖拽（点住移动，标题栏 pointer 位移到面板）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行预览按钮开预览弹窗：schema 驱动渲染面可见（Task 4 解禁接线）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2624 (annot)"
       ],
       "entry": [
@@ -2620,6 +2624,7 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/formulaCardServerEval.dom.test.tsx::录入到位 → 发 evaluate 请求（contexts=组装产物）且计算列显示响应 mean",
         "output\\lab-management-system-contract-test\\tests\\calc.test.ts:10148 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calc.test.ts:2198 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calc.test.ts:6884 (annot)"
