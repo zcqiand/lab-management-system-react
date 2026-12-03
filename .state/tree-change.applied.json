@@ -2,20 +2,20 @@
   "schema": 1,
   "approved": false,
   "mirror": true,
-  "base_sha": "56be971f16aedde5",
-  "summary": "前端功能面对齐批（Task 1 共享地基）：M06.F09/M06.F10 镜像行随已批 REQ 推进 规划→开发中",
+  "base_sha": "3e3db59a3ed6eb9b",
+  "summary": "前端功能面对齐批收官 Task 8（4/4 令牌）：M06.F10.I01/I02 镜像 I 行免批阶梯第一阶 规划→开发中（mirror 免批 ②，随已批 REQ-2026-043 推进）。GA 第二阶（开发中→已上线）本批不做：家族 BASE/rules/nextjs 三处 F10 均开发中且无人工验收通过记录在册（rules REQ-2026-043 §验收留空），GA 凭据缺位——与 nextjs 基准 posture 对齐，待人裁后随家族 F10 GA 批一并翻。",
   "changes": [
     {
-      "id": "M06.F09",
+      "id": "M06.F10.I01",
       "action": "变更",
-      "reason": "REQ-2026-042"
+      "reason": "REQ-2026-043"
     },
     {
-      "id": "M06.F10",
+      "id": "M06.F10.I02",
       "action": "变更",
       "reason": "REQ-2026-043"
     }
   ],
   "sync_files": [],
-  "applied_at": "2026-12-03T23:12:15+0800"
+  "applied_at": "2026-12-04T01:48:59+0800"
 }
