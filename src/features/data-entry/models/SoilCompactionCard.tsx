@@ -151,7 +151,7 @@ export function SoilCompactionCard({
   return (
     <div className="border rounded p-3 space-y-3" data-fn="M03.F03.I03">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{param.canonicalName || param.name}</span>
+        <span className="text-sm font-medium">{param.name}</span>
         <span className="text-xs text-gray-500">GB/T 50123-2019 击实试验</span>
       </div>
 

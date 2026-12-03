@@ -190,7 +190,7 @@ export function RebarMechNumericCard({
     <div className="border rounded p-3 space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">
-          {p.canonicalName || p.name}
+          {p.name}
           {p.unit ? `（${p.unit}）` : ""}
           <span className="ml-2 text-xs text-gray-500">
             {count} 组{isRatio ? (autoMode ? " / 自动计算" : " / 手动录入") : ""}

@@ -58,7 +58,7 @@ export function DefaultParamCard({
     <div className="border rounded p-3 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">
-          {p.canonicalName || p.name}
+          {p.name}
           {p.unit ? `（${p.unit}）` : ""}
         </span>
       </div>

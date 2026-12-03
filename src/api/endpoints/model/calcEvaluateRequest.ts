@@ -10,8 +10,10 @@ import type { CalcSampleContext } from "./calcSampleContext";
 export interface CalcEvaluateRequest {
   /** 检测参数码（calc_methods.inspection_parameter_code，服务端选行键之一） */
   parameterCode: string;
-  /** 检测依据标准码（calc_methods.testing_standard_code，服务端选行键之二） */
-  testingStandardCode: string;
+  /** 判定依据标准码（tech_req.judgment_standard_code 选行键；2026-11-25 人裁：判定依据必填，缺省 400） */
+  judgmentStandardCode: string;
+  /** 检测依据标准码（calc_methods.testing_standard_code 选行键；2026-11-25 人裁：可空——空时服务端按参数选行，obj 升序首个） */
+  testingStandardCode?: string;
   /** 每组试件一个上下文（实测值键值集） */
   contexts: CalcEvaluateRequestContextsItem[];
   /** 样品属性上下文（裁定 3：techReq 行属性过滤）；缺省=零过滤 */

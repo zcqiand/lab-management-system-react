@@ -335,7 +335,7 @@ function EntryModal({
               {parameters.length === 0 && <option value="">（无参数）</option>}
               {parameters.map((p) => (
                 <option key={p.code} value={p.code}>
-                  {p.canonicalName || p.name}
+                  {p.name}
                 </option>
               ))}
             </select>

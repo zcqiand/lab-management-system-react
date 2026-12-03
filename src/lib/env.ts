@@ -20,6 +20,11 @@ export const env = {
 
   // === saas（SSO 跳板仍需独立 env）===
   saasBaseUrl: readEnv("VITE_SAAS_BASE_URL", "http://localhost:5101"),
+
+  // === print 渲染服务（SPA 直连批 2026-12-03）===
+  // react SPA 浏览器跨域直连 print（5215；print 侧 CORS 白名单放行本仓 dev/prod
+  // origin），无 nextjs 同源代理；Bearer JWT 随请求透传。dev 默认 5215。
+  printApiUrl: readEnv("VITE_PRINT_API_URL", "http://localhost:5215"),
 } as const;
 
 function readEnv(key: string, fallback: string): string {

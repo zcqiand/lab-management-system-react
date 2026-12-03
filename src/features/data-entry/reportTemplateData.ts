@@ -309,6 +309,24 @@ export function templatePathFor(categoryCode: string): string | null {
   return TEMPLATE_PATH_BY_CODE.get(categoryCode) ?? null;
 }
 
+/** print 仓 GET /api/print/templates 清单行（SPA 直连批：nextjs 同款，前端只消费 fileName/code）。 */
+export interface PrintTemplateManifestItem {
+  code: string;
+  fileName: string;
+  name?: string;
+  version?: string;
+}
+
+/** fileName（任意扩展名）→ print 模板 code：basename 全等反查（禁数字前缀推导兜底——ADR-0019）。 */
+export function resolveTemplateCode(
+  fileName: string,
+  manifest: ReadonlyArray<PrintTemplateManifestItem>,
+): string | null {
+  const stem = fileName.replace(/\.[^.]+$/, "");
+  const hit = manifest.find((t) => t.fileName.replace(/\.[^.]+$/, "") === stem);
+  return hit ? hit.code : null;
+}
+
 /** Task 11 per-test 注入形状：测试直接供数（seed 透传 reportTemplateSeed 缓存）。 */
 export interface ReportTemplateDataInput {
   reportNames?: ReadonlyArray<{
@@ -765,50 +783,6 @@ export function flattenForDocx(
     if (typeof v === "string" && v.trim() === "") flat[k] = "—";
   }
   return flat;
-}
-
-/**
- * 兜底集合：把 docx XML 里所有出现的 `{tag}` 也写进 flat dict，
- * 使未在 manifest 显式登记的占位符也渲染成「—」而不是 docxtemplater 默认的 "undefined"。
- *
- * 调用方在 document.xml 文本就绪后用：
- *   const ensured = ensureAllDocxTags(flat, documentXmlText);
- */
-export function ensureAllDocxTags(
-  flat: Record<string, unknown>,
-  documentXml: string,
-): Record<string, unknown> {
-  if (!documentXml) return flat;
-  const re = /\{([a-z_][a-zA-Z0-9_]*)\}/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(documentXml)) !== null) {
-    const tag = m[1];
-    if (tag && !(tag in flat)) flat[tag] = "—";
-  }
-  return flat;
-}
-
-/**
- * 直接从 docx ArrayBuffer 抽取 document.xml 文本，扫描 `{tag}` 出现位置；
- * 把未在 flat 字典里登记的 tag 补成 '—'，避免 docxtemplater 默认打印 "undefined"。
- *
- * 这是 grid manifest 漏登记时的安全网。manifest 完备 → 此函数无副作用。
- */
-export async function ensureAllDocxTagsFromBuffer(
-  flat: Record<string, unknown>,
-  docxBuffer: ArrayBuffer,
-): Promise<Record<string, unknown>> {
-  try {
-    const PizZip = (await import("pizzip")).default;
-    const zip = new PizZip(docxBuffer);
-    const xml: string =
-      zip.file("word/document.xml")?.asText() ??
-      zip.file("word/document2.xml")?.asText() ??
-      "";
-    return ensureAllDocxTags(flat, xml);
-  } catch {
-    return flat;
-  }
 }
 
 /**

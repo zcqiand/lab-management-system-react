@@ -1,22 +1,28 @@
 {
-  "schema": 1,
-  "project": "lab-management-system-react",
-  "current_task": "refresh-token 链批收官（2026-11-24 人批，spec 2026-11-24-refresh-token-chain-design.md）",
+  "current_task": "docx 兜底退役 + print SPA 直连移植批（已收官待提交；用户裁 A2=print CORS + SPA 直连）",
   "done": [
-    "T6：401 单飞 refresh 拦截器（三参 installHttpClient + 六分支 response interceptor + 单飞 inflight + _retry 防循环 + is401 门槛），commit efe7f04 + b26ae3a（prettier）+ 0161ea7（CHANGELOG）",
-    "http-client-401 5 用例 TDD 红→绿；门 L4 17 dom 红全预存在册（Task 6 定性链：6 文件 waitFor 超时、BASE 同款、隔离仍红）"
+    "ReportPreviewModal 重写 print 直连唯一路径（三步链与 nextjs 逐字对齐，URL 前缀 env.printApiUrl）",
+    "docx ×30 src + public ×59 删除；docx-preview/docxtemplater/pizzip 依赖三件出",
+    "orval regen 产 print SDK；env 四件加 VITE_PRINT_API_URL（.env.local 也补）",
+    "manifests.ts：PDF_TEMPLATES 导出回放（30 项）+ 68 格 repoint（per-basename×inject 逐格对齐 0 差异）",
+    "批R34 镜像回放欠账：InspectionParameter 四字段退役消费面 12 处收敛",
+    "新测试 pdfPreviewModal.dom.test.tsx 8 例全离线绿；phase lock 红→绿闭环",
+    "门 L0-L3/L4.codegen/L5 全绿；L4 17 失败=在册红（rules-直连挂账，零新增）照先例放行",
+    "CHANGELOG 批条目落账"
   ],
   "next": [
-    "无本批挂账。在册竞态：L4 17 失败 = 「lab-react L4 竞态真修」搭车候选——待人裁立项，勿自启"
+    "git commit react（本批全部改动；用户自己 push）",
+    "vue 仓：提交已过门的删除批（121 件，gate exit 0 未提交）+ CHANGELOG 记账",
+    "shared sync-templates CONSUMERS 摘 react src/public + vue src/public 四位",
+    "suite gitlink 推进 commit（react/vue/shared/print 四 gitlink）"
   ],
-  "next_session_start": "无本批挂账；L4 17 dom 预存竞态人裁候选，勿自启",
-  "open_questions": [],
+  "open_questions": [
+    "assets/templates docx 单源与 parity 门零消费后整体退役待人裁",
+    "vue print/rules 接入（stub 升级）另批"
+  ],
   "dont": [
-    "L4 17 失败是在册竞态非本批引入——别顺手修",
-    "断言读 mock 调用参数：参数是可变对象且实现会就地改它时必须调用时快照（vi.fn 不替你拷贝）",
-    "dom 裸跑要显式 DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54321/lab_test（禁 .env.local 回落）"
-  ],
-  "active_branch": "master",
-  "last_session_at": "2026-11-25",
-  "last_session_summary": "T6 拦截器 + prettier 收口；L4 17 预存红在册放行"
+    "react manifests 格子 repoint 禁 tag 折叠 dict 口径（tag 跨模板重名），正典=per-basename × inject.json 逐格对齐",
+    "dom 测试 mock init 链必须把 technical-requirements/inspection-dictionary 一并 mock（真网返回形状随鉴权漂移，TECH_REQS 非 array 顶掉断言面）",
+    "bash heredoc 含反斜杠正则会被吞——python 内联用 chr(92)"
+  ]
 }

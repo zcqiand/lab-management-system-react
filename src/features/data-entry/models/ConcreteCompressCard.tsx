@@ -80,7 +80,7 @@ export function ConcreteCompressCard({
   return (
     <div className="border rounded p-3 space-y-2">
       <div className="text-sm font-medium">
-        {p.canonicalName || p.name}
+        {p.name}
         {p.unit ? `（${p.unit}）` : ""}
       </div>
       <table className="w-full text-xs">
