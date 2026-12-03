@@ -2512,9 +2512,12 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::列表渲染标题 + 编码/关联报告名称列 + 种子行穿透（shared 种子 sri-*）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1450 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
     },
     "M06.F09.I02": {
       "name": "界面详情",
@@ -2524,9 +2527,12 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行预览按钮挂锚 disabled 占位（预览渲染面随弹窗工程件批次解禁）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2624 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
     },
     "M06.F09.I03": {
       "name": "创建界面",
@@ -2536,9 +2542,13 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::新建按钮开弹窗：编码/界面名称/描述字段齐备",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::新建样品界面弹窗标题栏可拖拽（编辑界面同款，标题栏 pointer 位移到面板）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:1190 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
     },
     "M06.F09.I04": {
       "name": "更新界面",
@@ -2548,9 +2558,12 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行编辑按钮开弹窗（编辑态，操作列挂锚）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2366 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
     },
     "M06.F09.I05": {
       "name": "删除界面",
@@ -2560,9 +2573,12 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行删除按钮存在（删除保护：被关联时后端拒绝 → error 提示）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3061 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
     },
     "M06.F09.I06": {
       "name": "报告名称↔界面 link",
@@ -2572,9 +2588,15 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/associationManagerReportNameJunction.dom.test.tsx::关联列表：种子关联行按界面过滤渲染，跨界面行不出现",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/associationManagerReportNameJunction.dom.test.tsx::添加关联：下拉选中后双码 body 落库并即时渲染",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/associationManagerReportNameJunction.dom.test.tsx::移除关联：解除后行消失且后端已删",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::编辑弹窗「关联报告名称」页签可达：种子关联行可见 + 移除按钮",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3720 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
     },
     "M06.F09.I07": {
       "name": "报告名称↔界面 unlink",
@@ -2584,6 +2606,7 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/associationManagerReportNameJunction.dom.test.tsx::移除关联：解除后行消失且后端已删",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:4676 (annot)"
       ],
       "entry": []

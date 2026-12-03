@@ -10,7 +10,7 @@ export const APP_CODE = "lab-management";
 
 export const APP_NAME = "建筑工程实验室管理系统";
 
-/** 6 组 26 项：总览 / 基础数据 / 试验过程 / 检测能力 / 报告 / 统计 */
+/** 6 组 27 项：总览 / 基础数据 / 试验过程 / 检测能力 / 报告 / 统计 */
 export const MENU_TREE: MenuNode[] = [
   {
     id: "g-overview",
@@ -118,6 +118,17 @@ export const MENU_TREE: MenuNode[] = [
         icon: "Wrench",
         type: "page",
         sortOrder: 7,
+        children: [],
+      },
+      {
+        id: "p-specimen-interfaces",
+        appId: APP_CODE,
+        code: "m-specimen-interfaces",
+        name: "样品界面",
+        path: "specimen-interfaces",
+        icon: "Wrench",
+        type: "page",
+        sortOrder: 8,
         children: [],
       },
     ],

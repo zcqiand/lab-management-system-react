@@ -45,6 +45,8 @@ const StandardsPage = lazy(() => import("@/pages/StandardsPage"));
 const ParametersPage = lazy(() => import("@/pages/ParametersPage"));
 const CalculationMethodsPage = lazy(() => import("@/pages/CalculationMethodsPage"));
 const TechnicalRequirementsPage = lazy(() => import("@/pages/TechnicalRequirementsPage"));
+// -- 前端功能面对齐批 Task 3（2026-12-03）：M06.F09 样品界面维护（REQ-2026-042）---
+const SpecimenInterfacesPage = lazy(() => import("@/pages/SpecimenInterfacesPage"));
 // -- Batch 2B-3：报告 4 阶段（review/approval/issuance/archived）-------------------------
 const ReportIssuePage = lazy(() => import("@/pages/ReportIssuePage"));
 const ReportReviewPage = lazy(() => import("@/pages/ReportReviewPage"));
@@ -216,6 +218,15 @@ export default function App() {
             element={
               <RouteSuspense>
                 <CalculationMethodsPage />
+              </RouteSuspense>
+            }
+          />
+          {/* M06.F09 样品界面维护（REQ-2026-042，前端功能面对齐批 Task 3） */}
+          <Route
+            path="specimen-interfaces"
+            element={
+              <RouteSuspense>
+                <SpecimenInterfacesPage />
               </RouteSuspense>
             }
           />
