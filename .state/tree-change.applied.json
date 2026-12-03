@@ -1,65 +1,21 @@
 {
   "schema": 1,
-  "mirror": true,
   "approved": false,
-  "base_sha": "538d47571bc14d59",
-  "summary": "镜像登记 M06.F09/M06.F10 续批：两条 F 行已随首枚令牌落仓，本提案补剩余 9 条 I 行；状态按本仓实现实录降登记为规划（orval SDK 生成物在、UI 零消费——禁盲抄 shared 已上线，vue M01.F05.I01 L5 硬红先例），后续实现走 规划→开发中→GA 免批阶梯",
+  "mirror": true,
+  "base_sha": "56be971f16aedde5",
+  "summary": "前端功能面对齐批（Task 1 共享地基）：M06.F09/M06.F10 镜像行随已批 REQ 推进 规划→开发中",
   "changes": [
     {
-      "id": "M06.F09.I01",
-      "action": "新增",
-      "name": "界面列表",
-      "reason": "三前端功能面对齐盘点批 2026-12-03 镜像 shared 登记：本仓零 UI，登记规划；REQ 锚点=REQ-2026-042"
+      "id": "M06.F09",
+      "action": "变更",
+      "reason": "REQ-2026-042"
     },
     {
-      "id": "M06.F09.I02",
-      "action": "新增",
-      "name": "界面详情",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I03",
-      "action": "新增",
-      "name": "创建界面",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I04",
-      "action": "新增",
-      "name": "更新界面",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I05",
-      "action": "新增",
-      "name": "删除界面",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I06",
-      "action": "新增",
-      "name": "报告名称↔界面 link",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I07",
-      "action": "新增",
-      "name": "报告名称↔界面 unlink",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F10.I01",
-      "action": "新增",
-      "name": "公式求值",
-      "reason": "同上（本仓 calc SDK 生成物在、零 UI，实录=规划）；REQ 锚点=REQ-2026-043"
-    },
-    {
-      "id": "M06.F10.I02",
-      "action": "新增",
-      "name": "检测记录复现",
-      "reason": "同上；REQ 锚点=REQ-2026-043"
+      "id": "M06.F10",
+      "action": "变更",
+      "reason": "REQ-2026-043"
     }
   ],
   "sync_files": [],
-  "applied_at": "2026-12-03T15:11:57+0800"
+  "applied_at": "2026-12-03T23:12:15+0800"
 }

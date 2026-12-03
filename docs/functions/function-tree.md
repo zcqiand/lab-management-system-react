@@ -325,8 +325,8 @@ M97/M98/M99/M96（infra/契约专属段）不进 BASE，由各消费仓自管。
 | M06.F06 | 技术要求 | TechnicalRequirement 维护，按四维度匹配；brand/model/grade/spec 改为 FK 引用实体 | 已上线 |
 | M06.F07 | 报告名称 | InspectionReportName CRUD + extFields 模板 + 关联标准/参数 | 已上线 |
 | M06.F08 | 参数界面 | ParamInterface 维护 + 参数↔界面 link | 已上线 |
-| M06.F09 | 报告名称扩展属性界面 | InspectionReportNameInterface 维护 + 报告名称↔界面 link（样品信息扩展属性，2026-11-10 接替 ext_fields） | 规划 |
-| M06.F10 | 公式求值与记录复现 | /api/calc/evaluate（保存前预览+verdict）+ /api/calc/records/{recordId}（读库复算只读不落库；R2 纯增 2026-11-22 人批） | 规划 |
+| M06.F09 | 报告名称扩展属性界面 | InspectionReportNameInterface 维护 + 报告名称↔界面 link（样品信息扩展属性，2026-11-10 接替 ext_fields） | 开发中 |
+| M06.F10 | 公式求值与记录复现 | /api/calc/evaluate（保存前预览+verdict）+ /api/calc/records/{recordId}（读库复算只读不落库；R2 纯增 2026-11-22 人批） | 开发中 |
 
 ### M06.F01 检测专项
 
