@@ -11,6 +11,7 @@
 
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getApiBaseUrl } from "./backend-config";
+import { resolveRulesBase } from "./rules-dispatch";
 
 export class ApiError extends Error {
   status: number;
@@ -70,7 +71,11 @@ export function installHttpClient(
 
   axios.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     if (!config.baseURL) {
-      config.baseURL = getApiBaseUrl();
+      // rules 域直连分流（2026-12-03 镜像 nextjs rules-dispatch；前缀 SSOT 见
+      // rules-dispatch.ts）——rules 域 8 组端点 baseURL 换 rules 服务，其余维持
+      // nextjs 单 URL 链路。rules 侧 CORS 白名单放行本仓 origin。
+      const rulesBase = resolveRulesBase(config.url ?? "");
+      config.baseURL = rulesBase ?? getApiBaseUrl();
     }
     // 跨源后端（aspnetcore/springboot）的 SSO state cookie 依赖 withCredentials：
     // 没有它，跨源响应的 Set-Cookie 不被存储、后续请求也不携带（RFC 6749 §10.12
@@ -143,7 +148,9 @@ export async function apiRequest<T>(
   };
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
-  const res = await fetch(`${getApiBaseUrl()}${path}`, {
+  // rules 域直连分流（与 axios 拦截器同一 SSOT）。
+  const base = resolveRulesBase(path) ?? getApiBaseUrl();
+  const res = await fetch(`${base}${path}`, {
     method: options.method ?? "GET",
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,

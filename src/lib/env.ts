@@ -25,6 +25,15 @@ export const env = {
   // react SPA 浏览器跨域直连 print（5215；print 侧 CORS 白名单放行本仓 dev/prod
   // origin），无 nextjs 同源代理；Bearer JWT 随请求透传。dev 默认 5215。
   printApiUrl: readEnv("VITE_PRINT_API_URL", "http://localhost:5215"),
+
+  // === rules 域微服务（rules-直连镜像批 2026-12-03，镜像 nextjs
+  // NEXT_PUBLIC_LAB_RULES_API_URL → vite VITE_ 前缀）===
+  // rules 域 8 组端点（calculation-methods / technical-requirements /
+  // param-interfaces / report-name-interfaces / report-names / catalog / calc /
+  // inspection{standards,parameters,links/standard-parameter}）浏览器跨域直连
+  // rules 5214（rules 侧 CORS 白名单放行本仓 origin）；分流判定 SSOT 见
+  // src/api/rules-dispatch.ts。dev 默认 5214。
+  rulesApiUrl: readEnv("VITE_LAB_RULES_API_URL", "http://localhost:5214"),
 } as const;
 
 function readEnv(key: string, fallback: string): string {

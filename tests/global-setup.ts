@@ -1,11 +1,12 @@
 // tests/global-setup.ts — Phase 2 单测真化基座（spec §3.2）。
 //
-// 顺序：灌种子 → 起真 nextjs :5201（已健康则复用）→ 铸真 JWT → 探活端点。
-// 任何一步失败 fail-fast，不许降级 mock（C 方案本义）。
+// 顺序：灌种子 → 起真 nextjs :5201（已健康则复用）→ 起 rules :5214（已健康则
+// 复用）→ 铸真 JWT → 探活端点。任何一步失败 fail-fast，不许降级 mock（C 方案本义）。
 //
 // 与 task-7-brief 骨架的三处实测校正（详 task-7-report）：
 //   1. 探活端点：lab-nextjs 无 /api/healthz，真名 /api/health（PG 连通 sanity，
 //      body {ok:true} 才算健康——裸 200 不够，DATABASE_URL 断链时它自己就 500）。
+//      rules 服务探活真名 /healthz（Fastify 家族契约，body {ok:true}）。
 //   2. 需认证探针：lab-nextjs 无 /api/tenants 且业务路由（/api/contracts 等）
 //      按 demo 契约不挂 JWT guard——铸法正确性改用「lab-nextjs 的真验签器
 //      LabJwtSigner.verify 本地闭环验证」+ /api/auth/me 无 Bearer 恒 401 的
@@ -15,10 +16,14 @@
 //      两头都无 → fail-fast。这是 env 优先级，不是兜底。
 //   4. DATABASE_URL 例外（T10-R1①）：只认 process.env，绝不回落 .env.local——
 //      该键驱动 seed-db 重灌，顺着 .env.local 跑会 TRUNCATE 真库（saas_dev 事故
-//      实证）。缺失立即 fail-fast，不做任何回读。
+//      实证）。缺失立即 fail-fast，不做任何回读。同一 URL 注入 rules spawn
+//      （process env 优先级高于 node --env-file，rules .env 的 dev 库指向不会
+//      反灌）——rules 域 8 组端点已随 2026-11-23 rules 域直连改造搬离 nextjs
+//      （nextjs 同名 route 删除，浏览器直连 rules 5214），react 镜像同形状后
+//      dom 测试数据路径 = rules 5214 → PG，rules 活体是测试前置。
 //
-// 进程治理（Phase 2 裁定）：拉起的 nextjs 留活不杀——dev 迭代复用；PID 记到
-// $TMPDIR/lab-react-test-nextjs.pid 供人工清理；绝不反查端口杀树（那会误杀
+// 进程治理（Phase 2 裁定）：拉起的 nextjs / rules 留活不杀——dev 迭代复用；
+// PID 记到 $TMPDIR/lab-react-test-*.pid 供人工清理；绝不反查端口杀树（那会误杀
 // 用户自己的 dev 进程）。CI job 结束随容器回收。
 import { execSync, spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -30,7 +35,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REACT_ROOT = resolve(HERE, "..");
 const SHARED = resolve(REACT_ROOT, "../lab-management-system-shared");
 const NEXTJS = resolve(REACT_ROOT, "../lab-management-system-nextjs");
+const RULES = resolve(REACT_ROOT, "../lab-management-system-rules");
 const BASE = "http://localhost:5201";
+const RULES_BASE = "http://localhost:5214";
 const NEXTJS_ENV_FILE = resolve(NEXTJS, ".env.local");
 
 /**
@@ -81,6 +88,20 @@ async function healthOk(timeoutMs = 5_000): Promise<boolean> {
   }
 }
 
+/** rules /healthz 健康探针（Fastify 家族契约，body {ok:true}）。 */
+async function rulesHealthOk(timeoutMs = 5_000): Promise<boolean> {
+  try {
+    const res = await fetch(`${RULES_BASE}/healthz`, {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) return false;
+    const body = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+    return body?.ok === true;
+  } catch {
+    return false;
+  }
+}
+
 /** 轮询直至 deadline（毫秒），每秒一次。 */
 async function waitFor(fn: () => Promise<boolean>, timeoutMs: number): Promise<boolean> {
   const deadline = Date.now() + timeoutMs;
@@ -99,7 +120,7 @@ export default async function ({
   const dbUrl = readDbUrl();
 
   // 1. 种子（upsert 幂等；连 nextjs 同一库，seeds/*.json 是 DB 快照权威源）
-  console.log("[global-setup] 1/4 灌种子（shared/scripts/seed-db.mjs upsert）…");
+  console.log("[global-setup] 1/5 灌种子（shared/scripts/seed-db.mjs upsert）…");
   execSync("node scripts/seed-db.mjs", {
     cwd: SHARED,
     stdio: "inherit",
@@ -108,7 +129,7 @@ export default async function ({
 
   // 2. nextjs :5201——已健康则复用（dev 调试现场），否则拉起 own 进程
   if (!(await healthOk())) {
-    console.log("[global-setup] 2/4 :5201 不健康，拉起 own nextjs dev 进程…");
+    console.log("[global-setup] 2/5 :5201 不健康，拉起 own nextjs dev 进程…");
     const child = spawn("npm", ["run", "dev"], {
       cwd: NEXTJS,
       stdio: "ignore",
@@ -125,7 +146,31 @@ export default async function ({
       );
     }
   } else {
-    console.log("[global-setup] 2/4 :5201 已健康，复用现有进程（不重启不杀树）");
+    console.log("[global-setup] 2/5 :5201 已健康，复用现有进程（不重启不杀树）");
+  }
+
+  // 2.5 rules :5214——rules 域 8 组端点的活体（2026-11-23 直连改造后 nextjs 无
+  //     同名 route）。DATABASE_URL 显式注入（process env 优先级高于 node
+  //     --env-file，rules .env 的指向不会反灌）；SERVER_PORT 家族统一键。
+  if (!(await rulesHealthOk())) {
+    console.log("[global-setup] 2.5/5 :5214 不健康，拉起 own rules dev 进程…");
+    const child = spawn("npm", ["run", "dev"], {
+      cwd: RULES,
+      stdio: "ignore",
+      env: { ...process.env, DATABASE_URL: dbUrl, SERVER_PORT: "5214" },
+      shell: true,
+      detached: true,
+    });
+    if (child.pid) {
+      writeFileSync(resolve(tmpdir(), "lab-react-test-rules.pid"), String(child.pid));
+    }
+    if (!(await waitFor(rulesHealthOk, 120_000))) {
+      throw new Error(
+        `fail-fast: rules :5214 /healthz 探活超时（PID ${child.pid ?? "?"}）——核对 rules 仓 .env（LAB_JWT_* 等 fail-fast 键）`,
+      );
+    }
+  } else {
+    console.log("[global-setup] 2.5/5 :5214 已健康，复用现有进程（不重启不杀树）");
   }
 
   // 3. 铸真 JWT（HS256，claim 形状对齐 lab-nextjs src/lib/auth/jwt.ts 的 JwtClaims：
@@ -167,7 +212,7 @@ export default async function ({
     ) => { verify: (token: string) => unknown };
   };
   new jwtModule.LabJwtSigner(secretText, issuer, 7200, 604_800).verify(token);
-  console.log("[global-setup] 3/4 真 JWT 铸造 + LabJwtSigner.verify 闭环通过");
+  console.log("[global-setup] 3/5 真 JWT 铸造 + LabJwtSigner.verify 闭环通过");
 
   // 4. 真服务探针——
   //    a) 业务路由带 Bearer 200（服务可达；/api/contracts 数据源是
@@ -190,7 +235,7 @@ export default async function ({
     );
   }
   console.log(
-    "[global-setup] 4/4 真服务探针通过（/api/contracts 200 + /api/auth/me 401）",
+    "[global-setup] 4-5/5 真服务探针通过（/api/contracts 200 + /api/auth/me 401）",
   );
 
   // 双通道供测试消费：provide()（vitest inject）+ process.env（forks pool 子进程继承）

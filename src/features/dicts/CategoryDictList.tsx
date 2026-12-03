@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AxiosResponse } from "axios";
 import {
   DndContext,
@@ -149,6 +149,8 @@ export function CategoryDictList({
   );
 
   const resource = CATALOG_RESOURCE[endpoint];
+  // 过期响应守卫计数器：fetchList 每次发起自增，响应只有 seq 等于当前值才允许写状态
+  const fetchSeq = useRef(0);
 
   useEffect(() => {
     inspectionDictionaryListObjects({ page: 1, pageSize: 200 })
@@ -176,6 +178,13 @@ export function CategoryDictList({
       setLoading(false);
       return;
     }
+    // 过期响应守卫：树默认选中（objects 载入触发）与用户点击选中两次 list
+    // 请求并发，真链路下响应乱序——先发的旧选中响应后到会把新选中行冲回
+    // 旧值（rules-直连镜像批 2026-12-03 L4 在册红实证：点「钢筋」后 P2 行先
+    // 渲染、被迟到的水泥空响应覆盖，牌号锚永久消失）。seq 落后的响应（含
+    // finally 的 loading 落定）一律丢弃，只有最新请求有权写状态。
+    // —— DataEntryPage dirtyKeys 同族竞态先例（e2e AC-4）。
+    const seq = ++fetchSeq.current;
     setLoading(true);
     setError(null);
     try {
@@ -184,13 +193,15 @@ export function CategoryDictList({
         pageSize: 200,
         inspectionObjectCode: selectedCode,
       });
+      if (seq !== fetchSeq.current) return;
       const items = [...(res.data?.items ?? [])];
       items.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
       setList(items);
     } catch (e: unknown) {
+      if (seq !== fetchSeq.current) return;
       setError(e instanceof Error ? e.message : "加载失败");
     } finally {
-      setLoading(false);
+      if (seq === fetchSeq.current) setLoading(false);
     }
   }, [resource, selectedCode]);
 
