@@ -6,21 +6,6 @@
 // 派发键：variant（本仓扩展——DB CHECK 把 algorithm 钉死在 7 个枚举值，细分口径由
 // variant 承载）优先，缺省回 algorithm。未注册键回退 manual（纯透传）。
 import type { TechnicalRequirement as InspectionTechnicalRequirement } from "@/api/endpoints/model";
-import {
-  computeCementCompress,
-  computeCementFlexural,
-  autoVerdict,
-  round1,
-} from "./cement-strength";
-import {
-  meanOf,
-  ratioTensileOverYield,
-  ratioMeasuredOverSpec,
-  round2,
-  roundHalf,
-  strengthFromLoad,
-} from "./rebar-mechanics";
-import { tensileStrength } from "./rebar-welding";
 import { computeConcreteCompress, computeConcretePermeability } from "./concrete";
 import {
   averageByCol,
@@ -32,6 +17,166 @@ import { computeCompactionDegree, computeCompactionPeak } from "./soil";
 import type { CrossRecordInput, FormulaInput } from "./types";
 import { evaluateFormula } from "../../../lib/calc-engine/evaluate";
 import { type FormSchema, type SchemaComputed, type SchemaField } from "./schema";
+
+// —— 强度域纯函数（原 models/cement-strength.ts / rebar-mechanics.ts / rebar-welding.ts
+//    收编，前端功能面对齐批 Task 7 本地卡退役）：三域文件在本批后的唯一存活消费面
+//    就是本文件，纯函数搬入不留旧文件。语义逐字保留——react 版与 nextjs 版存在已
+//    披露的 rebar-mechanics 修约分叉（round1 0.1 档），本批不收敛（收敛须人批），
+//    严禁把 nextjs 版语义混回。——（函数声明提升，位置仅影响阅读顺序。）
+
+/** 一次强度试验的计算产物。strengths/kept 与录入荷载同序、同长度。（原 cement-strength.ts） */
+type StrengthResult = {
+  /** 每个试件的强度 (MPa)，圆整 0.1；荷载缺失(0)对应 0。 */
+  strengths: number[];
+  /** ±10% 剔除后是否保留该试件；荷载缺失项恒 false。 */
+  kept: boolean[];
+  /** 代表值(有效值均值)，圆整 0.1；无有效值时 undefined。 */
+  mean: number | undefined;
+  /** GB/T 17671 作废：剔除后仍有幸存值超 ±10%。 */
+  invalid: boolean;
+};
+
+/** 圆整 0.1（GB/T 17671 强度口径 / MPa / %）。（原 cement-strength.ts / rebar-mechanics.ts 同名同体） */
+function round1(n: number): number {
+  return Math.round(n * 10) / 10;
+}
+
+/** 圆整 0.01（强屈比 / 超强比）。（原 rebar-mechanics.ts） */
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/** 圆整 0.5（0.5 档）。断后伸长率 A 产品标准习惯口径（2026-11-12 用户裁定速查表）。（原 rebar-mechanics.ts） */
+function roundHalf(n: number): number {
+  return Math.round(n * 2) / 2;
+}
+
+/** 抗折强度 Rf = 1.5·F·L/b³（GB/T 17671，40×40×160mm 棱体）。（原 cement-strength.ts） */
+function flexuralStrength(loadKn: number, span = 100, width = 40): number {
+  return round1((1.5 * loadKn * 1000 * span) / width ** 3);
+}
+
+/** 抗压强度 Rc = F/A（GB/T 17671，受压面 40×40mm）。（原 cement-strength.ts） */
+function compressStrength(loadKn: number, area = 1600): number {
+  return round1((loadKn * 1000) / area);
+}
+
+/** GB/T 17671 ±10% 剔除（离群 >1 个整组作废）。（原 cement-strength.ts，逐字） */
+function reduceStrengths(
+  strengths: number[],
+  tol = 0.1,
+): { mean: number | undefined; kept: boolean[]; invalid: boolean } {
+  const isValid = (s: number) => Number.isFinite(s) && s > 0;
+  const valid = strengths.filter(isValid);
+  if (valid.length === 0)
+    return { mean: undefined, kept: strengths.map(() => false), invalid: false };
+  const m = valid.reduce((a, b) => a + b, 0) / valid.length;
+  const kept = strengths.map((s) => isValid(s) && Math.abs(s - m) <= tol * m);
+  const keptVals = valid.filter((s) => Math.abs(s - m) <= tol * m);
+  if (keptVals.length === 0) return { mean: undefined, kept, invalid: true };
+  const outlierCount = valid.length - keptVals.length;
+  const m2 = keptVals.reduce((a, b) => a + b, 0) / keptVals.length;
+  return { mean: round1(m2), kept, invalid: outlierCount > 1 };
+}
+
+/** 抗折：3 荷载(kN) → 强度 + ±10% 剔除均值。（原 cement-strength.ts） */
+function computeCementFlexural(loads: number[], span = 100, width = 40): StrengthResult {
+  const strengths = loads.map((l) =>
+    Number.isFinite(l) && l > 0 ? flexuralStrength(l, span, width) : 0,
+  );
+  const { mean, kept, invalid } = reduceStrengths(strengths);
+  return { strengths, kept, mean, invalid };
+}
+
+/** 抗压：6 荷载(kN) → 强度 + ±10% 剔除均值。（原 cement-strength.ts） */
+function computeCementCompress(loads: number[], area = 1600): StrengthResult {
+  const strengths = loads.map((l) =>
+    Number.isFinite(l) && l > 0 ? compressStrength(l, area) : 0,
+  );
+  const { mean, kept, invalid } = reduceStrengths(strengths);
+  return { strengths, kept, mean, invalid };
+}
+
+/** 均值 vs 技术要求 → 合格/不合格；无法判定返回 ''（≥/≤/range）。（原 cement-strength.ts） */
+function autoVerdict(
+  mean: number | undefined,
+  req: InspectionTechnicalRequirement | undefined,
+): "合格" | "不合格" | "" {
+  if (mean === undefined || !req) return "";
+  const { comparison, minValue, maxValue, valueType } = req;
+  if (comparison === "≥" && minValue != null) return mean >= minValue ? "合格" : "不合格";
+  if (comparison === "≤" && maxValue != null) return mean <= maxValue ? "合格" : "不合格";
+  if (
+    (comparison === "range" || valueType === "range") &&
+    minValue != null &&
+    maxValue != null
+  )
+    return mean >= minValue && mean <= maxValue ? "合格" : "不合格";
+  return "";
+}
+
+/** 抗拉/屈服强度 R = 4000·F / (π·d²)；d≤0 或 F≤0 → 0。（原 rebar-mechanics.ts，react 0.1 档修约现状） */
+function strengthFromLoad(loadKn: number, diameterMm: number): number {
+  if (!Number.isFinite(loadKn) || loadKn <= 0) return 0;
+  if (!Number.isFinite(diameterMm) || diameterMm <= 0) return 0;
+  return round1((4000 * loadKn) / (Math.PI * diameterMm ** 2));
+}
+
+/** 强屈比[i] = 抗拉[i] / 屈服[i]；任一无效 → 0。（原 rebar-mechanics.ts） */
+function ratioTensileOverYield(
+  tensile: number[],
+  yields: number[],
+  count: number,
+): number[] {
+  return Array.from({ length: count }, (_, i) => {
+    // noUncheckedIndexedAccess: arr[i] → T | undefined；NaN 兜底使既有 isFinite 守卫生效
+    const t = tensile[i] ?? NaN;
+    const y = yields[i] ?? NaN;
+    if (!Number.isFinite(t) || t <= 0 || !Number.isFinite(y) || y <= 0) return 0;
+    return round2(t / y);
+  });
+}
+
+/** 超强比[i] = 实测屈服[i] / 标准屈服值；无标准值或无效 → 0。（原 rebar-mechanics.ts） */
+function ratioMeasuredOverSpec(
+  yields: number[],
+  specYield: number | undefined,
+  count: number,
+): number[] {
+  return Array.from({ length: count }, (_, i) => {
+    const y = yields[i] ?? NaN;
+    if (!Number.isFinite(y) || y <= 0 || !specYield || specYield <= 0) return 0;
+    return round2(y / specYield);
+  });
+}
+
+/** 有效组（>0）算术均值；无有效值 → undefined。（原 rebar-mechanics.ts） */
+function meanOf(values: number[], round: (n: number) => number): number | undefined {
+  const valid = values.filter((v) => Number.isFinite(v) && v > 0);
+  if (valid.length === 0) return undefined;
+  return round(valid.reduce((a, b) => a + b, 0) / valid.length);
+}
+
+/** 焊接接头抗拉强度 Rm = 4000·F / (π·d²)（JGJ/T 27，Φ22 硬编码口径）。（原 rebar-welding.ts） */
+function tensileStrength(loadKn: number, diameterMm: number): number {
+  if (!Number.isFinite(loadKn) || loadKn <= 0) return 0;
+  if (!Number.isFinite(diameterMm) || diameterMm <= 0) return 0;
+  return round1((4000 * loadKn) / (Math.PI * diameterMm ** 2));
+}
+
+/** 从任意记录 result JSON 抽出 strengths 数组（比值卡跨记录联立读取 IP-0087/IP-0086；
+ *  EntryModal 消费——原 rebar-mechanics.ts 同名导出）。 */
+export function strengthsFromRecordResult(raw: string | undefined): number[] {
+  if (!raw) return [];
+  try {
+    const obj = JSON.parse(raw) as { strengths?: unknown };
+    return Array.isArray(obj.strengths)
+      ? obj.strengths.map((v) => (typeof v === "number" && Number.isFinite(v) ? v : 0))
+      : [];
+  } catch {
+    return [];
+  }
+}
 
 /** 手动评定可选项（2026-11-11 用户裁定：单项评定手选已全线退役，仅存留类型注释）。 */
 

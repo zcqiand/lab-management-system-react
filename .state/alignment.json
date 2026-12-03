@@ -898,10 +898,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/samples/sampleManagerModal.dom.test.tsx::新建样品：扩展属性按报告名称界面 schema 渲染，保存真 POST 落库带 ext"
       ],
       "entry": [
-        "src/features/data-entry/DataEntryPage.tsx",
-        "src/features/data-entry/models/ParticleGradationCard.tsx",
-        "src/features/data-entry/models/SoilCompactionCard.tsx",
-        "src/features/data-entry/models/SoilCompactionDegreeCard.tsx"
+        "src/features/data-entry/DataEntryPage.tsx"
       ]
     },
     "M03.F03.I04": {

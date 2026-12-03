@@ -1,18 +1,21 @@
 // M03.F03 数据录入 — 流程线第三环节（flowStatus='data_entry'）。
 //
-// 镜像 nextjs REF src/features/data-entry/DataEntryPage.tsx 简化版（669 行 → 简化骨架）：
+// 镜像 nextjs REF src/features/data-entry/DataEntryPage.tsx（react 简化壳版）：
 //   - 顶部筛选 + 列表（按 flowStatus='data_entry' 过滤接样单）
 //   - 每行「录入结果」按钮（M03.F03.I03）→ 打开 EntryModal
-//   - EntryModal：单样品视图 + 单参数 DefaultParamCard（共享 M03.F03.I01 + I02 锚点）
-//   - 「保存检测记录」按钮（M03.F03.I02）→ POST /api/test-records
+//   - EntryModal：样品/参数下拉选卡形态（壳保留），卡片内核 = DynamicFormRenderer
+//     （schema 驱动，ADR-0056）：config 自 resolveInterfaceByParam；formulaInput 自
+//     calculation-methods calc 行（formula → 跨参数求值入参 / manual → 直录信号 /
+//     比值 → crossRecord 联立）；evaluateTarget 自 technical-requirements +
+//     接样单判定/检测依据 + 样品属性上下文。求值链 POST /api/calc/evaluate →
+//     rules（useCalcEvaluate）；formulaInput 缺位（无 calc 行）时 renderer 本地
+//     回退（nextjs 同构降级面，plan 已批保留）。
+//   - 「保存检测记录」按钮（M03.F03.I02）→ POST/PUT /api/test-records（带 ext）
 //
-// react 仓镜像要点：
-//   - orval 具名函数（receipts/samples/inspection-dictionary/test-records tag）
-//   - 弹窗 Dialog 自实现（同 Batch 2A/2B-1 模式）
-//   - data-fn 静态字面量字符串
-//   - 升级 ReceiptDetail 用的 ReportPreviewModal 弹窗（Batch 2B-2）
+// 前端功能面对齐批（2026-12-03/04）：registry + 11 手写卡退役（与 nextjs ADR-0056
+// 收口对齐），唯一渲染路径 DynamicFormRenderer。
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,17 +32,40 @@ import {
 } from "@/components/ui/dialog";
 import { receiptsListReceipts } from "@/api/endpoints/receipts/receipts";
 import { samplesListSamples } from "@/api/endpoints/samples/samples";
-import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import {
+  inspectionDictionaryListParameters,
+  inspectionDictionaryListStandardParameterLinks,
+  inspectionDictionaryListStandards,
+} from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import {
+  paramInterfacesListParamInterfaceLinks,
+  paramInterfacesListParamInterfaces,
+} from "@/api/endpoints/param-interfaces/param-interfaces";
+import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calculation-methods/calculation-methods";
+import { technicalRequirementsListTechnicalRequirements } from "@/api/endpoints/technical-requirements/technical-requirements";
 import {
   testRecordsCreateTestRecord,
   testRecordsListTestRecords,
   testRecordsUpdateTestRecord,
 } from "@/api/endpoints/test-records/test-records";
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
-import { FLOW_STAGE_LABELS } from "@/lib/flow-labels";
-import { resolveParamInterfaceModel } from "@/features/data-entry/models/registry";
+import type { Sample } from "@/api/endpoints/model/sample";
 import type { InspectionParameter } from "@/api/endpoints/model/inspectionParameter";
 import type { TestRecord } from "@/api/endpoints/model/testRecord";
+import type { InspectionStandard } from "@/api/endpoints/model/inspectionStandard";
+import type { StandardParameterLink } from "@/api/endpoints/model/standardParameterLink";
+import type { CalculationMethod } from "@/api/endpoints/model/calculationMethod";
+import type { ParamInterface, ParamInterfaceLink } from "@/api/endpoints/model";
+import { FLOW_STAGE_LABELS } from "@/lib/flow-labels";
+import { DynamicFormRenderer } from "./DynamicFormRenderer";
+import { resolveInterfaceByParam } from "./models/resolveInterfaceByParam";
+import { buildFormulaCrossValues, type CardConfig } from "./models/formula-sources";
+import { strengthsFromRecordResult } from "./models/algorithms";
+import type {
+  CrossRecordInput,
+  FormulaInput,
+  TechnicalRequirementRow,
+} from "./models/types";
 import { PageLoading } from "@/components/app/page-loading";
 
 export function DataEntryPage() {
@@ -194,9 +220,15 @@ function EntryModal({
   setSubmitting: (v: boolean) => void;
   onSaved: () => void;
 }) {
-  const [samples, setSamples] = useState<Array<{ id: string; sampleCode: string }>>([]);
+  const [samples, setSamples] = useState<Sample[]>([]);
   const [parameters, setParameters] = useState<InspectionParameter[]>([]);
   const [records, setRecords] = useState<Record<string, TestRecord>>({});
+  const [standards, setStandards] = useState<InspectionStandard[]>([]);
+  const [stdParams, setStdParams] = useState<StandardParameterLink[]>([]);
+  const [techReqs, setTechReqs] = useState<TechnicalRequirementRow[]>([]);
+  const [calcMethods, setCalcMethods] = useState<CalculationMethod[]>([]);
+  const [interfaces, setInterfaces] = useState<ParamInterface[]>([]);
+  const [links, setLinks] = useState<ParamInterfaceLink[]>([]);
   const [selectedSampleId, setSelectedSampleId] = useState<string>("");
   const [activeParamCode, setActiveParamCode] = useState<string>("");
   // 脏键：弹窗内用户已输入但尚未保存的 `${sampleId}#${paramCode}`。
@@ -211,16 +243,42 @@ function EntryModal({
     (async () => {
       try {
         // 样品 + 参数并发；检测记录契约只支持 sampleId 过滤（无 receiptId 参数），
-        // 样品到齐后按 sampleId 归集。
-        const [sItems, pItems] = await Promise.all([
+        // 样品到齐后按 sampleId 归集。求值链十端点同批拉齐（镜像 nextjs load 九路
+        // Promise.all 形状）：依据字典/挂链/技术要求/界面字典/界面挂链/计算方法。
+        const [
+          sItems,
+          pItems,
+          stdItems,
+          stdParamItems,
+          reqList,
+          piRes,
+          piLinkRes,
+          calcRes,
+        ] = await Promise.all([
           samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 50 })
-            .then(
-              (r) => (r.data?.items ?? []) as Array<{ id: string; sampleCode: string }>,
-            )
-            .catch(() => [] as Array<{ id: string; sampleCode: string }>),
+            .then((r) => (r.data?.items ?? []) as Sample[])
+            .catch(() => [] as Sample[]),
           inspectionDictionaryListParameters({ page: 1, pageSize: 200 })
             .then((r) => (r.data?.items ?? []) as InspectionParameter[])
             .catch(() => [] as InspectionParameter[]),
+          inspectionDictionaryListStandards({ page: 1, pageSize: 500 })
+            .then((r) => (r.data?.items ?? []) as InspectionStandard[])
+            .catch(() => [] as InspectionStandard[]),
+          inspectionDictionaryListStandardParameterLinks()
+            .then((r) => (r.data?.items ?? []) as StandardParameterLink[])
+            .catch(() => [] as StandardParameterLink[]),
+          technicalRequirementsListTechnicalRequirements()
+            .then((r) => (r.data ?? []) as TechnicalRequirementRow[])
+            .catch(() => [] as TechnicalRequirementRow[]),
+          paramInterfacesListParamInterfaces({ page: 1, pageSize: 500 })
+            .then((r) => (r.data?.items ?? []) as ParamInterface[])
+            .catch(() => [] as ParamInterface[]),
+          paramInterfacesListParamInterfaceLinks()
+            .then((r) => (r.data?.items ?? []) as ParamInterfaceLink[])
+            .catch(() => [] as ParamInterfaceLink[]),
+          calculationMethodsListCalculationMethods()
+            .then((r) => (r.data ?? []) as CalculationMethod[])
+            .catch(() => [] as CalculationMethod[]),
         ]);
         const recordPages = await Promise.all(
           sItems.map((s) =>
@@ -232,6 +290,12 @@ function EntryModal({
         const tItems = recordPages.flatMap((p) => p?.data?.items ?? []);
         setSamples(sItems);
         setParameters(pItems);
+        setStandards(stdItems);
+        setStdParams(stdParamItems);
+        setTechReqs(reqList);
+        setInterfaces(piRes);
+        setLinks(piLinkRes);
+        setCalcMethods(calcRes);
         const map: Record<string, TestRecord> = {};
         for (const t of tItems) {
           const key = `${t.sampleId}#${t.parameterCode}`;
@@ -256,16 +320,149 @@ function EntryModal({
     })();
   }, [open, receipt]);
 
+  // 参数 → 界面 schema 派发表（ADR-0056）：未绑定参数由 DynamicFormRenderer 走
+  // 通用采集卡回退。retest_mode=double 时解析器对命中 config 深拷贝翻倍。
+  const interfaceByParam = useMemo(
+    () =>
+      resolveInterfaceByParam(
+        interfaces,
+        links,
+        receipt?.categoryCode,
+        undefined,
+        receipt?.retestMode,
+      ),
+    [interfaces, links, receipt?.categoryCode, receipt?.retestMode],
+  );
+
   if (!receipt) return null;
+
+  const selectedSample = samples.find((s) => s.id === selectedSampleId) ?? null;
+
+  // 当前样品的检测记录：parameterCode -> record（records 联合键含 dirty 合并值）
+  const recordByParam = new Map<string, TestRecord>();
+  for (const r of Object.values(records)) {
+    if (r.sampleId === selectedSampleId) recordByParam.set(r.parameterCode, r);
+  }
+
+  // 检测依据候选的查表索引
+  const standardByCode = new Map(standards.map((s) => [s.code, s]));
+
+  // 强屈比(IP-0559)/超强比(IP-0560) 跨记录联立：同样品 IP-0087 抗拉 + IP-0086 屈服 +
+  // 标准屈服值。ADR-0056：优先读 rec.ext.strengths（新记录），旧记录回退 result JSON
+  // 反解析（strengthsFromRecordResult 随 algorithms.ts 收编，rebar-mechanics.ts 退役）。
+  const strengthsOf = (r: TestRecord | undefined): number[] => {
+    const fromData = r?.ext?.["strengths"];
+    if (Array.isArray(fromData)) {
+      return fromData.filter(
+        (v): v is number => typeof v === "number" && Number.isFinite(v),
+      );
+    }
+    return strengthsFromRecordResult(r?.result);
+  };
+  const crossRecord: CrossRecordInput = {
+    tensileStrengths: strengthsOf(recordByParam.get("IP-0087")),
+    yieldStrengths: strengthsOf(recordByParam.get("IP-0086")),
+    specStandardYield: techReqs.find(
+      (r) =>
+        r.inspectionParameterCode === "IP-0086" &&
+        r.verificationStatus === "verified" &&
+        r.minValue != null,
+    )?.minValue,
+  };
+  const RATIO_PARAMS = new Set(["IP-0559", "IP-0560"]);
+
+  // formula 合成卡跨参数求值入参：formula 串 SSOT=calc 行；被引用参数的实测值取
+  // 「当前 dirty 输入 > 已存记录 result」（dirty 输入已合并在 records 联合键里）；
+  // 缺失=undefined 禁兜 0。manual calc 行（formula 空）→ 空公式 FormulaInput 作
+  // 直录信号（renderer 据此进直录分支：单输入列值发 evaluate，徽章映射响应
+  // verdict）。无 calc 行参数 → undefined（renderer 本地回退，数据面降级可见）。
+  const calcByParam = new Map(
+    calcMethods
+      .filter((m) => m.algorithmType === "formula" && m.formula)
+      .map((m) => [m.inspectionParameterCode, m]),
+  );
+  const paramResultValue = (code: string): number | undefined => {
+    const raw = (recordByParam.get(code)?.result ?? "").toString().trim();
+    if (raw === "") return undefined;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : undefined;
+  };
+  const formulaInputFor = (code: string): FormulaInput | undefined => {
+    const row = calcByParam.get(code);
+    if (row?.formula) {
+      // 双源合并：卡输入列吃 ext 平袋（renderer onChange 回传合并进 records[key].ext
+      // ）→ 跨参数记录兜底；IP 形吃跨参数记录。都缺 → undefined 禁兜 0。
+      const crossValues = buildFormulaCrossValues({
+        formula: row.formula,
+        cardConfig: interfaceByParam[code]?.config as CardConfig | undefined,
+        extBag: (recordByParam.get(code)?.ext ?? null) as Record<string, unknown> | null,
+        paramResultValue,
+      });
+      return { formula: row.formula, crossValues };
+    }
+    // R3（2026-11-23 人裁「都转给 rules」）：强屈比/超强比也走 I01——formulaInput
+    // 只驮种子公式串，crossRecord 数组逐组展开由 renderer/组装器承担。
+    if (RATIO_PARAMS.has(code)) {
+      const ratioRow = calcMethods.find(
+        (m) => m.inspectionParameterCode === code && m.formula,
+      );
+      if (ratioRow?.formula) return { formula: ratioRow.formula, crossValues: {} };
+    }
+    // manual 直录卡（2026-11-25 人裁 A 批）：manual calc 行（formula 空）→ 空公式
+    // 直录信号。无 calc 行参数仍 undefined（无行不判定）。
+    const manualRow = calcMethods.find(
+      (m) => m.inspectionParameterCode === code && !m.formula,
+    );
+    if (manualRow) return { formula: "", crossValues: {} };
+    return undefined;
+  };
 
   const activeParam = parameters.find((p) => p.code === activeParamCode);
   const rec =
     selectedSampleId && activeParamCode
       ? records[`${selectedSampleId}#${activeParamCode}`]
       : undefined;
-  const ModelComponent = resolveParamInterfaceModel(
-    receipt.categoryCode === "cement" ? "cement-compress" : "default",
+
+  // evaluate 查找式目标装配（镜像 nextjs parameters.map 体内同款口径）：
+  // 判定依据 = 接样单 judgment_basis ∩ 参数挂链标准集，退数组首元素，再退记录
+  // standardCode（旧记录），再退唯一挂链依据；检测依据 = testing_basis ∩ 本参数
+  // 计算方法行标准集（发一个无 calc 行的标准码会吃 404），无交集键省略——服务端
+  // 按参数兜底选行。技术要求候选按 标准/牌号/等级/规格/型号 过滤（2026-11-25
+  // 人裁双标准解耦：判定全服务端，页面只装配上下文）。
+  const paramStdCodes = new Set(
+    stdParams
+      .filter((sp) => sp.inspectionParameterCode === activeParamCode)
+      .map((sp) => sp.inspectionStandardCode),
   );
+  const judgmentBasisArr = Array.isArray(receipt.judgmentBasis)
+    ? receipt.judgmentBasis
+    : [];
+  const judgmentStd =
+    judgmentBasisArr.find((c) => paramStdCodes.has(c)) ??
+    judgmentBasisArr.find((c) => c !== "") ??
+    rec?.standardCode ??
+    (paramStdCodes.size === 1 ? [...paramStdCodes][0]! : "");
+  const basisOptions = stdParams
+    .filter((sp) => sp.inspectionParameterCode === activeParamCode)
+    .map((sp) => standardByCode.get(sp.inspectionStandardCode))
+    .filter((s): s is InspectionStandard => !!s);
+  const calcStdCodes = new Set(
+    calcMethods
+      .filter((cm) => cm.inspectionParameterCode === activeParamCode)
+      .map((cm) => cm.testingStandardCode)
+      .filter((c): c is string => !!c),
+  );
+  const testingBasisArr = Array.isArray(receipt.testingBasis) ? receipt.testingBasis : [];
+  const testingStd = testingBasisArr.find((c) => calcStdCodes.has(c)) ?? "";
+  const reqOptions = techReqs.filter((r) => {
+    if (!activeParam || r.inspectionParameterCode !== activeParam.code) return false;
+    if (judgmentStd && r.judgmentStandardCode !== judgmentStd) return false;
+    if (r.brand && r.brand !== selectedSample?.brand) return false;
+    if (r.grade && r.grade !== selectedSample?.grade) return false;
+    if (r.spec && r.spec !== selectedSample?.specification) return false;
+    if (r.model && r.model !== selectedSample?.model) return false;
+    return true;
+  });
 
   async function handleSave() {
     if (!receipt || !selectedSampleId || !activeParamCode) return;
@@ -278,6 +475,8 @@ function EntryModal({
         verdict: rec?.verdict ?? "",
         standardCode: rec?.standardCode ?? "",
         requirement: rec?.requirement ?? "",
+        // 渲染器 emit 的采集原值/计算产物快照随保存落库（CreateTestRecordRequest.ext）
+        ext: (rec?.ext ?? {}) as Record<string, unknown>,
       };
       if (rec?.id) {
         await testRecordsUpdateTestRecord(rec.id, body);
@@ -313,6 +512,7 @@ function EntryModal({
           <div>
             <Label className="text-xs">样品</Label>
             <select
+              aria-label="样品"
               className="border rounded h-9 px-2 text-sm w-full bg-white"
               value={selectedSampleId}
               onChange={(e) => setSelectedSampleId(e.target.value)}
@@ -328,6 +528,7 @@ function EntryModal({
           <div>
             <Label className="text-xs">检测参数</Label>
             <select
+              aria-label="检测参数"
               className="border rounded h-9 px-2 text-sm w-full bg-white"
               value={activeParamCode}
               onChange={(e) => setActiveParamCode(e.target.value)}
@@ -344,14 +545,33 @@ function EntryModal({
 
         <div className="mt-3">
           {activeParam ? (
-            <ModelComponent
+            <DynamicFormRenderer
               parameter={activeParam}
               record={rec}
               sampleId={selectedSampleId}
-              standards={[]}
-              stdParams={[]}
-              techReqs={[]}
-              config={undefined}
+              sampleSpecification={selectedSample?.specification}
+              standards={basisOptions}
+              stdParams={stdParams}
+              techReqs={reqOptions}
+              config={interfaceByParam[activeParamCode]?.config}
+              crossRecord={
+                activeParamCode && RATIO_PARAMS.has(activeParamCode)
+                  ? crossRecord
+                  : undefined
+              }
+              formulaInput={
+                selectedSampleId ? formulaInputFor(activeParamCode) : undefined
+              }
+              evaluateTarget={{
+                judgmentStandardCode: judgmentStd,
+                testingStandardCode: testingStd || undefined,
+                sample: {
+                  brand: selectedSample?.brand,
+                  grade: selectedSample?.grade,
+                  spec: selectedSample?.specification,
+                  model: selectedSample?.model,
+                },
+              }}
               onChange={(patch) => {
                 if (!selectedSampleId || !activeParamCode) return;
                 const key = `${selectedSampleId}#${activeParamCode}`;
