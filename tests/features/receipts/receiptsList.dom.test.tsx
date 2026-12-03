@@ -1,5 +1,5 @@
 import { describe, expect, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Toaster } from "sonner";
 import { fnTest } from "../../fn";
@@ -109,9 +109,61 @@ describe("M03.F01 接样管理", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "新建接样" }));
     await waitFor(() => {
-      expect(screen.getByText("新建接样", { selector: "h2" })).toBeTruthy();
+      expect(screen.getByText("新建接样单", { selector: "h2" })).toBeTruthy();
     });
   });
+
+  // fix round 1 I-1 回归：编辑行 A → 取消 → 新建，create 表单不得残留 A 的
+  // 预填（nextjs ReceiptList 打开新建时显式 setEditing(null) 同语义）——
+  // onNew 不清 editingRow 会造出 A 的近似复制单。
+  fnTest(
+    ["M03.F01.I02"],
+    "接样管理：编辑行取消后再新建，委托书编号输入为空",
+    { timeout: 90_000 },
+    async () => {
+      render(
+        <AuthProvider>
+          <MemoryRouter>
+            <ReceiptsList />
+          </MemoryRouter>
+        </AuthProvider>,
+      );
+      await waitFor(() => {
+        expect(screen.getAllByRole("row").length).toBeGreaterThan(1);
+      });
+      // 取首个带编辑钮的行，记下该行委托书编号（首列 font-mono 链接文本）
+      const editRow = await waitFor(() => {
+        const row = screen
+          .getAllByRole("row")
+          .find((r) => within(r).queryByRole("button", { name: "编辑" }));
+        expect(row).toBeTruthy();
+        return row!;
+      });
+      fireEvent.click(within(editRow).getByRole("button", { name: "编辑" }));
+      // 编辑态：委托书编号输入预填该行编号（弹窗体三源加载后才渲染输入，
+      // 真链路下等待输入出现且值非空）
+      const editInput = await waitFor(() => {
+        const el = screen.getByPlaceholderText("如 WT-2024-0801-01") as HTMLInputElement;
+        expect(el.value).not.toBe("");
+        return el;
+      });
+      expect(editRow.textContent).toContain(editInput.value);
+      fireEvent.click(screen.getByRole("button", { name: "取消" }));
+      await waitFor(() => {
+        expect(screen.queryByPlaceholderText("如 WT-2024-0801-01")).toBeNull();
+      });
+      // 新建：表单必须为空——委托书编号残留上一行编号即回归失败
+      fireEvent.click(screen.getByRole("button", { name: "新建接样" }));
+      await waitFor(() => {
+        expect(screen.getByText("新建接样单", { selector: "h2" })).toBeTruthy();
+      });
+      const freshInput = await waitFor(() => {
+        const el = screen.getByPlaceholderText("如 WT-2024-0801-01") as HTMLInputElement;
+        return el;
+      });
+      expect(freshInput.value).toBe("");
+    },
+  );
 
   fnTest(
     ["M03.F01.I03"],

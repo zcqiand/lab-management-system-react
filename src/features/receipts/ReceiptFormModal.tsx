@@ -354,7 +354,7 @@ export function ReceiptFormModal({
       >
         <header className="flex items-center justify-between px-5 py-3 border-b">
           <h2 className="text-base font-semibold">
-            {mode === "create" ? "新建接样" : "编辑接样单"}
+            {mode === "create" ? "新建接样单" : "编辑接样单"}
           </h2>
           {/* 刷新钮：重拉报告名称/标准/参数三源字典（只回填下拉选项，
               表单输入值全在 state 不受影响；加载期间禁用防连点） */}

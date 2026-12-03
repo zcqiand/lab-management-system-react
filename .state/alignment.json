@@ -619,7 +619,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：新建按钮开弹窗"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：新建按钮开弹窗",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：编辑行取消后再新建，委托书编号输入为空"
       ],
       "entry": [
         "src/features/receipts/ReceiptsList.tsx"
@@ -849,7 +850,9 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/rebarWelding.dom.test.tsx::rebar-welding：parseTensileRecord 反序列化",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/rebarWelding.dom.test.tsx::rebar-welding：抗拉 Rm=4000·F/(π·d²)（Φ22）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/soilCards.dom.test.tsx::SoilCompactionCard 渲染 5 组（默认 pointCount=5）+ GB/T 50123-2019 标识",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/soilCards.dom.test.tsx::SoilCompactionDegreeCard 渲染 6 行（默认 rowCount=6）+ 最大干密度输入"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/soilCards.dom.test.tsx::SoilCompactionDegreeCard 渲染 6 行（默认 rowCount=6）+ 最大干密度输入",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptFormModal.dom.test.tsx::编辑接样单弹窗内嵌样品管理区块可见（建样链 ReceiptsList → 表单 → 样品管理）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/samples/sampleManagerModal.dom.test.tsx::弹窗渲染接样单名下种子样品行（真库穿透）"
       ],
       "entry": [
         "src/features/data-entry/DataEntryPage.tsx"
@@ -891,7 +894,8 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/cementStrength.dom.test.tsx::CementCompressCard 无技术要求：回退手选单项评定",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryPage.dom.test.tsx::数据录入：行内「录入结果」按钮（人工改判 verdict 入口）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryPage.dom.test.tsx::数据录入：行内「录入结果」按钮（人工改判 verdict 入口）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/samples/sampleManagerModal.dom.test.tsx::新建样品：扩展属性按报告名称界面 schema 渲染，保存真 POST 落库带 ext"
       ],
       "entry": [
         "src/features/data-entry/DataEntryPage.tsx",
@@ -2639,6 +2643,10 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/calc/calcReproduction.dom.test.tsx::404 CALC_METHOD_NOT_FOUND → 显该记录无适用计算方法",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/calc/calcReproduction.dom.test.tsx::502/网络错 → 显计算服务不可达",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/calc/calcReproduction.dom.test.tsx::展开 → 请求记录复现接口并只读展示复算均值与判定",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptDetail.dom.test.tsx::接样单详情：检测记录行挂公式复现卡，展开触发记录复现查询",
         "output\\lab-management-system-contract-test\\tests\\calc.test.ts:5783 (annot)"
       ],
       "entry": [

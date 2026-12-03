@@ -176,7 +176,15 @@ export function ReceiptsList() {
 
   return (
     <>
-      <ReceiptsHeader onNew={() => setMode({ kind: "create" })} />
+      {/* fix round 1 I-1：新建前必清 editingRow（nextjs ReceiptList 打开新建时
+          显式 setEditing(null) 同语义）——否则编辑行 A → 取消 → 新建会把 A 的
+          合同/编号/日期全量预填进 create 表单，直接保存造出近似复制单 */}
+      <ReceiptsHeader
+        onNew={() => {
+          setEditingRow(null);
+          setMode({ kind: "create" });
+        }}
+      />
 
       <ReceiptsFilters
         flowFilter={flowFilter}
