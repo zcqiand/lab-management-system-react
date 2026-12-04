@@ -6,17 +6,17 @@
   "passed": true,
   "partial": true,
   "ran": [
-    "L3"
+    "L1"
   ],
-  "checked_at": "2026-12-04T21:15:05+0800",
+  "checked_at": "2026-12-04T23:41:49+0800",
   "gates": [
     {
-      "level": "L3",
-      "name": "类型",
+      "level": "L1",
+      "name": "格式",
       "passed": true,
       "returncode": 0,
-      "duration_s": 7.141,
-      "output": ""
+      "duration_s": 4.437,
+      "output": "Checking formatting...\nAll matched files use Prettier code style!"
     }
   ]
 }
