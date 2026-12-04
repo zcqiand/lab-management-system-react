@@ -33,6 +33,11 @@ ENV VITE_API_MODE=springboot
 # V014/V015 seed 后 saas apps.client_id=固定 UUID;前端必须发同一值(后端不验证,
 # saas-aspnetcore authorize 端点会查 apps 表,字符串 miss 返 401)。与 lab-nextjs 一致。
 ENV VITE_SAAS_CLIENT_ID=lab-management
+# rules 域直连（2026-12-04 F09/F10 批镜像 nextjs）：src/lib/env.ts:36 rulesApiUrl
+# 消费 VITE_LAB_RULES_API_URL；VITE_* build-time 烘焙,运行时 env 对 client bundle
+# 无效——缺烘则 prod 包落 env.ts localhost 兜底（用户浏览器不可达,全 rules 直连
+# UI 死）。后端 rules CORS 白名单须含本域（rules deploy 脚本同批）。
+ENV VITE_LAB_RULES_API_URL=https://lab-rules.xiangru.uk
 # prebuild hook (gen:shared) 自动跑;需要 ../lab-management-system-shared 存在。
 # 用 npx vite build 而非 npm run build（= tsc --noEmit && vite build）：
 # Linux 上 npm install 对 file:../lab-management-system-msw 建 symlink，
