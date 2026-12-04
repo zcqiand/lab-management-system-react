@@ -170,6 +170,8 @@ describe("EntryModal 数据录入工作台锚点（统一保存/样品删除/刷
       fireEvent.click(delBtn);
       // ConfirmModal 弹出，含「删除」确认按钮
       await waitFor(() => expect(screen.getByText(/删除样品 —/)).toBeInTheDocument());
+      // 级联条数文案钉位（组件实际文案：records 按样品过滤计数进 message）
+      expect(screen.getByText(/级联删除 \d+ 条/)).toBeInTheDocument();
     },
   );
 
@@ -368,6 +370,67 @@ describe("EntryModal 数据录入工作台锚点（统一保存/样品删除/刷
       expect(panel.style.transform).toContain("translate(40px");
       expect(panel.style.transform).toContain("30px");
       expect(container).toBeTruthy();
+    },
+  );
+
+  fnTest(
+    ["M03.F03.I01"],
+    "双样品 dirty 缓冲按样品隔离：样品甲在途值不随他样品统一保存串台落库",
+    async () => {
+      // 用户已批补测试路线（2026-12-05）：saveAll 的脏判定只算当前 selectedId
+      // 联合键——样品甲（s1）录在途值后切样品乙（s2）保存，写面请求体必须
+      // 只含 s2 的记录、不含 s1 在途值（跨样品串台零容忍钉位）。adapter
+      // 密封面零库写（本文件既有 stub 形状）。
+      const SAMPLE_A = { ...MOCK_SAMPLE }; // s1 / S-001
+      const SAMPLE_B = { ...MOCK_SAMPLE, id: "s2", sampleCode: "S-002" };
+      const postBodies: Record<string, unknown>[] = [];
+      routes.push(
+        {
+          method: "get",
+          pattern: /\/api\/samples$/,
+          body: { items: [SAMPLE_A, SAMPLE_B], total: 2 },
+        },
+        {
+          method: "get",
+          pattern: /\/api\/inspection\/parameters$/,
+          body: { items: [{ code: "IP-0086", name: "屈服强度", unit: "MPa" }], total: 1 },
+        },
+        {
+          method: "put",
+          pattern: /\/api\/receipts\/r-test$/,
+          body: () => MOCK_RECEIPT,
+        },
+        {
+          method: "post",
+          pattern: /\/api\/test-records$/,
+          body: (cfg: InternalAxiosRequestConfig) => {
+            postBodies.push(JSON.parse(String(cfg.data)) as Record<string, unknown>);
+            return { id: "TR-X-1", verdict: "", ext: {} };
+          },
+        },
+      );
+      render(<EntryModal receipt={MOCK_RECEIPT} onClose={() => {}} />);
+      await waitFor(() => expect(screen.getAllByText("S-001").length).toBeGreaterThan(0));
+      // 装载默认选中首样品 S-001：样品甲录在途值（通用采集卡「录入检测结果」输入）
+      const inputA = await screen.findByPlaceholderText("录入检测结果");
+      fireEvent.change(inputA, { target: { value: "350" } });
+      // 切样品乙：左栏卡文本「S-002」与「当前样品」信息条重复——取卡内者点击
+      const cardB = screen
+        .getAllByText("S-002")
+        .map((el) => el.closest("button"))
+        .find(Boolean) as HTMLElement;
+      fireEvent.click(cardB);
+      // 输入面不残留样品甲在途值（受控值读当前样品记录，记录集为空）
+      const inputB = screen.getByPlaceholderText("录入检测结果");
+      expect((inputB as HTMLInputElement).value).toBe("");
+      fireEvent.change(inputB, { target: { value: "420" } });
+      // 统一保存：写面请求体只含当前样品乙
+      fireEvent.click(screen.getByRole("button", { name: "保存" }));
+      await waitFor(() => expect(postBodies.length).toBeGreaterThan(0));
+      expect(postBodies.every((b) => b.sampleId === "s2")).toBe(true);
+      expect(postBodies.some((b) => b.sampleId === "s1")).toBe(false);
+      expect(postBodies.every((b) => b.result === "420")).toBe(true);
+      expect(JSON.stringify(postBodies)).not.toContain("350");
     },
   );
 });

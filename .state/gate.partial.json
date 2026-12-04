@@ -3,20 +3,20 @@
   "project": "lab-management-system-react",
   "tier": "full",
   "excluded_tier": [],
-  "passed": true,
+  "passed": false,
   "partial": true,
   "ran": [
-    "L1"
+    "L3"
   ],
-  "checked_at": "2026-12-04T23:41:49+0800",
+  "checked_at": "2026-12-05T00:14:11+0800",
   "gates": [
     {
-      "level": "L1",
-      "name": "格式",
-      "passed": true,
-      "returncode": 0,
-      "duration_s": 4.437,
-      "output": "Checking formatting...\nAll matched files use Prettier code style!"
+      "level": "L3",
+      "name": "类型",
+      "passed": false,
+      "returncode": 2,
+      "duration_s": 7.11,
+      "output": "tests/features/data-entry/dataEntryActions.dom.test.tsx(406,18): error TS7006: Parameter 'cfg' implicitly has an 'any' type."
     }
   ]
 }

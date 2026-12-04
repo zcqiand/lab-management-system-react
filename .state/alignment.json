@@ -835,6 +835,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryActions.dom.test.tsx::双样品 dirty 缓冲按样品隔离：样品甲在途值不随他样品统一保存串台落库",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryPage.dom.test.tsx::数据录入：渲染标题 + 列表行（真库 data_entry 种子数据穿透）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptFormModal.dom.test.tsx::编辑接样单弹窗内嵌样品管理区块可见（建样链 ReceiptsList → 表单 → 样品管理）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/samples/sampleManagerModal.dom.test.tsx::弹窗渲染接样单名下种子样品行（真库穿透）"
