@@ -1,28 +1,25 @@
 {
-  "current_task": "M06.F09/M06.F10 对齐移植批（八任务 SDD）收官——react master @ 2d933db，suite gitlink ebd07a2 已提交（未推）",
+  "current_task": "后端切换器 prod 域名批全收官——react v0.3.13-20261204 + vue v0.3.11-20261204 双 tag test+deploy 双绿，两端 live 包验明七栈注册表在包（react index-DVonZebr.js / vue index-Cv62B0c_.js）",
   "done": [
-    "八任务全收口：schema 地基→AssociationManager→SpecimenInterfaceList 页→DynamicFormRenderer 逐字节+双预览→F10 求值测试面 20 例→CalcReproductionCard+建样链三件→DataEntryPage 切源+11 卡退役（20 文件 -4405 行，fallback 保留）→收官（树翻转/trace 再生/alignment 清偿/live 探针）",
-    "每任务独立评审+修复环（T6 修 onNew 清 editingRow+标题正典；T7 修 CHANGELOG 查错表假疑点；T8 修 REQ §3 证据表述）；终审可合并必修清单空，109 例真链路绿",
-    "功能树 M06.F09 F 行+I01-I07 已上线；M06.F10.I01/I02 只推开发中（人工验收记录缺位，GA 待人裁）",
-    "trace.json 再生（新锚 F09.I01-I07/F10.I01-I02/M03.F03.I01-I03，死引用清零）；alignment 37 处死引用清偿；live 三链路探针全过"
+    "registry 落码：KNOWN_BACKENDS=dev 表（5201/5204/5205/5206/5207/5210/5211）+ knownBackendsFor(isProd)=prod 家族域名表；override 按 import.meta.env.PROD 选表；BackendSwitcher 候选同切。react 3f3c9fe / vue 644f02d，双仓 gate L0-L5 exit 0",
+    "探针矩阵（2026-12-04 实测）：七域名 /api/summary 401+CORS 回显 lab-react 与 lab-vue 双 origin 全过（laravel ACAO=* Bearer 无凭据合法）；ktor 契约端点 404、django 无 prod、rules/print 特殊用途——不入列挂账在代码注释+CHANGELOG",
+    "串行部署：react v0.3.13（run 47326978813，junction 测试负载假红一次，rerun --failed 绿——ci.yml 未变合规）→ vue v0.3.11（run 47328305900 一次双绿）",
+    "live 验证：两端新 entry 包 grep 实锤七栈 dev 表 + `lab-${mode}.xiangru.uk` prod 模板 + 四新 label；suite gitlink ffc1107 已推（764fd5c..ffc1107）"
   ],
   "next": [
-    "人裁末段验收：_work/live-smoke-2026-12-04.md §5 五项；通过后 F10 GA 两行翻转+rules REQ-2026-043 验收记录随批补做",
-    "段⑤ vue 仓照单回放（CHANGELOG「同步清单（vue 仓照单回放=段⑤）」小节，12+6 新件/退役清单/测试形状/五差异注记）",
-    "段① angular 全量门禁收官（后台任务 b71etufnk）；段⑥ saas-CT/e2e 改造+M05.F01.I01/I05 废弃提案"
+    "段⑤ vue 回放批（react CHANGELOG 同步清单；vue Dockerfile 烘 VITE_LAB_RULES_API_URL + rules CORS 白名单第三 origin=lab-vue 作前置）",
+    "段① angular 后台门禁 b71etufnk 仍未回；段⑥ saas-CT/e2e 改造+M05.F01.I01/I05 废弃提案",
+    "ktor/laravel CT TARGETS 注册缺口、django 进 deploy 链——注册表入列候补，另批人裁"
   ],
   "open_questions": [
-    "push 决定：react 13 commits（bc68603..2d933db）+ nextjs f28f67b + suite gitlink ebd07a2 均未推",
-    "F10 GA 待用户明示「验收通过」后翻转",
-    "npm run trace 脚本 Unix env 前缀 Windows cmd 跑不通（harness 接线面挂人裁；本批 TRACE_MAP=1 npx --no -- vitest run 直跑顶替）",
-    "rebar-mechanics round1 修约分叉（react 0.1 档 vs nextjs 整数档）收敛须人批；nextjs pointerUp clientY 测试 bug 报人裁禁私改"
+    "env.ts:36 localhost:5214 兜底是否收口 undefined-throw（旧挂账照旧）",
+    "F10 GA 末段验收（live-smoke §5）待人裁"
   ],
   "dont": [
-    "tree_change 令牌一写一焚：不相邻插入拆两次提案各 --apply；apply 归档后续批重写活提案",
-    "npm run trace 在 Windows cmd 跑不通（Unix env 前缀）——直跑 TRACE_MAP=1 npx --no -- vitest run，禁私改 package.json",
-    "adapter 整替后 settle 不运行：404 桩须按 AxiosError 构造 reject，resolve 404 AxiosResponse 会直通成功分支",
-    "junction dom 测试 gate 全量并发下负载假红（首跑 30s 超时）——隔离复跑定性，别当断言红修",
-    "alignment.json 手改只清了一半引用的半截同步坑（Task 7 M-1）——entry 与 tests 数组同批清",
-    "裸跑五域 vitest 缺 DATABASE_URL 会被 fail-fast 拦且 tail 管道吞退出码显 0——带 gate 同值注入"
+    "minified bundle grep：模板串 `lab-${mode}.xiangru.uk` 是反引号模板不是拼接——双引号里 \\$ 转义假阴性，直接 grep 反引号形状或搜 label 字面",
+    "junction dom 测试 CI 首跑红=负载假红同族（钢筋力学性能 Found multiple），rerun --failed 再定性；ci.yml 变更过的 tag 不许 rerun（钉旧文件）",
+    "vue phase lock：写测试自动入红，--to green 前先 gate --only L3 留红灯证据",
+    "jsdom 档单测裸跑需 export DATABASE_URL（global-setup fail-fast）",
+    "pre_bash_guard 拦 .harness/stack.json 相关 python -c——读该文件用 Read/Grep"
   ]
 }
