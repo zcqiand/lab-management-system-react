@@ -303,6 +303,80 @@ describe("ReportPreviewModal print 直连分支（M03.F09.I03）", () => {
   });
 });
 
+// —— 统一对话框头（2026-12-05 用户需求，镜像 nextjs 同名弹窗接线）：刷新/最大化/拖拽 ——
+// 打印与关闭走 DialogHeaderActions（footer 按钮组随 nextjs 2026-11-30 形状退役），
+// 其行为（contentWindow.print 分流/报错态放弃）由上方「打印分流」describe 覆盖，
+// 此处只测三功能的接线语义。
+
+/** 渲染并等预览就绪（PDF iframe 已挂载）。 */
+async function renderSettled(): Promise<void> {
+  render(<ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />);
+  await waitFor(() => {
+    expect(document.querySelector('iframe[title="报告预览 PDF"]')).toBeTruthy();
+  });
+}
+
+/** 弹窗面板（DialogHeaderActions 所在容器）。 */
+function panelEl(): HTMLElement {
+  const el = document.querySelector("div.shadow-xl");
+  expect(el, "弹窗面板应渲染").toBeTruthy();
+  return el as HTMLElement;
+}
+
+describe("对话框统一头：刷新/最大化/拖拽（M03.F09.I03）", () => {
+  fnTest(
+    ["M03.F09.I03"],
+    "标题栏「刷新数据」：重跑预览渲染 effect（print render 链再次调用）",
+    async () => {
+      await renderSettled();
+      expect(renderBodies).toHaveLength(1);
+
+      fireEvent.click(screen.getByRole("button", { name: "刷新数据" }));
+
+      await waitFor(() => {
+        expect(renderBodies.length).toBeGreaterThanOrEqual(2);
+      });
+    },
+  );
+
+  fnTest(
+    ["M03.F09.I03"],
+    "标题栏「最大化/恢复」：面板满屏类切换（max-w-none/h-full ↔ max-w-5xl）",
+    async () => {
+      await renderSettled();
+      const panel = panelEl();
+      expect(panel.className).toContain("max-w-5xl");
+
+      fireEvent.click(screen.getByRole("button", { name: "最大化" }));
+      expect(panel.className).toContain("max-w-none");
+      expect(panel.className).toContain("h-full");
+
+      fireEvent.click(screen.getByRole("button", { name: "恢复" }));
+      expect(panel.className).toContain("max-w-5xl");
+      expect(panel.className).not.toContain("max-w-none");
+    },
+  );
+
+  fnTest(
+    ["M03.F09.I03"],
+    "标题栏拖拽：pointer 按下移动后面板施加 translate 位移（cursor-move 头）",
+    async () => {
+      await renderSettled();
+      const header = panelEl().querySelector("header") as HTMLElement;
+      expect(header.className).toContain("cursor-move");
+      expect(panelEl().style.transform).toBe("");
+
+      fireEvent.pointerDown(header, { button: 0, clientX: 100, clientY: 100 });
+      fireEvent.pointerMove(window, { clientX: 140, clientY: 60 });
+      fireEvent.pointerUp(window, { clientX: 140, clientY: 60 });
+
+      await waitFor(() => {
+        expect(panelEl().style.transform).toBe("translate(40px, -40px)");
+      });
+    },
+  );
+});
+
 describe("打印分流（M03.F09.I03）", () => {
   fnTest(
     ["M03.F09.I03"],

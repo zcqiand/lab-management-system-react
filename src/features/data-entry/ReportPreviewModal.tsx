@@ -22,6 +22,9 @@ import { PDF_TEMPLATES } from "@/data/templates/manifests";
 import { env } from "@/lib/env";
 import { TOKEN_STORAGE_KEYS } from "@/api/contracts";
 import { SampleExtFieldsModal } from "./SampleExtFieldsModal";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
 /**
  * 按样品归集检测记录——契约 list 端点只支持 sampleId/parameterCode 过滤
@@ -216,8 +219,14 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
   // 打印专用 iframe（PDF 分支）：随 pdfUrl 挂载，打印钮分流到 contentWindow.print()
   const printIframeRef = useRef<HTMLIFrameElement>(null);
   const [loading, setLoading] = useState(false);
+  // 拖拽（镜像 nextjs 2026-11-30 用户需求）+ 最大化（拖拽位移随最大化清零，
+  // useDialogMaximize 接 dragStyle 与其他弹窗同款接线）
+  const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
+  const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
   const [error, setError] = useState<string | null>(null);
   const [noTemplate, setNoTemplate] = useState(false);
+  // 刷新钮（2026-11-27 统一对话框头，镜像 nextjs 同名弹窗）：bump 重跑预览渲染 effect
+  const [reloadTick, setReloadTick] = useState(0);
   // PDF 分支产物 blob URL：iframe 展示；重渲染/关闭时 revoke 防泄漏
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const pdfUrlRef = useRef<string | null>(null);
@@ -313,11 +322,11 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
     run();
     return () => {
       cancelled = true;
-      // PDF blob URL 生命周期：effect 重跑（换单）或弹窗关闭/卸载时 revoke，
+      // PDF blob URL 生命周期：effect 重跑（刷新钮/换单）或弹窗关闭/卸载时 revoke，
       // 防 blob 泄漏（下一次渲染会 createObjectURL 新 URL）
       revokePdfUrl();
     };
-  }, [open, receipt, revokePdfUrl, setPdfBlobUrl]);
+  }, [open, receipt, reloadTick, revokePdfUrl, setPdfBlobUrl]);
 
   // 补录提交：合并 ext → 调 PUT /api/samples/:id/ext → 用合并后的 samples 重新渲染。
   async function handleExtSubmit(mergedExt: Record<string, string>): Promise<void> {
@@ -385,18 +394,32 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           }
         }
       `}</style>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-5xl max-h-[94vh] min-h-[70vh] flex flex-col">
-        <header className="flex items-center justify-between px-5 py-3 border-b">
+      <div
+        style={panelStyle}
+        className={`bg-white shadow-xl w-full flex flex-col ${
+          maximized
+            ? "h-full max-h-full max-w-none rounded-none"
+            : // 2026-12-02 用户「高度再高一点」镜像 nextjs：min-h 抬至 92vh（PDF
+              // wrapper absolute inset-0 后面板实际停在 min-h 地板上）
+              "rounded-lg max-w-5xl max-h-[94vh] min-h-[92vh]"
+        }`}
+      >
+        <header
+          className="flex items-center justify-between px-5 py-3 border-b cursor-move select-none"
+          onPointerDown={onHeaderPointerDown}
+        >
           <h2 className="text-base font-semibold">
             报告预览{receipt.commissionCode ? ` — ${receipt.commissionCode}` : ""}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-          >
-            ×
-          </button>
+          {/* 2026-11-27 统一对话框头（镜像 nextjs）：刷新 + 最大化/恢复 + 打印 + 关闭；
+              底部 footer 按钮组随打印走标题栏退役（2026-11-30 用户反馈同款形状） */}
+          <DialogHeaderActions
+            onClose={onClose}
+            maximized={maximized}
+            onToggleMaximize={toggleMaximize}
+            onRefresh={() => setReloadTick((t) => t + 1)}
+            onPrint={handlePrint}
+          />
         </header>
 
         {noTemplate ? (
@@ -452,23 +475,6 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
                 />
               )}
             </div>
-
-            <footer className="flex items-center justify-end gap-2 px-5 py-3 border-t bg-gray-50">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
-              >
-                关闭
-              </button>
-              <button
-                type="button"
-                onClick={handlePrint}
-                className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
-              >
-                打印
-              </button>
-            </footer>
           </>
         )}
       </div>
