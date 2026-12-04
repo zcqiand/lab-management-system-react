@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import {
-  KNOWN_BACKENDS,
+  knownBackendsFor,
   getActiveBackend,
   setBackendOverride,
   type BackendMode,
@@ -28,7 +28,9 @@ import {
 import { clearPersistedSession } from "@/state/auth-context";
 
 export function BackendSwitcher() {
-  // 挂载时读一次即可：整页刷新是切换的唯一出口，不存在运行中变位
+  // 挂载时读一次即可：整页刷新是切换的唯一出口，不存在运行中变位。
+  // 候选表按构建档取（2026-12-04 人裁：prod 构建显示家族域名，禁 localhost）
+  const [backends] = useState(() => knownBackendsFor(import.meta.env.PROD === true));
   const [active] = useState(() => getActiveBackend());
   const [switching, setSwitching] = useState(false);
 
@@ -58,7 +60,7 @@ export function BackendSwitcher() {
       <DropdownMenuContent side="right" align="start" className="w-64">
         <DropdownMenuLabel>后端（运行时切换）</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {KNOWN_BACKENDS.map((b) => (
+        {backends.map((b) => (
           <DropdownMenuItem
             key={b.mode}
             data-testid={`backend-option-${b.mode}`}

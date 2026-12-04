@@ -16,7 +16,8 @@
 
 import { env } from "@/lib/env";
 
-export type BackendMode = "nextjs" | "aspnetcore" | "springboot";
+export type BackendMode =
+  "nextjs" | "aspnetcore" | "springboot" | "rails" | "fastapi" | "laravel" | "go";
 
 export interface BackendEntry {
   mode: BackendMode;
@@ -24,12 +25,62 @@ export interface BackendEntry {
   baseUrl: string;
 }
 
-/** 家族三真后端（端口 SSOT：multi-repo-family.md §6，5200 段 = lab） */
-export const KNOWN_BACKENDS: BackendEntry[] = [
-  { mode: "nextjs", label: "Next.js API", baseUrl: "http://localhost:5201" },
-  { mode: "aspnetcore", label: "ASP.NET Core", baseUrl: "http://localhost:5204" },
-  { mode: "springboot", label: "Spring Boot", baseUrl: "http://localhost:5205" },
-];
+/**
+ * 家族全契约管理面七栈（2026-12-04 人裁扩容，原三栈）。
+ * 入列判据：CT TARGETS 注册的全契约管理后端 + prod 域名探活通过
+ * （/api/summary 401 + CORS 回显 lab-react，2026-12-04 实测）。
+ * 不入列（挂账）：kotlin/ktor（/api/samples 等契约端点 404，未实现全契约面）、
+ * django（CT 注册但骨架未进 deploy 链，无 prod 域名）、rules（五域规则服务
+ * 非整站后端）、print（独立渲染器，无家族登录端点）。
+ * dev 端口 SSOT：multi-repo-family.md §6，5200 段 = lab；
+ * prod 域名 SSOT：家族档案 lab.md（lab-<stack>.xiangru.uk）。
+ */
+const BACKEND_LABELS: Record<BackendMode, string> = {
+  nextjs: "Next.js API",
+  aspnetcore: "ASP.NET Core",
+  springboot: "Spring Boot",
+  rails: "Rails API",
+  fastapi: "FastAPI",
+  laravel: "Laravel",
+  go: "Go API",
+};
+
+/** dev 表（localhost + 5200 段端口） */
+export const KNOWN_BACKENDS: BackendEntry[] = (
+  [
+    ["nextjs", 5201],
+    ["aspnetcore", 5204],
+    ["springboot", 5205],
+    ["rails", 5206],
+    ["fastapi", 5207],
+    ["laravel", 5210],
+    ["go", 5211],
+  ] as const
+).map(([mode, port]) => ({
+  mode,
+  label: BACKEND_LABELS[mode],
+  baseUrl: `http://localhost:${port}`,
+}));
+
+/** prod 表（家族域名，2026-12-04 人裁：prod 切换器禁 localhost） */
+const PROD_BACKENDS: BackendEntry[] = KNOWN_BACKENDS.map((b) => ({
+  mode: b.mode,
+  label: b.label,
+  baseUrl: `https://lab-${b.mode}.xiangru.uk`,
+}));
+
+/** prod 构建走域名表，dev/测试走 localhost 表（纯函数，node 档直测） */
+export function knownBackendsFor(isProd: boolean): BackendEntry[] {
+  return isProd ? PROD_BACKENDS : KNOWN_BACKENDS;
+}
+
+function isProdBuild(): boolean {
+  try {
+    return import.meta.env?.PROD === true;
+  } catch {
+    return false;
+  }
+}
 
 const OVERRIDE_KEY = "lab.backend.override";
 
@@ -38,23 +89,21 @@ function readOverride(): BackendMode | null {
     if (typeof window === "undefined" || !window.localStorage) return null;
     const raw = window.localStorage.getItem(OVERRIDE_KEY);
     if (!raw) return null;
-    return KNOWN_BACKENDS.some((b) => b.mode === raw) ? (raw as BackendMode) : null;
+    return raw in BACKEND_LABELS ? (raw as BackendMode) : null;
   } catch {
     return null;
   }
 }
 
-/** 当前活动后端：localStorage 覆盖（dev 切后端）优先，否则 env 派生。
- *  注意 2026-09-25 修复：删除 `byEnv = KNOWN_BACKENDS.find(...)` 兜底 —— KNOWN_BACKENDS
- *  全是 localhost dev URL（5201/5204/5205），与 prod 镜像 env.apiBaseUrl 不一致。
- *  prod 命中此分支会让 bundle 永远指向 localhost:5204，前端跨公网 fetch 必然失败。
- *  修正后：localStorage 没 override → 总是用 env.apiBaseUrl（dev=用户选的真后端 / prod=域名）；
- *         override 才有 → 切到 KNOWN_BACKENDS[override].baseUrl（仅 dev 用）。
- *  镜像 lab-management-system-vue src/api/backend-config.ts 同款修法（两边同日同裁定）。 */
+/** 当前活动后端：localStorage 覆盖（运行时切后端）优先，否则 env 派生。
+ *  2026-09-25 修复：删除 KNOWN_BACKENDS localhost 兜底 —— prod 命中会让 bundle
+ *  永远指向 localhost，跨公网 fetch 必然失败。修正后：无 override → env.apiBaseUrl。
+ *  2026-12-04 人裁扩容：override 命中按 prod/dev 构建选表（knownBackendsFor）——
+ *  prod 构建下 override 也落家族域名，切换器不再把 prod 用户指回 localhost。 */
 export function getActiveBackend(): BackendEntry {
   const override = readOverride();
   if (override) {
-    return KNOWN_BACKENDS.find((b) => b.mode === override)!;
+    return knownBackendsFor(isProdBuild()).find((b) => b.mode === override)!;
   }
   return {
     mode: env.apiMode as BackendMode,
@@ -73,8 +122,7 @@ export function getApiMode(): string {
 
 /** 写运行时覆盖；注册表外 mode 直接 throw（防脏值静默失效） */
 export function setBackendOverride(mode: BackendMode): void {
-  const hit = KNOWN_BACKENDS.find((b) => b.mode === mode);
-  if (!hit) throw new Error(`unknown backend mode: ${mode}`);
+  if (!(mode in BACKEND_LABELS)) throw new Error(`unknown backend mode: ${mode}`);
   if (typeof window === "undefined" || !window.localStorage) return;
   window.localStorage.setItem(OVERRIDE_KEY, mode);
 }
