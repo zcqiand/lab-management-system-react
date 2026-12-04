@@ -76,6 +76,14 @@ jobs:
       - name: gen:shared (nextjs sibling)
         run: npm run gen:shared
         working-directory: ../lab-management-system-nextjs
+      # rules sibling（2026-12-04 修：rules 域直连镜像批 bc68603 起 global-setup
+      # :5214 活体成为测试前置，CI 无 rules 兄弟仓 → 自拉起 spawn ENOENT（cwd
+      # 不存在），此后 test job 连红、deploy 全被门拦——v0.3.10 起未真上线）
+      - name: Checkout rules sibling
+        run: git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/zcqiand/lab-management-system-rules.git ../lab-management-system-rules
+      - name: Install rules sibling dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: ../lab-management-system-rules
       - name: Install dependencies
         run: npm ci
       - name: gen:shared
@@ -126,6 +134,29 @@ jobs:
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:5201/api$r")
             echo "warm /api$r -> $code"
           done
+      # rules :5214 活体（global-setup 2.5/5 会复用已健康进程）。DATABASE_URL/
+      # LAB_JWT_SECRET/ISSUER/TTL/REFRESH 全部继承 job 级 env——global-setup 铸
+      # token 与 rules 验签同值 by construction；此处只补 rules boot 必需的其余键
+      # （CORS boot requireEnv；saas 五键 lazy，给 dev 值防 lazy requireEnv 炸）。
+      - name: Start rules :5214
+        working-directory: ../lab-management-system-rules
+        env:
+          SERVER_PORT: "5214"
+          LAB_CORS_ALLOWED_ORIGINS: http://localhost:5201
+          SAAS_IDP_URL: http://localhost:5101
+          LAB_SAAS_CLIENT_ID: lab-management
+          LAB_SAAS_SERVICE_USER: alice
+          LAB_SAAS_SERVICE_PASSWORD: dev123456
+          LAB_SAAS_SERVICE_CLIENT_ID: lab-management
+        run: |
+          nohup npm run dev > /tmp/rules-dev.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:5214/healthz | grep -q '"ok":true'; then
+              echo "rules :5214 healthy"; exit 0
+            fi
+            sleep 2
+          done
+          echo "rules :5214 探活超时"; tail -50 /tmp/rules-dev.log; exit 1
       - name: Build
         run: npm run build
       - name: L1 format
