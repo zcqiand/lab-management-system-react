@@ -344,9 +344,12 @@ export function EntryModal({
     };
     let saved: TestRecord;
     if (existing) {
+      // react 适配：axios 包装 unwrap（保存路径——nextjs 直取 .items 形响应，
+      // axios 生成物回 AxiosResponse，须取 .data）
       const res = await testRecordsUpdateTestRecord(existing.id, payload);
       saved = res.data;
     } else {
+      // react 适配：axios 包装 unwrap（保存路径——create 同 update，取 .data）
       const res = await testRecordsCreateTestRecord(payload);
       saved = res.data;
     }
