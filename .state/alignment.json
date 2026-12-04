@@ -6,7 +6,7 @@
     "features": 28,
     "items": 169
   },
-  "warnings_total": 253,
+  "warnings_total": 247,
   "warnings": {
     "已上线但无设计映射": [
       "M00.F02.I01",
@@ -85,13 +85,8 @@
       "M03.F03.I04",
       "M03.F03.I07",
       "M03.F03.I09",
-      "M03.F03.I10",
       "M03.F03.I11",
       "M03.F03.I12",
-      "M03.F05.I07",
-      "M03.F06.I05",
-      "M03.F07.I05",
-      "M03.F08.I05",
       "M04.F09.I04",
       "M06.F01.I02",
       "M06.F01.I03",
@@ -265,7 +260,6 @@
     "开发中但代码里无 UI 入口(用户还点不到)": [
       "M01.F04.I04",
       "M03.F02.I04",
-      "M03.F03.I15",
       "M03.F05.I04",
       "M03.F06.I04",
       "M03.F07.I04",
@@ -635,6 +629,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::接样页：操作人身份缺失点提交走 fail-fast 错误条拦动作且无网络请求发出",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：新建按钮开弹窗",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：编辑行取消后再新建，委托书编号输入为空"
       ],
@@ -692,6 +687,7 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::接样页：三态过滤器挂 data-fn；option 与列头与撤回区块文案逐字",
         "output\\lab-management-system-contract-test\\tests\\receipts-act-history.test.ts:1487 (annot)"
       ],
       "entry": []
@@ -857,7 +853,9 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryPage.dom.test.tsx::数据录入：弹窗内「保存检测记录」按钮可见（M03.F03.I02 data-fn 锚点）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryActions.dom.test.tsx::footer「保存」按钮挂统一保存锚点 + 点击触发接样单 PUT（检测信息面板落库探针）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryActions.dom.test.tsx::样品卡上方显示 判定依据/检测参数，不显示检测依据与复验方式（2026-11-11 用户裁定，复验方式同日追加裁掉）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryPage.dom.test.tsx::数据录入：工作台 footer「保存」按钮可见（统一保存锚点，加载门后随 footer 出现）"
       ],
       "entry": [
         "src/features/data-entry/DataEntryPage.tsx"
@@ -873,7 +871,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryPage.dom.test.tsx::数据录入：行内「录入结果」按钮（人工改判 verdict 入口）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryActions.dom.test.tsx::技术要求候选按 标准/牌号/等级/规格/型号 过滤（行未设置牌号/等级/规格/型号=通配）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryPage.dom.test.tsx::数据录入：行内「录入结果」按钮打开双栏工作台（标题 录入检测结果 — <委托书编号>）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/samples/sampleManagerModal.dom.test.tsx::新建样品：扩展属性按报告名称界面 schema 渲染，保存真 POST 落库带 ext"
       ],
       "entry": [
@@ -908,6 +907,8 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryActions.dom.test.tsx::header 刷新按钮（图标）挂刷新锚点 + 点击重拉工作区数据",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryActions.dom.test.tsx::标题栏可拖拽（点住移动，2026-11-27 用户需求：录入检测结果弹窗补拖动）",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:119 (annot)"
       ],
       "entry": []
@@ -951,8 +952,12 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": []
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/dataEntryActions.dom.test.tsx::侧栏样品卡右上角「×」按钮挂删除锚点 + 点击弹 ConfirmModal"
+      ],
+      "entry": [
+        "src/features/data-entry/DataEntryPage.tsx"
+      ]
     },
     "M03.F03.I11": {
       "name": "检测记录改判",
@@ -1001,8 +1006,12 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": []
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::数据录入页：三态过滤器挂 data-fn（锚点取 shared 树语义正主）"
+      ],
+      "entry": [
+        "src/features/data-entry/DataEntryPage.tsx"
+      ]
     },
     "M03.F05.I01": {
       "name": "审核队列",
@@ -1014,6 +1023,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告审核：渲染标题 + 列表行（真库 review 阶段种子穿透）"
       ],
       "entry": [
@@ -1030,9 +1040,11 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告审核：「审核通过」按钮 data-fn 可见"
       ],
       "entry": [
+        "src/features/flow-pipeline/FlowStagePage.tsx",
         "src/pages/ReportReviewPage.tsx"
       ]
     },
@@ -1053,7 +1065,9 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn"
+      ],
       "entry": []
     },
     "M03.F05.I05": {
@@ -1083,8 +1097,12 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": []
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn"
+      ],
+      "entry": [
+        "src/features/flow-pipeline/FlowStagePage.tsx"
+      ]
     },
     "M03.F05.I08": {
       "name": "报告审核-退回",
@@ -1116,6 +1134,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::批准页：查看详情 + 批准 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告批准：渲染标题 + 列表行（真库 approval 阶段种子穿透）"
       ],
       "entry": [
@@ -1132,9 +1151,11 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::批准页：查看详情 + 批准 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告批准：「批准」按钮 data-fn 可见"
       ],
       "entry": [
+        "src/features/flow-pipeline/FlowStagePage.tsx",
         "src/pages/ReportApprovePage.tsx"
       ]
     },
@@ -1155,7 +1176,9 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::批准页：查看详情 + 批准 按钮挂 data-fn"
+      ],
       "entry": []
     },
     "M03.F06.I05": {
@@ -1165,8 +1188,12 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": []
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::批准页：查看详情 + 批准 按钮挂 data-fn"
+      ],
+      "entry": [
+        "src/features/flow-pipeline/FlowStagePage.tsx"
+      ]
     },
     "M03.F06.I06": {
       "name": "报告批准-退回",
@@ -1198,6 +1225,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::发放页：查看详情 + 发放 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告发放：渲染标题 + 列表行（真库 issuance 阶段种子穿透）"
       ],
       "entry": [
@@ -1214,9 +1242,11 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::发放页：查看详情 + 发放 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告发放：「发放」按钮 data-fn 可见"
       ],
       "entry": [
+        "src/features/flow-pipeline/FlowStagePage.tsx",
         "src/pages/ReportIssuePage.tsx"
       ]
     },
@@ -1237,7 +1267,9 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::发放页：查看详情 + 发放 按钮挂 data-fn"
+      ],
       "entry": []
     },
     "M03.F07.I05": {
@@ -1247,8 +1279,12 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": []
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::发放页：查看详情 + 发放 按钮挂 data-fn"
+      ],
+      "entry": [
+        "src/features/flow-pipeline/FlowStagePage.tsx"
+      ]
     },
     "M03.F07.I06": {
       "name": "报告发放-退回",
@@ -1280,6 +1316,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::归档页：查看详情 + 归档 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告归档：渲染标题 + 列表行（真库 archived 阶段种子穿透）"
       ],
       "entry": [
@@ -1296,9 +1333,11 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::归档页：查看详情 + 归档 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告归档：「归档完成」按钮 data-fn 可见"
       ],
       "entry": [
+        "src/features/flow-pipeline/FlowStagePage.tsx",
         "src/pages/ReportArchivePage.tsx"
       ]
     },
@@ -1319,7 +1358,9 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::归档页：查看详情 + 归档 按钮挂 data-fn"
+      ],
       "entry": []
     },
     "M03.F08.I05": {
@@ -1329,8 +1370,12 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": []
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::归档页：查看详情 + 归档 按钮挂 data-fn"
+      ],
+      "entry": [
+        "src/features/flow-pipeline/FlowStagePage.tsx"
+      ]
     },
     "M03.F08.I06": {
       "name": "报告归档-退回",
@@ -1405,6 +1450,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptDetail.dom.test.tsx::接样单详情：报告预览按钮开弹窗"
       ],
       "entry": [
+        "src/features/data-entry/DataEntryPage.tsx",
         "src/features/receipts/ReceiptDetail.tsx"
       ]
     },

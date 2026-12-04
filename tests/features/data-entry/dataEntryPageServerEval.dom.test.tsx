@@ -33,7 +33,13 @@ import {
   renderedCommissionCodes,
   seedCommissionCodes,
 } from "../../helpers/real-chain";
+import { AuthProvider, __testSetState, __testReset } from "@/state/auth-context";
+import type { AuthState } from "@/api/contracts";
 import { DataEntryPage } from "@/features/data-entry/DataEntryPage";
+
+// 整页装配走 FlowStagePage（useAuth 消费方）——Task 3 改形适配：AuthProvider +
+// anonymous 直写（dataEntryPage.dom.test.tsx 同款驱动）
+const ANON: AuthState = { kind: "anonymous", value: { kind: "anonymous" } };
 
 const originalAdapter = axios.defaults.adapter;
 let evaluateCalls: InternalAxiosRequestConfig[] = [];
@@ -52,6 +58,8 @@ const axResp = (body: unknown): AxiosResponse =>
 beforeEach(() => {
   cleanup();
   installRealChain();
+  __testReset();
+  __testSetState(ANON);
   evaluateCalls = [];
   saveCalls = [];
   // axios v1 defaults.adapter 是适配器名数组（["xhr","http","fetch"]）非函数——
@@ -81,6 +89,8 @@ beforeEach(() => {
 
 afterEach(() => {
   axios.defaults.adapter = originalAdapter;
+  cleanup();
+  __testReset();
 });
 
 describe("数据录入页服务端求值链", () => {
@@ -90,9 +100,11 @@ describe("数据录入页服务端求值链", () => {
     { timeout: 90_000 },
     async () => {
       render(
-        <MemoryRouter>
-          <DataEntryPage />
-        </MemoryRouter>,
+        <AuthProvider>
+          <MemoryRouter>
+            <DataEntryPage />
+          </MemoryRouter>
+        </AuthProvider>,
       );
       // 行锚用「已渲染委托书编号」非行计数——表头 + 空态行也满足 >1（首跑实锤假锚）
       await waitFor(() => {
@@ -101,42 +113,68 @@ describe("数据录入页服务端求值链", () => {
       // 种子锚自检：锚行必须真在 data_entry 种子集里（防种子漂移假锚）
       expect(seedCommissionCodes("data_entry").has("WS-2026-F0003")).toBe(true);
 
-      // 打开锚行弹窗
+      // Task 3 改形：列表切 FlowStagePage（PAGE_SIZE=10 分页，33 条 data_entry 种子
+      // 锚行未必在首页）——用页面自带关键字搜索把锚行收敛到首页再点行内按钮
+      fireEvent.change(screen.getByPlaceholderText("搜索委托书编号/报告编号/接样人"), {
+        target: { value: "WS-2026-F0003" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "搜索" }));
+      await waitFor(() => {
+        const codes = renderedCommissionCodes();
+        expect(codes.length).toBeGreaterThan(0);
+        for (const code of codes) expect(code).toBe("WS-2026-F0003");
+      });
+
+      // 打开锚行工作台
       const targetRow = screen
         .getAllByRole("row")
         .find((r) => r.textContent?.includes("WS-2026-F0003"));
       expect(targetRow, "种子锚行 WS-2026-F0003 必须渲染在待录入列表").toBeDefined();
       fireEvent.click(within(targetRow!).getByRole("button", { name: "录入结果" }));
 
-      // 参数下拉切到种子锚参数（细度（比表面积）=manual 计算方法行 + 单输入列界面）
-      const paramSelect = await waitFor(() => {
-        const sel = screen
-          .getAllByRole("combobox")
-          .find((el) =>
-            Array.from((el as HTMLSelectElement).options).some(
-              (o) => o.textContent === "细度（比表面积）",
-            ),
-          );
-        expect(sel, "参数下拉必须含种子锚参数（>200 截断即红）").toBeDefined();
-        return sel as HTMLSelectElement;
+      // Task 3 改形：参数下拉退役 → 右栏参数平铺，细度（比表面积）卡直出
+      //（manual 计算方法行 + 单输入列界面；接样单 testParameters 收窄 + load()
+      // pageSize=1000 全量拉齐保高位编码参数不截断）。平铺后水泥两口径细度卡
+      // 同带「筛余」输入列——锚输入面收窄到「细度（比表面积）」卡内（断言语义
+      // 不变：仍是该卡的直录输入面）。
+      const finenessCard = await waitFor(() => {
+        const card = screen
+          .getAllByText(/细度（比表面积）/)
+          .map((el) => el.closest("div.border") as HTMLElement | null)
+          .find((el) => el?.querySelector('input[aria-label="第 1 行 筛余 (%)"]'));
+        expect(card, "细度（比表面积）卡必须平铺渲染出筛余输入面").toBeDefined();
+        return card!;
       });
-      fireEvent.change(paramSelect, { target: { value: "IP-0548" } });
 
-      // 未录入不发求值请求（不空烧 POST）
+      // 未录入不发求值请求（不空烧 POST）——按参数收窄到细度卡（Task 3 改形：
+      // 参数平铺后其他服务端求值卡会在装载时带上下文自动发 evaluate，页级清零
+      // 不再成立；本断言语义=细度直录卡自身不空烧，按 parameterCode 过滤）
+      const evaluateCallsFor = (code: string) =>
+        evaluateCalls.filter((c) => {
+          try {
+            return (
+              (JSON.parse(String(c.data)) as { parameterCode?: string }).parameterCode ===
+              code
+            );
+          } catch {
+            return false;
+          }
+        });
       await new Promise((r) => setTimeout(r, 700));
-      expect(evaluateCalls.length, "未录入不得发求值请求").toBe(0);
+      expect(evaluateCallsFor("IP-0548").length, "未录入不得发求值请求").toBe(0);
 
       // 录入第 1 行筛余 → 直录卡发求值请求
-      fireEvent.change(screen.getByLabelText("第 1 行 筛余 (%)"), {
+      fireEvent.change(within(finenessCard).getByLabelText("第 1 行 筛余 (%)"), {
         target: { value: "350" },
       });
-      await waitFor(
+      const cfg = await waitFor(
         () => {
-          expect(evaluateCalls.length).toBeGreaterThan(0);
+          const calls = evaluateCallsFor("IP-0548");
+          expect(calls.length).toBeGreaterThan(0);
+          return calls[0]!;
         },
         { timeout: 5000 },
       );
-      const cfg = evaluateCalls[0]!;
       expect(String(cfg.url)).toContain("/api/calc/evaluate");
       expect(String(cfg.method).toLowerCase()).toBe("post");
       const body = JSON.parse(String(cfg.data)) as Record<string, unknown>;
@@ -149,8 +187,8 @@ describe("数据录入页服务端求值链", () => {
       expect("testingStandardCode" in body, "检测依据缺省键省略").toBe(false);
 
       // 响应判定回显评定位（直录卡徽章映射响应 verdict）。断言面用 document.body：
-      // Radix Dialog portal 渲染不在 render container 子树内（首跑实锤：
-      // container.textContent 只有列表页、弹窗内容缺席）
+      // 工作台覆盖整页（Task 3 改形后为手写 overlay div 非 portal，但弹窗内
+      // 多卡并存，body 断言面最稳）
       await waitFor(
         () => {
           expect(document.body.textContent).toContain("合格");
@@ -158,22 +196,28 @@ describe("数据录入页服务端求值链", () => {
         { timeout: 5000 },
       );
 
-      // 自动发射：判定落 dirty → 保存请求携带 verdict（保存被桩拦截，零库写）
+      // 自动发射：判定落 dirty → 保存请求携带 verdict（保存被桩拦截，零库写）。
+      // saveAll 按 parameters 序落当前样品全部 dirty 卡（Task 3 统一保存语义）
+      // ——按 parameterCode 过滤出细度卡那条保存载荷断言（语义同旧断言）
       fireEvent.click(screen.getByRole("button", { name: "保存" }));
-      await waitFor(
+      const saveBody = await waitFor(
         () => {
-          expect(saveCalls.length).toBeGreaterThan(0);
+          const hit = saveCalls
+            .map((c) => JSON.parse(String(c.data)) as Record<string, unknown>)
+            .find((b) => b.parameterCode === "IP-0548") as
+            | {
+                sampleId?: string;
+                parameterCode?: string;
+                verdict?: string;
+                result?: string;
+                ext?: Record<string, unknown>;
+              }
+            | undefined;
+          expect(hit, "细度卡保存载荷必须发出").toBeDefined();
+          return hit!;
         },
         { timeout: 5000 },
       );
-      const saveBody = JSON.parse(String(saveCalls[0]!.data)) as {
-        sampleId?: string;
-        parameterCode?: string;
-        verdict?: string;
-        result?: string;
-        ext?: Record<string, unknown>;
-      };
-      expect(saveBody.parameterCode).toBe("IP-0548");
       expect(saveBody.sampleId).toBe("SAMPLE-FM-0003");
       expect(saveBody.verdict, "自动发射的判定必须随保存落库").toBe("合格");
       // 采集原值随 result/ext 落库（渲染器 emit 形状：字段袋 + 算法产物平铺）
