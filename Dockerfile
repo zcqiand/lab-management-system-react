@@ -38,6 +38,11 @@ ENV VITE_SAAS_CLIENT_ID=lab-management
 # 无效——缺烘则 prod 包落 env.ts localhost 兜底（用户浏览器不可达,全 rules 直连
 # UI 死）。后端 rules CORS 白名单须含本域（rules deploy 脚本同批）。
 ENV VITE_LAB_RULES_API_URL=https://lab-rules.xiangru.uk
+# print 渲染服务直连（2026-12-03 SPA 直连批）：src/lib/env.ts:27 printApiUrl 消费
+# VITE_PRINT_API_URL。**必须随 env 契约扩键同批补烘**——漏烘=prod 包落 env.ts
+# localhost:5215 兜底（用户浏览器不可达，报告预览 Failed to fetch，2026-12-05 实锤
+# v0.3.14；rules 块同款前科）。print CORS 白名单已放行本域（preflight 实测）。
+ENV VITE_PRINT_API_URL=https://lab-print.xiangru.uk
 # prebuild hook (gen:shared) 自动跑;需要 ../lab-management-system-shared 存在。
 # 用 npx vite build 而非 npm run build（= tsc --noEmit && vite build）：
 # Linux 上 npm install 对 file:../lab-management-system-msw 建 symlink，
