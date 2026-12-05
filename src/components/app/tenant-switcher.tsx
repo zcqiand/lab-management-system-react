@@ -7,7 +7,7 @@
 //   - 成功后整页刷新（react-query 缓存按旧租户 bake，跨租户不通用；AppShell
 //     传 onSwitched，组件默认也落刷新，测试可注入桩）。
 // 错误就地展示在触发器下方：radix 点选菜单项即关菜单，错误若渲染在 content
-// 里会随菜单卸载而不可见（本仓 Toaster 未挂载，sonner 不可用）。
+// 里会随菜单卸载而不可见（Toaster 已挂 App.tsx，2026-12-05 REQ-2026-043 批翻真；本组件错误面保持就地展示不变）。
 
 import { useState } from "react";
 import { Building2, ChevronsUpDown } from "lucide-react";
