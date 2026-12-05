@@ -1,232 +1,177 @@
-// M03.F02 任务分配 — 流程线第二环节（flowStatus='task_assignment'）。
+// M03.F02 任务安排——流程线第二环节（flowStatus='task_assignment'）。
+// 2026-12-05 同形换接线批：镜像 nextjs TaskAssignmentPage.tsx 逐字（FlowStagePage
+// 接线），react 适配点仅传输层（axios .data unwrap 在 FlowStagePage/flow-stages
+// 内已承接，本组件无直连调用面）；路由壳在外层。
 //
-// UI 模式（对齐 REF nextjs TaskAssignmentPage）：
-//   - 顶部：标题 + 说明 + 「批量提交到数据录入」按钮
-//   - 筛选条：关键字 + 状态过滤
-//   - 表格：委托书编号 / 工程名称 / 检测人员（assigneeName）/ 计划检测日期 / 流程状态 / 操作
-//   - 「安排」按钮（M03.F02.I01）→ 弹窗录入 assigneeName + plannedTestDate 后 PUT /receipts/:id/task
-//   - 「详情」链接到 /receipts/:id
-//
-// react 仓镜像要点：
-//   - orval 具名函数（receipts tag）直连契约端点
-//   - 列表按 flowStatus='task_assignment' 过滤（按 REF 语义）
-//   - 任务安排走契约专用端点 PUT /api/receipts/{id}/task（receiptsAssignTask）
-//   - data-fn 静态字面量字符串（M03.F02.I01/I02），L5 静态解析能吃到
+// 锚位挂账（人裁项，本批逐字镜像 nextjs 现状，禁私改）：
+//   - 取消任务按钮挂 M03.F02.I03（树行已废弃 2026-09-17）
+import { useCallback, useState } from "react";
+import { FlowStagePage } from "@/features/flow-pipeline/FlowStagePage";
+import { ConfirmModal } from "@/components/ConfirmModal";
+import type { SampleReceipt } from "@/api/endpoints/model";
+import { receiptsAssignTask } from "@/api/endpoints/receipts/receipts";
 
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  receiptsAssignTask,
-  receiptsListReceipts,
-} from "@/api/endpoints/receipts/receipts";
-import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
-import { FLOW_STAGE_LABELS } from "@/lib/flow-labels";
-import { PageLoading } from "@/components/app/page-loading";
+/** 任务安排——流程线第二环节（flowStatus='task_assignment'）。
+ * 为接样单指定检测人员与计划检测日期；提交（支持批量）后进入「数据录入」；
+ * 可退回「接样」；已提交的可由提交人撤回。
+ * 任务信息直接记录在接样单（assigneeId/assigneeName/plannedTestDate），无独立任务表。
+ */
+function AssignButton({
+  receipt,
+  onAssign,
+  refresh,
+}: {
+  receipt: SampleReceipt;
+  onAssign: (r: SampleReceipt, refresh: () => Promise<void>) => void;
+  refresh: () => Promise<void>;
+}) {
+  return (
+    <button
+      onClick={() => onAssign(receipt, refresh)}
+      data-fn="M03.F02.I01"
+      className="px-2 py-1 text-purple-600 hover:underline"
+    >
+      安排
+    </button>
+  );
+}
+
+/** 任务取消——M03.F02.I03：清空 assigneeName/assigneeId/plannedTestDate，回到未分配态 */
+function CancelButton({
+  receipt,
+  onCancel,
+  refresh,
+}: {
+  receipt: SampleReceipt;
+  onCancel: (r: SampleReceipt, refresh: () => Promise<void>) => Promise<void>;
+  refresh: () => Promise<void>;
+}) {
+  return (
+    <button
+      // @entry M03.F02.I03 任务取消（已安排的接样单「取消任务」按钮，清空 assignee + plannedTestDate）
+      onClick={() => onCancel(receipt, refresh)}
+      data-fn="M03.F02.I03"
+      className="px-2 py-1 text-red-600 hover:underline"
+    >
+      取消任务
+    </button>
+  );
+}
 
 export function TaskAssignmentList() {
-  const [items, setItems] = useState<SampleReceipt[]>([]);
-  const [total, setTotal] = useState(0);
-  const [keyword, setKeyword] = useState("");
-  // B6 加载态：首屏即视为加载中（首帧不渲染空表壳；refetch 走 per-widget 加载中）
-  const [loading, setLoading] = useState(true);
-  const [assignTarget, setAssignTarget] = useState<SampleReceipt | null>(null);
+  const [target, setTarget] = useState<SampleReceipt | null>(null);
   const [assigneeName, setAssigneeName] = useState("");
   const [plannedTestDate, setPlannedTestDate] = useState("");
   const [saving, setSaving] = useState(false);
-  const mounted = useRef(false);
+  const [refreshAfterSave, setRefreshAfterSave] = useState<(() => Promise<void>) | null>(
+    null,
+  );
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await receiptsListReceipts({
-        page: 1,
-        pageSize: 50,
-        flowStatus: "task_assignment",
-        keyword: keyword || undefined,
-      });
-      setItems(Array.isArray(res.data?.items) ? res.data.items : []);
-      setTotal(typeof res.data?.total === "number" ? res.data.total : 0);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      void load();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const openAssign = (r: SampleReceipt) => {
-    setAssignTarget(r);
+  const openAssign = (r: SampleReceipt, refresh: () => Promise<void>) => {
+    setTarget(r);
     setAssigneeName(r.assigneeName ?? "");
-    setPlannedTestDate(r.plannedTestDate ?? new Date().toISOString().slice(0, 10));
+    setPlannedTestDate(r.plannedTestDate ?? new Date().toISOString().split("T")[0] ?? "");
+    setRefreshAfterSave(() => refresh);
   };
+
+  const cancelAssignment = async (r: SampleReceipt, refresh: () => Promise<void>) => {
+    // 任务字段走契约专用端点 PUT /api/receipts/{id}/task
+    // （UpdateSampleReceiptRequest 不含 assignee* 字段）
+    await receiptsAssignTask(r.id, {
+      assigneeName: "",
+    });
+    await refresh();
+  };
+
+  const rowAction = useCallback(
+    (r: SampleReceipt, refresh: () => Promise<void>) => (
+      <>
+        <AssignButton receipt={r} onAssign={openAssign} refresh={refresh} />
+        {r.assigneeName && (
+          <CancelButton receipt={r} onCancel={cancelAssignment} refresh={refresh} />
+        )}
+      </>
+    ),
+    [],
+  );
 
   const handleSave = async () => {
-    if (!assignTarget) return;
+    if (!target) return;
     setSaving(true);
     try {
-      await receiptsAssignTask(assignTarget.id, {
+      // react 适配点：axios 生成函数返回 AxiosResponse，此处仅 await 不取体
+      await receiptsAssignTask(target.id, {
         assigneeName: assigneeName.trim(),
         assigneeId: assigneeName.trim() ? `u-${assigneeName.trim()}` : undefined,
         plannedTestDate,
       });
-      toast.success("任务已安排");
-      setAssignTarget(null);
-      await load();
-    } catch (err) {
-      toast.error((err as Error).message);
+      setTarget(null);
+      await refreshAfterSave?.();
     } finally {
       setSaving(false);
     }
   };
 
-  // B6 加载态：首次数据到达前整页 PageLoading，不渲染空表壳
-  if (loading && items.length === 0) return <PageLoading />;
-
   return (
+    // @entry M03.F02.I01
+    // @entry M03.F02.I04
     <>
-      {/* @entry M03.F02.I01 任务分配队列页 */}
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">任务分配</h1>
-          <p className="text-sm text-slate-500">
-            M03.F02 为接样单指定检测人员与计划日期（flowStatus=task_assignment）
-          </p>
-        </div>
-      </div>
+      <FlowStagePage
+        title="任务安排"
+        stage="task_assignment"
+        dataFn="M03.F02.I01"
+        filterDataFn="M03.F02.I04"
+        extraColumns={[
+          {
+            header: "检测人员",
+            render: (r) =>
+              r.assigneeName ?? <span className="text-gray-400">待安排</span>,
+          },
+          {
+            header: "计划检测日期",
+            render: (r) => r.plannedTestDate ?? <span className="text-gray-400">—</span>,
+          },
+        ]}
+        rowActions={rowAction}
+      />
 
-      <div className="mb-4 flex gap-2">
-        <Input
-          className="max-w-sm"
-          placeholder="按委托书编号搜索"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") void load();
-          }}
-        />
-        <Button variant="outline" onClick={() => void load()}>
-          搜索
-        </Button>
-      </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-base">待安排接样单（{total || "…"}）</CardTitle>
-          {loading && <span className="text-xs text-slate-400">加载中…</span>}
-        </CardHeader>
-        <CardContent className="p-0">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-2 text-left">委托书编号</th>
-                <th className="px-4 py-2 text-left">工程名称</th>
-                <th className="px-4 py-2 text-left">检测人员</th>
-                <th className="px-4 py-2 text-left">计划日期</th>
-                <th className="px-4 py-2 text-left">流程状态</th>
-                <th className="px-4 py-2 text-right">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.length === 0 && !loading && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
-                    （无待安排接样单）
-                  </td>
-                </tr>
-              )}
-              {items.map((r) => (
-                <tr key={r.id} className="border-t hover:bg-slate-50">
-                  <td className="px-4 py-2 font-mono text-xs">
-                    <Link
-                      to={`/receipts/${r.id}`}
-                      className="text-blue-600 hover:underline"
-                    >
-                      {r.commissionCode}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-2">{r.projectName ?? "—"}</td>
-                  <td className="px-4 py-2">
-                    {r.assigneeName ?? <span className="text-slate-400">待安排</span>}
-                  </td>
-                  <td className="px-4 py-2">{r.plannedTestDate ?? "—"}</td>
-                  <td className="px-4 py-2 text-xs">
-                    {FLOW_STAGE_LABELS[r.flowStatus] ?? r.flowStatus}
-                  </td>
-                  <td className="px-4 py-2 text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openAssign(r)}
-                      data-fn="M03.F02.I01"
-                    >
-                      安排
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
-
-      <Dialog
-        open={assignTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setAssignTarget(null);
-        }}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>任务安排 — {assignTarget?.commissionCode ?? ""}</DialogTitle>
-            <DialogDescription>指定检测人员与计划检测日期。</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
+      <ConfirmModal
+        open={target !== null}
+        title={`任务安排 — ${target?.commissionCode ?? ""}`}
+        danger={false}
+        message={
+          <div className="space-y-3 text-left text-sm">
             <div>
-              <Label className="text-xs">检测人员 *</Label>
-              <Input
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                检测人员
+              </label>
+              <input
                 value={assigneeName}
                 onChange={(e) => setAssigneeName(e.target.value)}
                 placeholder="如：张三"
+                className="w-full border rounded px-2 py-1.5 text-sm"
               />
             </div>
             <div>
-              <Label className="text-xs">计划检测日期 *</Label>
-              <Input
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                计划检测日期
+              </label>
+              <input
                 type="date"
                 value={plannedTestDate}
                 onChange={(e) => setPlannedTestDate(e.target.value)}
+                className="w-full border rounded px-2 py-1.5 text-sm"
               />
             </div>
           </div>
-          <DialogFooter className="mt-4">
-            <Button
-              onClick={() => void handleSave()}
-              disabled={saving || !assigneeName.trim() || !plannedTestDate}
-              data-fn="M03.F02.I02"
-            >
-              保存
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        }
+        confirmText="保存"
+        loading={saving}
+        onConfirm={handleSave}
+        onCancel={() => setTarget(null)}
+      />
     </>
   );
 }
+
+export default TaskAssignmentList;
