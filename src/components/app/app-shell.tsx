@@ -5,19 +5,18 @@
 //     2026-08-27 起 demo 兜底删除，miss 503 上抛错误，AppShell 由 ErrorBoundary 兜）
 //   - 守卫：nextjs 在 (console)/layout.tsx 做 !token → /login；react 仓把
 //     useRequireAuth 提升到这里（包 Outlet），22 条业务子路由不再各自守卫
-//   - header 用户区（2026-09-23 用户裁定）：登录用户显示名 + TenantSwitcher
-//     （切换成功整页刷新，组件默认行为）；authenticated 状态徽标已退役
+//   - header 用户区（2026-11-18 用户裁定，2026-12-05 react 追平 nextjs 批）：
+//     租户切换器 + 用户下拉 UserMenu（用户名收进触发器，登出收进菜单项）
 // 内容是 <Outlet />（react-router layout route），切页只换 Outlet 子树，
 // 侧栏稳定不重挂（等价 nextjs 把 AppShell 收敛到 route group layout）。
 
 import React from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { SidebarNav, useBackendMenus } from "@/components/app/sidebar-nav";
 import { APP_CODE, APP_NAME } from "@/components/app/menus";
 import { BackendSwitcher } from "@/components/app/backend-switcher";
 import { TenantSwitcher } from "@/components/app/tenant-switcher";
+import { UserMenu } from "@/components/app/user-menu";
 import { useAuth } from "@/state/auth-context";
 import { useRequireAuth } from "@/state/require-auth";
 
@@ -66,13 +65,6 @@ export function AppShell() {
   // 菜单从 lab 后端 /api/auth/menus 拉：失败上抛（demo 兜底删除），由
   // AppShellErrorBoundary 渲染错误态而非静默回退静态树。
   const { data: backendMenus, loading: menusLoading } = useBackendMenus();
-  const displayName =
-    state.kind === "authenticated" || state.kind === "awaiting_tenant"
-      ? // || 而非 ??：saas 无显示名 → aspnetcore SSO 落地 displayName=""，
-        // ?? 对空串不回退 → header 用户名整个消失（2026-09-23 回归锁
-        // app-shell-display-name.dom.test.tsx；镜像 lab-nextjs 同修）
-        state.value.user.displayName || state.value.user.username
-      : "";
 
   if (checking) return null; // guard effect 已触发跳转，渲染空避免闪烁
 
@@ -99,28 +91,19 @@ export function AppShell() {
             {APP_NAME}
           </h1>
           <div className="ml-auto flex items-center gap-3 text-xs text-slate-500">
-            {/* 2026-09-23 用户裁定：用户区 = 登录用户显示名 + 租户切换器；
-                「authenticated 状态徽标」（纯诊断）与「用户=」前缀一并退役 */}
-            {displayName && (
-              <span className="font-mono" data-testid="appshell-user-name">
-                {displayName}
-              </span>
-            )}
+            {/* 用户区（2026-11-18 用户裁定，2026-12-05 react 追平 nextjs 批）：
+                租户切换器 + 用户下拉 UserMenu——用户名收进触发器（M00.F01.I01），
+                登出收进菜单项（M01.F05.I05）；原 displayName 平铺 span 与独立
+                登出按钮（错挂 M01.F05.I04 刷新 token 行）退役 */}
             {state.kind === "authenticated" ? <TenantSwitcher /> : null}
             {state.kind === "authenticated" ? (
-              <Button
-                variant="outline"
-                size="sm"
-                data-fn="M01.F05.I04"
-                data-testid="logout-button"
-                onClick={() => {
+              <UserMenu
+                user={state.value.user}
+                onLogout={() => {
                   void logout();
                   void navigate("/login");
                 }}
-              >
-                <LogOut className="h-4 w-4 mr-1" />
-                登出
-              </Button>
+              />
             ) : null}
           </div>
         </header>
