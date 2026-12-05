@@ -207,13 +207,13 @@ describe("任务安排换接线 FlowStagePage（镜像 nextjs TaskAssignmentPage
       expect(lastTaskPut!.url).toContain("/api/receipts/rc-dom-asg-01/task");
       expect(lastTaskPut!.body.assigneeName).toBe("");
       expect(lastTaskPut!.body.plannedTestDate).toBeUndefined();
-      // 刷新后：取消任务按钮消失、人员列清空。
-      // 注意基线语义：extraColumns 回退是 `r.assigneeName ?? 待安排`（nullish），
-      // 取消后 assigneeName=""（空串非 null）→ 单元格渲染空串而非「待安排」
-      // ——nextjs 基线同形（?? vs || 家族陷阱，挂账待人裁），断言照基线实际行为。
+      // 刷新后：取消任务按钮消失、人员列回「待安排」占位（2026-12-05 人裁：
+      // 回退链 `||` 兜空串——取消后 assigneeName="" 非.nullish，?? 不触发回退
+      // 致单元格空白的基线缺陷两仓同批修正，断言占位文案回归）。
       await waitFor(() => {
         const after = screen.getByText("RC-DOM-TA-ASG-01").closest("tr")!;
         expect(after.textContent).not.toContain("张三");
+        expect(after.textContent).toContain("待安排");
         expect(after.querySelector('[data-fn="M03.F02.I03"]')).toBeNull();
       });
     },
