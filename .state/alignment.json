@@ -6,7 +6,7 @@
     "features": 28,
     "items": 169
   },
-  "warnings_total": 247,
+  "warnings_total": 243,
   "warnings": {
     "已上线但无设计映射": [
       "M00.F02.I01",
@@ -259,11 +259,7 @@
     ],
     "开发中但代码里无 UI 入口(用户还点不到)": [
       "M01.F04.I04",
-      "M03.F02.I04",
-      "M03.F05.I04",
-      "M03.F06.I04",
-      "M03.F07.I04",
-      "M03.F08.I04"
+      "M03.F02.I04"
     ]
   },
   "unreachable_shipped": [],
@@ -283,8 +279,8 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/app-shell-display-name.dom.test.tsx::displayName 空串 → 回退 username 渲染（?? 不兜空串回归锁）",
         "output\\lab-management-system-contract-test\\tests\\auth-me.test.ts:644 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1315 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:972 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1630 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1973 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:1640 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:3089 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:4881 (annot)",
@@ -360,8 +356,8 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/auth-fsm.test.ts::authenticated 态拉取 /auth/permissions 并供 hasPermission 判断",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/auth-fsm.test.ts::非 authenticated 态 hasPermission 恒 false",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:1047 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:6385 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:8867 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:12331 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:9849 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:3455 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:2879 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:3616 (annot)",
@@ -417,7 +413,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/auth-fsm.test.ts::login 单租户 → 直进 authenticated + token 双 key 持久化",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/auth-fsm.test.ts::login 失败 → 停在 anonymous，ErrorResponse 返回",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/endpoints-smoke.test.ts::auth login endpoint generated",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:958 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1616 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:1310 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:394 (path)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:1254 (annot)",
@@ -449,7 +445,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/auth-fsm.test.ts::onChange 契约：状态转移触发订阅 + unsub 停止",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/auth-fsm.test.ts::token 失效（me 401 + refresh 401）→ 退 anonymous + 清 token",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:4261 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:5364 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:8828 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:4067 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:8707 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3708 (annot)",
@@ -492,7 +488,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/auth-fsm.test.ts::logout → anonymous + 全部持久化 key 清空",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:989 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1647 (annot)"
       ],
       "entry": [
         "src/components/app/app-shell.tsx"
@@ -1025,10 +1021,10 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告审核：渲染标题 + 列表行（真库 review 阶段种子穿透）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportStagePages.dom.test.tsx::审核页壳 smoke：渲染标题「报告审核」不炸"
       ],
       "entry": [
-        "src/pages/ReportReviewPage.tsx"
+        "src/features/reports/ReportReviewPage.tsx"
       ]
     },
     "M03.F05.I02": {
@@ -1041,12 +1037,10 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告审核：「审核通过」按钮 data-fn 可见"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn"
       ],
       "entry": [
-        "src/features/flow-pipeline/FlowStagePage.tsx",
-        "src/pages/ReportReviewPage.tsx"
+        "src/features/flow-pipeline/FlowStagePage.tsx"
       ]
     },
     "M03.F05.I03": {
@@ -1069,7 +1063,9 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn"
       ],
-      "entry": []
+      "entry": [
+        "src/features/reports/ReportReviewPage.tsx"
+      ]
     },
     "M03.F05.I05": {
       "name": "报告审核-批量提交",
@@ -1099,7 +1095,9 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportStagePages.dom.test.tsx::flow 适配多阶段连续流转：数据录入 → 审核 → 批准",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportStagePages.dom.test.tsx::审核通过动作穿透：review 单据 submit 后流入批准环节"
       ],
       "entry": [
         "src/features/flow-pipeline/FlowStagePage.tsx"
@@ -1136,10 +1134,10 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::批准页：查看详情 + 批准 按钮挂 data-fn",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告批准：渲染标题 + 列表行（真库 approval 阶段种子穿透）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportStagePages.dom.test.tsx::批准页壳 smoke：渲染标题「报告批准」不炸"
       ],
       "entry": [
-        "src/pages/ReportApprovePage.tsx"
+        "src/features/reports/ReportApprovePage.tsx"
       ]
     },
     "M03.F06.I02": {
@@ -1152,12 +1150,10 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::批准页：查看详情 + 批准 按钮挂 data-fn",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告批准：「批准」按钮 data-fn 可见"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::批准页：查看详情 + 批准 按钮挂 data-fn"
       ],
       "entry": [
-        "src/features/flow-pipeline/FlowStagePage.tsx",
-        "src/pages/ReportApprovePage.tsx"
+        "src/features/flow-pipeline/FlowStagePage.tsx"
       ]
     },
     "M03.F06.I03": {
@@ -1180,7 +1176,9 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::批准页：查看详情 + 批准 按钮挂 data-fn"
       ],
-      "entry": []
+      "entry": [
+        "src/features/reports/ReportApprovePage.tsx"
+      ]
     },
     "M03.F06.I05": {
       "name": "报告批准-提交",
@@ -1227,10 +1225,10 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::发放页：查看详情 + 发放 按钮挂 data-fn",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告发放：渲染标题 + 列表行（真库 issuance 阶段种子穿透）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportStagePages.dom.test.tsx::发放页壳 smoke：渲染标题「报告发放」+ 发放环节行渲染"
       ],
       "entry": [
-        "src/pages/ReportIssuePage.tsx"
+        "src/features/reports/ReportIssuePage.tsx"
       ]
     },
     "M03.F07.I02": {
@@ -1243,12 +1241,10 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::发放页：查看详情 + 发放 按钮挂 data-fn",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告发放：「发放」按钮 data-fn 可见"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::发放页：查看详情 + 发放 按钮挂 data-fn"
       ],
       "entry": [
-        "src/features/flow-pipeline/FlowStagePage.tsx",
-        "src/pages/ReportIssuePage.tsx"
+        "src/features/flow-pipeline/FlowStagePage.tsx"
       ]
     },
     "M03.F07.I03": {
@@ -1271,7 +1267,9 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::发放页：查看详情 + 发放 按钮挂 data-fn"
       ],
-      "entry": []
+      "entry": [
+        "src/features/reports/ReportIssuePage.tsx"
+      ]
     },
     "M03.F07.I05": {
       "name": "报告发放-提交",
@@ -1318,10 +1316,10 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::归档页：查看详情 + 归档 按钮挂 data-fn",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告归档：渲染标题 + 列表行（真库 archived 阶段种子穿透）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportStagePages.dom.test.tsx::归档页壳 smoke：渲染标题「报告归档」不炸"
       ],
       "entry": [
-        "src/pages/ReportArchivePage.tsx"
+        "src/features/reports/ReportArchivePage.tsx"
       ]
     },
     "M03.F08.I02": {
@@ -1334,12 +1332,10 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::归档页：查看详情 + 归档 按钮挂 data-fn",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportPhasePage.dom.test.tsx::报告归档：「归档完成」按钮 data-fn 可见"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::归档页：查看详情 + 归档 按钮挂 data-fn"
       ],
       "entry": [
-        "src/features/flow-pipeline/FlowStagePage.tsx",
-        "src/pages/ReportArchivePage.tsx"
+        "src/features/flow-pipeline/FlowStagePage.tsx"
       ]
     },
     "M03.F08.I03": {
@@ -1362,7 +1358,9 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::归档页：查看详情 + 归档 按钮挂 data-fn"
       ],
-      "entry": []
+      "entry": [
+        "src/features/reports/ReportArchivePage.tsx"
+      ]
     },
     "M03.F08.I05": {
       "name": "报告归档-提交",
@@ -1446,6 +1444,9 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::print 上游 503 → 弹窗显式报错「打印服务不可达」（不静默降级、不出 iframe）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::关闭弹窗后 blob URL 被 revoke（防泄漏）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::报错态（登记面外模板）点「打印」：无操作，不降级整页 window.print()",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::标题栏「刷新数据」：重跑预览渲染 effect（print render 链再次调用）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::标题栏「最大化/恢复」：面板满屏类切换（max-w-none/h-full ↔ max-w-5xl）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::标题栏拖拽：pointer 按下移动后面板施加 translate 位移（cursor-move 头）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::登记面内（110）但 print manifest 无登记：显式「模板未登记」（print 登记面是第二道门）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::试点模板：三步链直连 print → 渲染 iframe（blob URL），render 载荷带 templateCode 且 Bearer 透传",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptDetail.dom.test.tsx::接样单详情：报告预览按钮开弹窗"

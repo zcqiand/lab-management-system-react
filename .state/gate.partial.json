@@ -8,15 +8,15 @@
   "ran": [
     "L3"
   ],
-  "checked_at": "2026-12-05T00:14:11+0800",
+  "checked_at": "2026-12-05T02:18:42+0800",
   "gates": [
     {
       "level": "L3",
       "name": "类型",
       "passed": false,
       "returncode": 2,
-      "duration_s": 7.11,
-      "output": "tests/features/data-entry/dataEntryActions.dom.test.tsx(406,18): error TS7006: Parameter 'cfg' implicitly has an 'any' type."
+      "duration_s": 7.047,
+      "output": "tests/features/reports/reportStagePages.dom.test.tsx(105,7): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.\r\n  Type 'null' is not assignable to type 'string | undefined'.\r\ntests/features/reports/reportStagePages.dom.test.tsx(109,7): error TS2322: Type 'null' is not assignable to type 'string | undefined'."
     }
   ]
 }
