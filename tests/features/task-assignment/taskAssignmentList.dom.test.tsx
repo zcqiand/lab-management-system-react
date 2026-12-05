@@ -14,7 +14,7 @@
 //   - 三态过滤器 filterDataFn=M03.F02.I04（与树语义一致）
 //
 // 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
-import { describe, expect, beforeEach, afterEach } from "vitest";
+import { describe, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import axios from "axios";
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
@@ -25,10 +25,17 @@ import type { AuthState } from "@/api/contracts";
 import { TaskAssignmentList } from "@/features/task-assignment/TaskAssignmentList";
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 
+// sonner 2 Toaster 在 jsdom 不渲染（无 IntersectionObserver/rAF 面）——
+// UX 反馈断言走 toast spy（行为契约 = 失败必须调 toast.error 呈用户可见反馈）。
+const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
+vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }));
+
 // —— fixture：本文件自有单据（零库写；行字面不照抄 nextjs msw fixture）——
 let fixtures: SampleReceipt[] = [];
 /** 最近一次 PUT /api/receipts/{id}/task 请求体（断言 assign-task 语义用） */
 let lastTaskPut: { url: string; body: Record<string, unknown> } | null = null;
+// 失败注入（UX 反馈用例）：非 0 时 PUT /task 回该状态码（axios 默认语义抛错）
+let taskPutStatus = 0;
 
 function receipt(
   id: string,
@@ -92,6 +99,14 @@ function installAdapter(): void {
     if (m && method === "put") {
       const body = JSON.parse(String(cfg.data)) as Record<string, unknown>;
       lastTaskPut = { url, body };
+      if (taskPutStatus > 0) {
+        // 自定义 adapter 不走 axios settle（返回 500 响应=成功）——失败注入
+        // 必须 reject 出 AxiosError 形（isAxiosError+status）
+        throw Object.assign(
+          new Error(`Request failed with status code ${taskPutStatus}`),
+          { isAxiosError: true, status: taskPutStatus },
+        );
+      }
       const idx = fixtures.findIndex((r) => r.id === m[1]);
       if (idx >= 0) {
         fixtures[idx] = {
@@ -138,6 +153,8 @@ beforeEach(() => {
   __testSetState(AUTHED);
   installAdapter();
   lastTaskPut = null;
+  taskPutStatus = 0;
+  toastError.mockClear();
   fixtures = [
     receipt("rc-dom-asg-01", "RC-DOM-TA-ASG-01", {
       assigneeName: "张三",
@@ -262,6 +279,33 @@ describe("任务安排换接线 FlowStagePage（镜像 nextjs TaskAssignmentPage
       expect(
         screen.queryByRole("heading", { name: /任务安排 — RC-DOM-TA-NEW-01/ }),
       ).toBeNull();
+    },
+  );
+
+  fnTest(
+    ["M03.F02.I03"],
+    "取消失败反馈：PUT 500 → toast 报「取消失败」+ 行保持已安排态",
+    async () => {
+      taskPutStatus = 500;
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByText("RC-DOM-TA-ASG-01")).toBeTruthy();
+      });
+      const asgRow = screen.getByText("RC-DOM-TA-ASG-01").closest("tr")!;
+      fireEvent.click(
+        asgRow.querySelector('[data-fn="M03.F02.I03"]') as HTMLButtonElement,
+      );
+      // 2026-12-05 人裁 UX 缺口修复：直动作失败必须有 UI 反馈（基线无 catch
+      // → 静默）；失败后行不动（人员仍在 + 取消按钮仍在，可重试）。
+      // （sonner 2 Toaster 在 jsdom 不渲染，断言走 toast spy——见文件头注记）
+      await waitFor(() => {
+        expect(toastError).toHaveBeenCalledWith(
+          expect.stringMatching(/取消失败/),
+        );
+      });
+      const after = screen.getByText("RC-DOM-TA-ASG-01").closest("tr")!;
+      expect(after.textContent).toContain("张三");
+      expect(after.querySelector('[data-fn="M03.F02.I03"]')).not.toBeNull();
     },
   );
 });

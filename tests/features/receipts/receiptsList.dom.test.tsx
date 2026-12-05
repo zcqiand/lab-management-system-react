@@ -17,7 +17,7 @@
 //   3. msw server + installShapeAdapters → axios adapter 路由表（见下）。
 //
 // 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
-import { describe, expect, beforeEach, afterEach } from "vitest";
+import { describe, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import axios from "axios";
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
@@ -29,9 +29,17 @@ import { ReceiptsList } from "@/features/receipts/ReceiptsList";
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 import type { FlowStatus } from "@/api/endpoints/model";
 
+// sonner 2 Toaster 在 jsdom 不渲染（无 IntersectionObserver/rAF 面）——
+// UX 反馈断言走 toast spy（行为契约 = 失败必须调 toast.error 呈用户可见反馈）。
+const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
+vi.mock("sonner", () => ({ toast: { error: toastError, success: vi.fn() } }));
+
 // —— fixture：本文件自有单据（零库写；行字面不照抄 nextjs msw fixture）——
 let fixtures: SampleReceipt[] = [];
 let createdSeq = 0;
+// 失败注入（UX 反馈用例）：非 200 时对应端点回该状态码（axios 默认语义抛错）
+let createStatus = 0;
+let deleteStatus = 0;
 
 function receipt(
   id: string,
@@ -154,6 +162,14 @@ function installAdapter(): void {
     }
     // 新建：POST /api/receipts（react 生成函数消费侧 unwrap .data 得裸行）
     if (method === "post" && /\/api\/receipts\/?$/.test(url)) {
+      if (createStatus > 0) {
+        // 自定义 adapter 不走 axios settle（返回 500 响应=成功）——失败注入
+        // 必须 reject 出 AxiosError 形（isAxiosError+response）
+        throw Object.assign(
+          new Error(`Request failed with status code ${createStatus}`),
+          { isAxiosError: true, status: createStatus },
+        );
+      }
       const payload = JSON.parse(String(cfg.data)) as Record<string, unknown>;
       createdSeq += 1;
       const row = receipt(
@@ -170,6 +186,13 @@ function installAdapter(): void {
     // 更新/删除：PUT|DELETE /api/receipts/{id}
     const m = url.match(/\/api\/receipts\/([^/]+)$/);
     if (m && (method === "put" || method === "delete")) {
+      if (method === "delete" && deleteStatus > 0) {
+        // 同上：自定义 adapter 失败注入必须 reject（不走 settle）
+        throw Object.assign(
+          new Error(`Request failed with status code ${deleteStatus}`),
+          { isAxiosError: true, status: deleteStatus },
+        );
+      }
       const idx = fixtures.findIndex((r) => r.id === m[1]);
       if (idx < 0) {
         return { ...okResp({}), status: 404, statusText: "Not Found" } as AxiosResponse;
@@ -233,6 +256,9 @@ beforeEach(() => {
   __testSetState(AUTHED);
   installAdapter();
   createdSeq = 0;
+  createStatus = 0;
+  deleteStatus = 0;
+  toastError.mockClear();
   fixtures = [
     receipt("rc-dom-recv-01", "RC-DOM-RECV-01", "receiving"),
     receipt("rc-dom-recv-02", "RC-DOM-RECV-02", "receiving"),
@@ -392,4 +418,80 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
       expect(screen.getByText("RC-DOM-NEW-01")).toBeTruthy();
     });
   });
+
+  /** 失败路径用例共用：开新建弹窗并填满三项必填（合同/报告名称/委托编号）。 */
+  async function openAndFillCreate(code: string): Promise<void> {
+    fireEvent.click(screen.getByRole("button", { name: "新建接样" }));
+    await waitFor(() => {
+      expect(screen.getByText("新建接样单", { selector: "h2" })).toBeTruthy();
+    });
+    const comboboxes = await waitFor(() => {
+      const boxes = screen.getAllByRole("combobox");
+      expect(boxes.some((b) => b.textContent?.includes("请选择合同"))).toBe(true);
+      return boxes;
+    });
+    fireEvent.change(
+      comboboxes.find((b) => b.textContent?.includes("请选择合同")) as HTMLSelectElement,
+      { target: { value: "c-dom-1" } },
+    );
+    fireEvent.change(
+      comboboxes.find((b) =>
+        b.textContent?.includes("请选择报告名称"),
+      ) as HTMLSelectElement,
+      { target: { value: "steel" } },
+    );
+    fireEvent.change(screen.getByPlaceholderText("如 WT-2024-0801-01"), {
+      target: { value: code },
+    });
+  }
+
+  fnTest(
+    ["M03.F01.I02"],
+    "保存失败反馈：创建 500 → toast 报「保存失败」+ 弹窗留新建态可重试",
+    async () => {
+      createStatus = 500;
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByText("接样管理")).toBeTruthy();
+      });
+      await openAndFillCreate("RC-DOM-FAIL-01");
+      fireEvent.click(screen.getByRole("button", { name: "保存" }));
+      // 2026-12-05 人裁 UX 缺口修复：保存失败必须有 UI 反馈（基线 try/finally
+      // 无 catch → 静默）；失败后弹窗不关，留新建态可改后重试。
+      // （sonner 2 Toaster 在 jsdom 不渲染，断言走 toast spy——见文件头注记）
+      await waitFor(() => {
+        expect(toastError).toHaveBeenCalledWith(
+          expect.stringMatching(/保存失败/),
+        );
+      });
+      expect(screen.getByText("新建接样单", { selector: "h2" })).toBeTruthy();
+      expect(screen.queryByText("编辑接样单", { selector: "h2" })).toBeNull();
+    },
+  );
+
+  fnTest(
+    ["M03.F01.I04"],
+    "删除失败反馈：DELETE 500 → toast 报「删除失败」+ 行仍在 + 确认弹窗留",
+    async () => {
+      deleteStatus = 500;
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByText("RC-DOM-RECV-01")).toBeTruthy();
+      });
+      const recvRow = screen.getByText("RC-DOM-RECV-01").closest("tr")!;
+      fireEvent.click(
+        recvRow.querySelector('[data-fn="M03.F01.I04"]') as HTMLButtonElement,
+      );
+      await waitFor(() => {
+        expect(screen.getByRole("heading", { name: "删除确认" })).toBeTruthy();
+      });
+      fireEvent.click(screen.getByRole("button", { name: "确认" }));
+      await waitFor(() => {
+        expect(toastError).toHaveBeenCalledWith(
+          expect.stringMatching(/删除失败/),
+        );
+      });
+      expect(screen.getByText("RC-DOM-RECV-01")).toBeTruthy();
+    },
+  );
 });

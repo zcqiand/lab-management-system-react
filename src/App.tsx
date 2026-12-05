@@ -13,6 +13,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppShell } from "@/components/app/app-shell";
 import { PageLoading } from "@/components/app/page-loading";
+import { Toaster } from "@/components/ui/sonner";
 import { LoginPage } from "@/pages/LoginPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { BadPathRedirect } from "@/components/app/bad-path-redirect";
@@ -274,6 +275,10 @@ export default function App() {
         </Route>
         <Route path="*" element={<BadPathRedirect />} />
       </Routes>
+      {/* 2026-12-05 人裁 UX 缺口修复随批挂载（镜像 nextjs app/layout.tsx 的
+          <Toaster /> 全局挂载）：保存/删除/取消失败 toast 反馈依赖；此前本仓
+          Toaster 未挂载，sonner 全仓不可用（tenant-switcher 注记同批翻真）。 */}
+      <Toaster />
     </BrowserRouter>
   );
 }
