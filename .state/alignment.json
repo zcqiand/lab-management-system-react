@@ -6,7 +6,7 @@
     "features": 28,
     "items": 169
   },
-  "warnings_total": 243,
+  "warnings_total": 241,
   "warnings": {
     "已上线但无设计映射": [
       "M00.F02.I01",
@@ -24,7 +24,6 @@
       "M03.F03.I10",
       "M03.F03.I11",
       "M03.F03.I12",
-      "M03.F05.I07",
       "M03.F06.I05",
       "M03.F07.I05",
       "M03.F08.I05",
@@ -258,8 +257,7 @@
       "M06.F10.I02"
     ],
     "开发中但代码里无 UI 入口(用户还点不到)": [
-      "M01.F04.I04",
-      "M03.F02.I04"
+      "M01.F04.I04"
     ]
   },
   "unreachable_shipped": [],
@@ -607,7 +605,8 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/endpoints-smoke.test.ts::receipt list endpoint generated",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：渲染标题 + 列表行（真库种子数据穿透，接样中阶段级 subset）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理壳 smoke：标题 + 页容器锚 + 过滤器锚",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::提交穿透：receiving 行提交后流入「我提交的（可撤回）」区块",
         "output\\lab-management-system-contract-test\\tests\\receipts-lastsubmit.test.ts:1037 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts.test.ts:5189 (annot)"
       ],
@@ -626,8 +625,8 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::接样页：操作人身份缺失点提交走 fail-fast 错误条拦动作且无网络请求发出",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：新建按钮开弹窗",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：编辑行取消后再新建，委托书编号输入为空"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::toolbar 新建接样开弹窗",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::新建→编辑链：保存后弹窗切编辑态 + 新行入列表"
       ],
       "entry": [
         "src/features/receipts/ReceiptsList.tsx"
@@ -643,7 +642,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：行内删除按钮开确认弹窗"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::行操作门：receiving 行有编辑/删除（已提交行被 stage 锁挡在主列表外）"
       ],
       "entry": [
         "src/features/receipts/ReceiptsList.tsx"
@@ -659,7 +658,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理：提交按钮调真 POST /api/receipts/receiving/act 推进 receiving → task_assignment"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::删除确认链：确认后行从列表消失",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::行操作门：receiving 行有编辑/删除（已提交行被 stage 锁挡在主列表外）"
       ],
       "entry": [
         "src/features/receipts/ReceiptsList.tsx"
@@ -686,7 +686,9 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::接样页：三态过滤器挂 data-fn；option 与列头与撤回区块文案逐字",
         "output\\lab-management-system-contract-test\\tests\\receipts-act-history.test.ts:1487 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/receipts/ReceiptsList.tsx"
+      ]
     },
     "M03.F01.I07": {
       "name": "接样单 ext 字段补录",
@@ -750,8 +752,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::任务分配：安排按钮开弹窗",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::任务分配：渲染标题 + 列表行（真库 task_assignment 种子数据穿透）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::任务安排页锚点存在：容器 + 三态过滤器 + extraColumns 表头",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::安排链：未安排行安排 → 表单保存 → PUT 写入人员与计划日期"
       ],
       "entry": [
         "src/features/task-assignment/TaskAssignmentList.tsx"
@@ -767,9 +769,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [],
-      "entry": [
-        "src/features/task-assignment/TaskAssignmentList.tsx"
-      ]
+      "entry": []
     },
     "M03.F02.I03": {
       "name": "任务取消（清空分配）",
@@ -778,8 +778,12 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": []
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::取消任务：已安排行点取消 → PUT 清空 assignee → 行回未安排态"
+      ],
+      "entry": [
+        "src/features/task-assignment/TaskAssignmentList.tsx"
+      ]
     },
     "M03.F02.I04": {
       "name": "任务分配三态过滤器",
@@ -788,8 +792,12 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": []
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::任务安排页锚点存在：容器 + 三态过滤器 + extraColumns 表头"
+      ],
+      "entry": [
+        "src/features/task-assignment/TaskAssignmentList.tsx"
+      ]
     },
     "M03.F02.I05": {
       "name": "任务分配-提交",
@@ -1093,7 +1101,9 @@
       "type": "接口",
       "requirements": [],
       "flows": [],
-      "designs": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::审核页：查看详情 + 审核通过 按钮挂 data-fn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/reports/reportStagePages.dom.test.tsx::flow 适配多阶段连续流转：数据录入 → 审核 → 批准",

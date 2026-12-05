@@ -50,7 +50,7 @@ npm run build      # 生产构建
 | 34 | 案例一：项目立项与架构设计 | `src/lib/env.ts`、`src/state/auth-context.tsx` |
 | 35 | 案例一：业务模块 CRUD——合同、接样单与码表字典 | `src/features/contracts/ContractsList.tsx`、`src/features/receipts/ReceiptsList.tsx` |
 | 36 | 案例一：检测能力配置——专项、参数、标准与报告名称 | `src/features/inspection-capability/InspectionCapabilityList.tsx`、`src/features/inspection-capability/ParameterStandardLinkDialog.tsx` |
-| 37 | 案例一：流程引擎——从任务分配到归档的七阶段流水线 | `src/features/task-assignment/TaskAssignmentList.tsx`、`src/features/reports/ReportPhasePage.tsx` |
+| 37 | 案例一：流程引擎——从任务分配到归档的七阶段流水线 | `src/features/task-assignment/TaskAssignmentList.tsx`、`src/features/reports/ReportReviewPage.tsx`（Review/Approve/Issue/Archive 四页同构） |
 | 38 | 案例一：测试与交付 | — |
 
 ### 书二《ASP.NET Core 从入门到项目实践》

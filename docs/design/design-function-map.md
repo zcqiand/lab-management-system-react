@@ -24,18 +24,18 @@
 | M03.F01.I04 | src/features/receipts/ReceiptsList.tsx (行内 提交) | POST /api/receipts/flow (action=submit) | sample_receipts | M03.F01.I04 | – | 已上线 |
 | M03.F01.I07 | src/features/data-entry/SampleExtFieldsModal.tsx (弹窗) | PUT /api/samples/:id (ext JSON) | samples | M03.F01.I07 | – | 已上线 |
 | M03.F02.I01 | src/features/task-assignment/TaskAssignmentList.tsx (page header) | GET /api/receipts?flowStatus=task_assignment | sample_receipts | M03.F02.I01 | – | 已上线 |
-| M03.F02.I02 | src/features/task-assignment/TaskAssignmentList.tsx (行内 安排) | PUT /api/receipts/:id (assigneeName + plannedTestDate) | sample_receipts | M03.F02.I02 | – | 已上线 |
+| M03.F02.I02 | src/features/task-assignment/TaskAssignmentList.tsx (行内 安排, ConfirmModal 表单) | PUT /api/receipts/:id/task (assigneeName + assigneeId + plannedTestDate) | sample_receipts | M03.F02.I02 | – | 已上线 |
 | M03.F03.I01 | src/features/data-entry/DataEntryPage.tsx (page header) | GET /api/receipts?flowStatus=data_entry ; GET /api/samples ; GET /api/inspection-parameters ; GET /api/test-records | test_records | M03.F03.I01 | – | 已上线 |
 | M03.F03.I02 | src/features/data-entry/DataEntryPage.tsx (弹窗内 保存 button) | POST /api/test-records ; PUT /api/test-records/:id | test_records | M03.F03.I02 | – | 已上线 |
 | M03.F03.I03 | src/features/data-entry/DataEntryPage.tsx + models/ParticleGradationCard.tsx + models/SoilCompactionCard.tsx + models/SoilCompactionDegreeCard.tsx (verdict 改判) | – (本地状态，进入 M03.F03.I02 save 时落库) | test_records | M03.F03.I03 | – | 已上线 |
-| M03.F05.I01 | src/features/reports/ReportPhasePage.tsx (rendered via src/pages/ReportReviewPage.tsx) | GET /api/receipts?flowStatus=review | sample_receipts | M03.F05.I01 | – | 已上线 |
-| M03.F05.I02 | src/features/reports/ReportPhasePage.tsx (批量 审核通过/退回) | POST /api/receipts/flow (action=submit/return) | sample_receipts | M03.F05.I02 | – | 已上线 |
-| M03.F06.I01 | src/features/reports/ReportPhasePage.tsx (via src/pages/ReportApprovePage.tsx) | GET /api/receipts?flowStatus=approval | sample_receipts | M03.F06.I01 | – | 已上线 |
-| M03.F06.I02 | src/features/reports/ReportPhasePage.tsx (批量 批准通过/退回) | POST /api/receipts/flow (action=submit/return) | sample_receipts | M03.F06.I02 | – | 已上线 |
-| M03.F07.I01 | src/features/reports/ReportPhasePage.tsx (via src/pages/ReportIssuePage.tsx) | GET /api/receipts?flowStatus=issuance | sample_receipts | M03.F07.I01 | – | 已上线 |
-| M03.F07.I02 | src/features/reports/ReportPhasePage.tsx (批量 发放/退回) | POST /api/receipts/flow (action=submit/return) | sample_receipts | M03.F07.I02 | – | 已上线 |
-| M03.F08.I01 | src/features/reports/ReportPhasePage.tsx (via src/pages/ReportArchivePage.tsx) | GET /api/receipts?flowStatus=archived | sample_receipts | M03.F08.I01 | – | 已上线 |
-| M03.F08.I02 | src/features/reports/ReportPhasePage.tsx (批量 归档完成/退回) | POST /api/receipts/flow (action=submit/return) | sample_receipts | M03.F08.I02 | – | 已上线 |
+| M03.F05.I01 | src/features/reports/ReportReviewPage.tsx (FlowStagePage, 2026-12-05 换接线) | GET /api/receipts?flowStatus=review | sample_receipts | M03.F05.I01 | – | 已上线 |
+| M03.F05.I02 | src/features/reports/ReportReviewPage.tsx (行内/批量 审核通过/退回, FlowStagePage actionDataFn=M03.F05.I07) | POST /api/receipts/review/act (action=submit/return) | sample_receipts | M03.F05.I02 | – | 已上线 |
+| M03.F06.I01 | src/features/reports/ReportApprovePage.tsx (FlowStagePage, 2026-12-05 换接线) | GET /api/receipts?flowStatus=approval | sample_receipts | M03.F06.I01 | – | 已上线 |
+| M03.F06.I02 | src/features/reports/ReportApprovePage.tsx (行内/批量 批准通过/退回) | POST /api/receipts/approve/act (action=submit/return) | sample_receipts | M03.F06.I02 | – | 已上线 |
+| M03.F07.I01 | src/features/reports/ReportIssuePage.tsx (FlowStagePage, 2026-12-05 换接线) | GET /api/receipts?flowStatus=issuance | sample_receipts | M03.F07.I01 | – | 已上线 |
+| M03.F07.I02 | src/features/reports/ReportIssuePage.tsx (行内/批量 发放/退回) | POST /api/receipts/issuance/act (action=submit/return) | sample_receipts | M03.F07.I02 | – | 已上线 |
+| M03.F08.I01 | src/features/reports/ReportArchivePage.tsx (FlowStagePage, 2026-12-05 换接线) | GET /api/receipts?flowStatus=archived | sample_receipts | M03.F08.I01 | – | 已上线 |
+| M03.F08.I02 | src/features/reports/ReportArchivePage.tsx (行内/批量 归档完成/退回) | POST /api/receipts/archived/act (action=submit/return) | sample_receipts | M03.F08.I02 | – | 已上线 |
 | M03.F09.I01 | src/features/receipts/ReceiptDetail.tsx (详情 card) | GET /api/receipts/:id | sample_receipts | M03.F09.I01 | – | 已上线 |
 | M03.F09.I02 | src/features/receipts/ReceiptDetail.tsx (流程历史 card) | GET /api/receipts/:id (含 flowHistory[]) | sample_receipts | M03.F09.I02 | – | 已上线 |
 | M03.F09.I03 | src/features/receipts/ReceiptDetail.tsx (报告预览 button) | – (本地渲染，复用缓存 receipt) | sample_receipts | M03.F09.I03 | – | 已上线 |
