@@ -1,29 +1,19 @@
 {
-  "current_task": "数据录入整页对齐 nextjs 批收官（SDD 6 任务全过）——FlowStagePage 移植 + EntryModal 双栏工作台重写 + 九项差面全收；全门 L0-L5 exit 0，CHANGELOG/挂账落笔，待全分支终审 + 人批 live-smoke",
+  "current_task": "REQ-2026-043 人裁四项+顶栏追平批收官（2026-12-05，六 Task 全落终审 PASS）",
   "done": [
-    "SDD 三实现任务过评审：T1 flow-pipeline 基础件 828b743 / T2 FlowStagePage 576 行 b565b23 / T3 DataEntryPage 整页重写 2cd30c5+fix e569ff7（fix-loop 一轮=保存路径适配标注）；每任务独立评审（T3 用 opus 逐块比对 dirty-buffer/删除级联/刷新竞态=与 nextjs 同构）",
-    "T4 trace 再生（TRACE_MAP=1 全量 284 例）+ 全门 L0-L5 exit 0（c82508e；首跑 L4 一例 associationManagerJunction 负载假红，隔离复跑 3/3 绿 3.74s 定性后复跑绿）",
-    "T5 live 探针双边界过（filter=not_yet 401 / act 完整 body 401；body 校验先于认证 400 观察项挂人裁）+ 五项人工末段清单 _work/live-smoke-data-entry-2026-12-04.md（react dev 起在 :5203——5202 被上会话遗留 vite 占，烟测走 5203）",
-    "T6 CHANGELOG 头条 + vue 段⑤同步清单增补（c3b68a4）；树零变更（I15 维持开发中，GA 翻转待人回填 live-smoke 清单=F10 同款 posture）",
-    "phase-lock --force 人批通道走通一次（改回归测试壳触发 auto-guard 入红、全绿无红证可落，用户 AskUserQuestion 批准，ADR-0044 凭据 23:33）"
+    "??→|| 人员列回退（1123c51/5b3a36f 两仓）+ 取消后「待安排」回归断言",
+    "UX catch+toast：取消/保存/删除失败反馈 + fetchContracts catch + App.tsx Toaster（af6f6c5/6994bd6）",
+    "顶栏 UserMenu 追平 nextjs（79ffc95，登出收进菜单 M01.F05.I05）",
+    "树：M03.F01.I11 新增 + M03.F02.I03 废弃→回活，shared 人批+两仓镜像，令牌全焚，REQ-2026-043 立案（shared 7afd286 / react c95521e / nextjs 830d284）",
+    "接样页锚位重排：新建 I03/编辑 I04/删除 I05/过滤器 I11（react f29ea8d / nextjs c916174），红先证据双仓，TRACE_MAP 再生死引用 0，双仓全门 L0-L5 exit 0",
+    "终审 fable QUALITY PASS + SPEC PASS；F1/F3 补正（react 6aa1159 / shared a13c54d），F2/F4 deferred 入账；suite gitlink 4ae0a92"
   ],
-  "next": [
-    "全分支终审（SDD final review，opus，BASE=3f3c9fe）→ 修复波（若需）→ suite gitlink commit（不推待人裁）",
-    "人批面：live-smoke 五项清单回填（:5203）→ I15 tree_change --apply GA 翻转免批通道；tag 部署另批",
-    "段⑤ vue 回放：先 M06.F09/F10 清单（CHANGELOG 保留段），再本批整页对齐段；vue deploy 前置=Vue Dockerfile 烘 VITE_LAB_RULES_API_URL + rules CORS 第三 origin",
-    "挂人裁：①nextjs filterDataFn I07 锚位错位 ②nextjs act 路由校验先于认证 ③L5 duplicate-key 软告警 OBJ-SP01-P10/IP-0725 批级专项核查 ④Sample 模型 testCategory 差异"
-  ],
-  "open_questions": [
-    "env.ts:36 localhost:5214 兜底是否收口 undefined-throw（旧挂账照旧）",
-    "nextjs pointerUp clientY bug / CategoryDictList fetchList 守卫（旧挂账照旧）"
-  ],
+  "next": "vue 回放本批全量（??→||、UX toast、锚位重排树镜像+页面锚、UserMenu）随段⑤整页对齐批；若动 FlowStagePage 组件测试先看 F2 deferred（自传 props 仍挂 I06/I02 旧锚两仓）",
+  "open_questions": [],
   "dont": [
-    "本机 dev server 绑 [::1] 仅 IPv6——curl 127.0.0.1 探 vite 会 000，用 http://[::1]:<port>/ 或浏览器 localhost",
-    "vite 端口被占会静默跳 5203——react dev 现役端口看 vite 输出，别认死 5202",
-    "改回归测试壳触发 auto-guard 入红且全绿时正门出不了区——先向人要 --force 批（ADR-0044），禁自行绕",
-    "真链路 waitFor 用弱就绪信号（tbody tr>0）负载下提前满足=假红；等 thead 列数/具体行内容（T2 两轮实锤）",
-    "act 探针先疑路径形状：正确路径 /api/receipts/data-entry/act body={ids:[],action,operator}；body 缺键=400 先于 401",
-    "jsdom 档裸跑需 export DATABASE_URL（global-setup fail-fast）；associationManagerJunction 首跑假红照例隔离复跑定性",
-    "nextjs 仓任何问题只报人裁禁私改（2026-12-03 基准令）"
+    "树变更禁私改——走 tree_change 提案；mirror 免批 reason 必须引 REQ-YYYY-NNN（本批锚=REQ-2026-043）",
+    "axios 自定义 adapter 失败注入必须 throw isAxiosError 形——返回 500 response=success（本批新指纹）",
+    "sonner 2 Toaster jsdom 不渲染——断言走 vi.mock toast spy",
+    "phase 出红必须 gate L4 真红落 red.json，无红证时用 checkout 旧实现/旧测试取证的诚实通道，零 --force"
   ]
 }

@@ -4,7 +4,7 @@
   "functions": {
     "modules": 7,
     "features": 28,
-    "items": 169
+    "items": 170
   },
   "warnings_total": 241,
   "warnings": {
@@ -14,7 +14,6 @@
       "M01.F05.I06",
       "M02.F01.I05",
       "M03.F01.I06",
-      "M03.F01.I08",
       "M03.F02.I05",
       "M03.F03.I04",
       "M03.F03.I06",
@@ -78,7 +77,6 @@
       "M06.F09.I07"
     ],
     "已上线但无测试引用": [
-      "M00.F02.I01",
       "M01.F05.I05",
       "M03.F02.I05",
       "M03.F03.I04",
@@ -138,6 +136,7 @@
       "M03.F01.I07",
       "M03.F01.I08",
       "M03.F02.I01",
+      "M03.F02.I03",
       "M03.F02.I05",
       "M03.F03.I01",
       "M03.F03.I02",
@@ -242,6 +241,7 @@
       "M01.F04.I04",
       "M02.F01.I04",
       "M03.F01.I05",
+      "M03.F01.I11",
       "M03.F02.I04",
       "M03.F03.I05",
       "M03.F03.I15",
@@ -275,7 +275,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/app-shell-display-name.dom.test.tsx::displayName 空串 → 回退 username 渲染（?? 不兜空串回归锁）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/app-shell-display-name.dom.test.tsx::AppShell 渲染 UserMenu（触发器挂 user-display-name，displayName hydrate）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/app-shell-display-name.dom.test.tsx::SSO 真后端 displayName 为空串时回退 username 渲染（空串回退回归锁）",
         "output\\lab-management-system-contract-test\\tests\\auth-me.test.ts:644 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1630 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1973 (annot)",
@@ -296,7 +297,9 @@
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:1037 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:2104 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/components/app/user-menu.tsx"
+      ]
     },
     "M00.F02.I01": {
       "name": "选租户换发",
@@ -305,7 +308,9 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/app-shell-display-name.dom.test.tsx::TenantSwitcher 挂 data-fn + 登出左侧渲染 + switchTenant 换 token"
+      ],
       "entry": [
         "src/components/app/tenant-switcher.tsx"
       ]
@@ -488,9 +493,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/auth-fsm.test.ts::logout → anonymous + 全部持久化 key 清空",
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1647 (annot)"
       ],
-      "entry": [
-        "src/components/app/app-shell.tsx"
-      ]
+      "entry": []
     },
     "M01.F05.I05": {
       "name": "登出",
@@ -500,7 +503,9 @@
       "flows": [],
       "designs": [],
       "tests": [],
-      "entry": []
+      "entry": [
+        "src/components/app/user-menu.tsx"
+      ]
     },
     "M01.F05.I06": {
       "name": "原生登录",
@@ -624,13 +629,9 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::接样页：操作人身份缺失点提交走 fail-fast 错误条拦动作且无网络请求发出",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::toolbar 新建接样开弹窗",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::新建→编辑链：保存后弹窗切编辑态 + 新行入列表"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::接样页：操作人身份缺失点提交走 fail-fast 错误条拦动作且无网络请求发出"
       ],
-      "entry": [
-        "src/features/receipts/ReceiptsList.tsx"
-      ]
+      "entry": []
     },
     "M03.F01.I03": {
       "name": "创建接样单",
@@ -642,7 +643,9 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::行操作门：receiving 行有编辑/删除（已提交行被 stage 锁挡在主列表外）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::toolbar 新建接样开弹窗（2026-12-05 锚位重排：新建=创建接口 I03）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::保存失败反馈：创建 500 → toast 报「保存失败」+ 弹窗留新建态可重试",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::新建→编辑链：保存后弹窗切编辑态 + 新行入列表"
       ],
       "entry": [
         "src/features/receipts/ReceiptsList.tsx"
@@ -658,8 +661,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::删除确认链：确认后行从列表消失",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::行操作门：receiving 行有编辑/删除（已提交行被 stage 锁挡在主列表外）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::行操作门：receiving 行有编辑/删除（已提交行被 stage 锁挡在主列表外；2026-12-05 锚位重排 编辑=更新 I04/删除=删除接口 I05）"
       ],
       "entry": [
         "src/features/receipts/ReceiptsList.tsx"
@@ -671,9 +673,17 @@
       "type": "接口",
       "requirements": [],
       "flows": [],
-      "designs": [],
-      "tests": [],
-      "entry": []
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::删除失败反馈：DELETE 500 → toast 报「删除失败」+ 行仍在 + 确认弹窗留",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::删除确认链：确认后行从列表消失",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::行操作门：receiving 行有编辑/删除（已提交行被 stage 锁挡在主列表外；2026-12-05 锚位重排 编辑=更新 I04/删除=删除接口 I05）"
+      ],
+      "entry": [
+        "src/features/receipts/ReceiptsList.tsx"
+      ]
     },
     "M03.F01.I06": {
       "name": "接样单流程历史",
@@ -686,9 +696,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/flow-pipeline/flowStagePage.dom.test.tsx::接样页：三态过滤器挂 data-fn；option 与列头与撤回区块文案逐字",
         "output\\lab-management-system-contract-test\\tests\\receipts-act-history.test.ts:1487 (annot)"
       ],
-      "entry": [
-        "src/features/receipts/ReceiptsList.tsx"
-      ]
+      "entry": []
     },
     "M03.F01.I07": {
       "name": "接样单 ext 字段补录",
@@ -715,7 +723,9 @@
       "type": "接口",
       "requirements": [],
       "flows": [],
-      "designs": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\receipts-act-history.test.ts:1501 (annot)",
         "output\\lab-management-system-contract-test\\tests\\receipts-lastsubmit.test.ts:1023 (annot)"
@@ -742,6 +752,22 @@
       "tests": [],
       "entry": []
     },
+    "M03.F01.I11": {
+      "name": "接样三态过滤器",
+      "status": "开发中",
+      "type": "按钮",
+      "requirements": [],
+      "flows": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptsList.dom.test.tsx::接样管理壳 smoke：标题 + 页容器锚 + 过滤器锚"
+      ],
+      "entry": [
+        "src/features/receipts/ReceiptsList.tsx"
+      ]
+    },
     "M03.F02.I01": {
       "name": "任务分配",
       "status": "已上线",
@@ -765,21 +791,22 @@
       "type": "按钮",
       "requirements": [],
       "flows": [],
-      "designs": [
-        "docs\\design\\design-function-map.md"
-      ],
+      "designs": [],
       "tests": [],
       "entry": []
     },
     "M03.F02.I03": {
       "name": "任务取消（清空分配）",
-      "status": "已废弃",
+      "status": "已上线",
       "type": "按钮",
       "requirements": [],
       "flows": [],
-      "designs": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::取消任务：已安排行点取消 → PUT 清空 assignee → 行回未安排态"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::取消任务：已安排行点取消 → PUT 清空 assignee → 行回未安排态",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::取消失败反馈：PUT 500 → toast 报「取消失败」+ 行保持已安排态"
       ],
       "entry": [
         "src/features/task-assignment/TaskAssignmentList.tsx"
@@ -791,7 +818,9 @@
       "type": "按钮",
       "requirements": [],
       "flows": [],
-      "designs": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/task-assignment/taskAssignmentList.dom.test.tsx::任务安排页锚点存在：容器 + 三态过滤器 + extraColumns 表头"
       ],

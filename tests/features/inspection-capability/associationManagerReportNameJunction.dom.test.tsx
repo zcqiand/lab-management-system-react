@@ -108,11 +108,14 @@ describe("AssociationManager 报告名称与界面关联（真链路 rules :5214
     async () => {
       renderManager();
       // 种子锚：RN-102-1↔sri-rebar-mech（shared 种子 inspection_report_name_interface_links）
-      // → 行显示主表名称「钢筋力学性能」，且带「移除 RN-102-1」按钮
+      // 锚必须用「移除 ${SEEDED_ROW}」按钮（aria-label 带码，只存在于 junction 行）：
+      // getByText(名称) 有双命中面——列表行 span + target 下拉 option（MASTER_LIST
+      // /report-names 全量必含同名项）。下拉先到时唯一命中=option，waitFor 空话通过
+      // 后行还没渲染 → 下行断言秒败（331ms 实录）；双双到位后恒 2 命中 → 30s 超时
+      // （multiple 实录）。歧义锚过绿靠运气，2026-12-05 根修。
       await waitFor(() => {
-        expect(screen.getByText("钢筋力学性能")).toBeTruthy();
+        expect(screen.getByRole("button", { name: `移除 ${SEEDED_ROW}` })).toBeTruthy();
       });
-      expect(screen.getByRole("button", { name: `移除 ${SEEDED_ROW}` })).toBeTruthy();
       // list 门控：数据到达后不得再渲染「暂无关联」空态
       expect(screen.queryByText("暂无关联")).toBeNull();
       // 过滤面：挂在 sri-mech-joint 名下的 RN-102-2 不得出现（GET 只按
