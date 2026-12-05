@@ -2,10 +2,12 @@
 // 2026-12-05 同形换接线批：镜像 nextjs ReceiptList.tsx 逐字（FlowStagePage 接线），
 // react 适配点仅三条：axios .data unwrap / 无 contractStore 本地拉合同 / 路由壳在外层。
 //
-// 锚位挂账（人裁项，本批逐字镜像 nextjs 现状，禁私改）：
-//   - 编辑按钮挂 M03.F01.I03（树语义=创建接样单·接口）
-//   - 删除按钮挂 M03.F01.I04（树语义=更新接样单·接口）
-//   - 过滤器 filterDataFn=M03.F01.I06（树语义=接样单流程历史·接口）
+// 锚位（2026-12-05 人裁批 REQ-2026-043 重排后，镜像 nextjs 逐字）：
+//   - 新建按钮挂 M03.F01.I03（树语义=创建接样单·接口）
+//   - 编辑按钮挂 M03.F01.I04（树语义=更新接样单·接口）
+//   - 删除按钮挂 M03.F01.I05（树语义=删除接样单·接口）
+//   - 过滤器 filterDataFn=M03.F01.I11（接样三态过滤器，镜像 F02.I04/F03.I15；
+//     原 I06 流程历史假锚退役）
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ReceiptFormModal, type ReceiptFormValues } from "./ReceiptFormModal";
@@ -41,14 +43,14 @@ function ReceiptRowActions({
     <>
       <button
         onClick={() => onEdit(receipt)}
-        data-fn="M03.F01.I03"
+        data-fn="M03.F01.I04"
         className="px-2 py-1 text-blue-600 hover:underline"
       >
         编辑
       </button>
       <button
         onClick={() => onDelete(receipt)}
-        data-fn="M03.F01.I04"
+        data-fn="M03.F01.I05"
         className="px-2 py-1 text-red-600 hover:underline"
       >
         删除
@@ -161,7 +163,7 @@ export function ReceiptsList() {
           setEditing(null);
           setFormOpen(true);
         }}
-        data-fn="M03.F01.I02"
+        data-fn="M03.F01.I03"
         className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
       >
         新建接样
@@ -188,14 +190,14 @@ export function ReceiptsList() {
 
   return (
     // @entry M03.F01.I01
-    // @entry M03.F01.I06
+    // @entry M03.F01.I11
     <>
       <FlowStagePage
         title="接样管理"
         stage="receiving"
         submitLabel="提交"
         dataFn="M03.F01.I01"
-        filterDataFn="M03.F01.I06"
+        filterDataFn="M03.F01.I11"
         toolbar={toolbarAction}
         rowActions={rowActions}
       />

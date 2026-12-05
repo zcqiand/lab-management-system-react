@@ -18,13 +18,17 @@
 | M02.F01.I01 | src/features/contracts/ContractsList.tsx (table row) | GET /api/contracts | contracts | M02.F01.I01 | – | 已上线 |
 | M02.F01.I02 | src/features/contracts/ContractsList.tsx (新建 + 编辑) | POST /api/contracts ; PUT /api/contracts/:id | contracts | M02.F01.I02 | – | 已上线 |
 | M02.F01.I03 | src/features/contracts/ContractsList.tsx (行内 删除) | DELETE /api/contracts/:id | contracts | M02.F01.I03 | – | 已上线 |
-| M03.F01.I01 | src/features/receipts/ReceiptsList.tsx (table row) | GET /api/receipts?flowStatus=... | sample_receipts | M03.F01.I01 | – | 已上线 |
-| M03.F01.I02 | src/features/receipts/ReceiptsList.tsx (新建 / 编辑) | POST /api/receipts ; PUT /api/receipts/:id | sample_receipts | M03.F01.I02 | – | 已上线 |
-| M03.F01.I03 | src/features/receipts/ReceiptsList.tsx (行内 删除) | DELETE /api/receipts/:id | sample_receipts | M03.F01.I03 | – | 已上线 |
-| M03.F01.I04 | src/features/receipts/ReceiptsList.tsx (行内 提交) | POST /api/receipts/flow (action=submit) | sample_receipts | M03.F01.I04 | – | 已上线 |
+| M03.F01.I01 | src/features/receipts/ReceiptsList.tsx (FlowStagePage 列表, 2026-12-05 换接线) | GET /api/receipts?flowStatus=receiving | sample_receipts | M03.F01.I01 | – | 已上线 |
+| M03.F01.I02 | src/features/receipts/ReceiptDetail.tsx (详情 card；shared-with M03.F09.I01，2026-12-05 REQ-2026-043 锚位重排后本页不再挂 I02) | GET /api/receipts/:id | sample_receipts | M03.F01.I02 | – | 已上线 |
+| M03.F01.I03 | src/features/receipts/ReceiptsList.tsx (toolbar 新建接样；REQ-2026-043 锚位重排 新建=创建接口) | POST /api/receipts | sample_receipts | M03.F01.I03 | – | 已上线 |
+| M03.F01.I04 | src/features/receipts/ReceiptsList.tsx (行内 编辑, ReceiptFormModal；REQ-2026-043 重排 编辑=更新接口) | PUT /api/receipts/:id | sample_receipts | M03.F01.I04 | – | 已上线 |
+| M03.F01.I05 | src/features/receipts/ReceiptsList.tsx (行内 删除, ConfirmModal；REQ-2026-043 重排 删除=删除接口) | DELETE /api/receipts/:id | sample_receipts | M03.F01.I05 | – | 开发中 |
+| M03.F01.I08 | src/features/receipts/ReceiptsList.tsx (FlowStagePage 提交/退回/撤回 act, 2026-12-05 换接线) | POST /api/receipts/receiving/act (action=submit/return/withdraw) | sample_receipts | M03.F01.I08 | – | 已上线 |
+| M03.F01.I11 | src/features/receipts/ReceiptsList.tsx (FlowStagePage 三态过滤器；REQ-2026-043 新树行，原 I06 流程历史假锚退役) | – (前端过滤器，触发 GET /api/receipts?flowStatus=…) | sample_receipts | M03.F01.I11 | – | 开发中 |
 | M03.F01.I07 | src/features/data-entry/SampleExtFieldsModal.tsx (弹窗) | PUT /api/samples/:id (ext JSON) | samples | M03.F01.I07 | – | 已上线 |
-| M03.F02.I01 | src/features/task-assignment/TaskAssignmentList.tsx (page header) | GET /api/receipts?flowStatus=task_assignment | sample_receipts | M03.F02.I01 | – | 已上线 |
-| M03.F02.I02 | src/features/task-assignment/TaskAssignmentList.tsx (行内 安排, ConfirmModal 表单) | PUT /api/receipts/:id/task (assigneeName + assigneeId + plannedTestDate) | sample_receipts | M03.F02.I02 | – | 已上线 |
+| M03.F02.I01 | src/features/task-assignment/TaskAssignmentList.tsx (FlowStagePage 列表 + 行内 安排按钮挂 I01, 2026-12-05 换接线) | GET /api/receipts?flowStatus=task_assignment ; PUT /api/receipts/:id/task | sample_receipts | M03.F02.I01 | – | 已上线 |
+| M03.F02.I03 | src/features/task-assignment/TaskAssignmentList.tsx (行内 取消任务；2026-12-05 REQ-2026-043 人裁回活，原 2026-09-17 废弃理由已失效) | PUT /api/receipts/:id/task (清空 assignee/assigneeId/plannedTestDate，共 I01 端点) | sample_receipts | M03.F02.I03 | – | 已上线 |
+| M03.F02.I04 | src/features/task-assignment/TaskAssignmentList.tsx (FlowStagePage 三态过滤器) | – (前端过滤器，触发 GET /api/receipts?flowStatus=…) | sample_receipts | M03.F02.I04 | – | 开发中 |
 | M03.F03.I01 | src/features/data-entry/DataEntryPage.tsx (page header) | GET /api/receipts?flowStatus=data_entry ; GET /api/samples ; GET /api/inspection-parameters ; GET /api/test-records | test_records | M03.F03.I01 | – | 已上线 |
 | M03.F03.I02 | src/features/data-entry/DataEntryPage.tsx (弹窗内 保存 button) | POST /api/test-records ; PUT /api/test-records/:id | test_records | M03.F03.I02 | – | 已上线 |
 | M03.F03.I03 | src/features/data-entry/DataEntryPage.tsx + models/ParticleGradationCard.tsx + models/SoilCompactionCard.tsx + models/SoilCompactionDegreeCard.tsx (verdict 改判) | – (本地状态，进入 M03.F03.I02 save 时落库) | test_records | M03.F03.I03 | – | 已上线 |

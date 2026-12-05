@@ -273,38 +273,46 @@ afterEach(() => {
 });
 
 describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", () => {
-  fnTest(["M03.F01.I01"], "接样管理壳 smoke：标题 + 页容器锚 + 过滤器锚", async () => {
-    const { container } = renderPage();
-    await waitFor(() => {
-      expect(screen.getByText("接样管理")).toBeTruthy();
-    });
-    // 页容器锚（TaskAssignmentCancel 同款容器断言）
-    expect(container.querySelector('[data-fn="M03.F01.I01"]')).not.toBeNull();
-    // 过滤器锚（nextjs 错位现状逐字镜像，挂账待人裁）
-    expect(container.querySelector('[data-fn="M03.F01.I06"]')).not.toBeNull();
-    // fixture 两条 receiving 行渲染
-    await waitFor(() => {
-      expect(screen.getByText("RC-DOM-RECV-01")).toBeTruthy();
-      expect(screen.getByText("RC-DOM-RECV-02")).toBeTruthy();
-    });
-  });
-
-  fnTest(["M03.F01.I02"], "toolbar 新建接样开弹窗", async () => {
-    renderPage();
-    await waitFor(() => {
-      expect(screen.getByText("接样管理")).toBeTruthy();
-    });
-    const btn = screen.getByRole("button", { name: "新建接样" });
-    expect(btn.getAttribute("data-fn")).toBe("M03.F01.I02");
-    fireEvent.click(btn);
-    await waitFor(() => {
-      expect(screen.getByText("新建接样单", { selector: "h2" })).toBeTruthy();
-    });
-  });
+  fnTest(
+    ["M03.F01.I01", "M03.F01.I11"],
+    "接样管理壳 smoke：标题 + 页容器锚 + 过滤器锚",
+    async () => {
+      const { container } = renderPage();
+      await waitFor(() => {
+        expect(screen.getByText("接样管理")).toBeTruthy();
+      });
+      // 页容器锚（TaskAssignmentCancel 同款容器断言）
+      expect(container.querySelector('[data-fn="M03.F01.I01"]')).not.toBeNull();
+      // 过滤器锚（2026-12-05 人裁批：三态过滤器挂新树行 I11，原 I06 流程历史假锚退役）
+      expect(container.querySelector('[data-fn="M03.F01.I11"]')).not.toBeNull();
+      // fixture 两条 receiving 行渲染
+      await waitFor(() => {
+        expect(screen.getByText("RC-DOM-RECV-01")).toBeTruthy();
+        expect(screen.getByText("RC-DOM-RECV-02")).toBeTruthy();
+      });
+    },
+  );
 
   fnTest(
-    ["M03.F01.I03", "M03.F01.I04"],
-    "行操作门：receiving 行有编辑/删除（已提交行被 stage 锁挡在主列表外）",
+    ["M03.F01.I03"],
+    "toolbar 新建接样开弹窗（2026-12-05 锚位重排：新建=创建接口 I03）",
+    async () => {
+      renderPage();
+      await waitFor(() => {
+        expect(screen.getByText("接样管理")).toBeTruthy();
+      });
+      const btn = screen.getByRole("button", { name: "新建接样" });
+      expect(btn.getAttribute("data-fn")).toBe("M03.F01.I03");
+      fireEvent.click(btn);
+      await waitFor(() => {
+        expect(screen.getByText("新建接样单", { selector: "h2" })).toBeTruthy();
+      });
+    },
+  );
+
+  fnTest(
+    ["M03.F01.I04", "M03.F01.I05"],
+    "行操作门：receiving 行有编辑/删除（已提交行被 stage 锁挡在主列表外；2026-12-05 锚位重排 编辑=更新 I04/删除=删除接口 I05）",
     async () => {
       renderPage();
       await waitFor(() => {
@@ -312,10 +320,10 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
       });
       const recvRow = screen.getByText("RC-DOM-RECV-01").closest("tr")!;
       const editBtn = recvRow.querySelector(
-        '[data-fn="M03.F01.I03"]',
+        '[data-fn="M03.F01.I04"]',
       ) as HTMLButtonElement;
       const delBtn = recvRow.querySelector(
-        '[data-fn="M03.F01.I04"]',
+        '[data-fn="M03.F01.I05"]',
       ) as HTMLButtonElement;
       expect(editBtn).not.toBeNull();
       expect(editBtn.textContent).toContain("编辑");
@@ -323,8 +331,8 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
       expect(delBtn.textContent).toContain("删除");
       // 第二条 receiving 行同样有编辑/删除
       const recvRow2 = screen.getByText("RC-DOM-RECV-02").closest("tr")!;
-      expect(recvRow2.querySelector('[data-fn="M03.F01.I03"]')).not.toBeNull();
       expect(recvRow2.querySelector('[data-fn="M03.F01.I04"]')).not.toBeNull();
+      expect(recvRow2.querySelector('[data-fn="M03.F01.I05"]')).not.toBeNull();
       // stage 锁：主列表 fetch 恒带 flowStatus=receiving（FlowStagePage fetchStage），
       // task_assignment 行不进本页——「已提交单不可编辑/删除」由这一点 +
       // 提交穿透用例（提交后行离场）共同承接；rowActions 的「已提交」span
@@ -333,14 +341,14 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
     },
   );
 
-  fnTest(["M03.F01.I04"], "删除确认链：确认后行从列表消失", async () => {
+  fnTest(["M03.F01.I05"], "删除确认链：确认后行从列表消失", async () => {
     renderPage();
     await waitFor(() => {
       expect(screen.getByText("RC-DOM-RECV-01")).toBeTruthy();
     });
     const recvRow = screen.getByText("RC-DOM-RECV-01").closest("tr")!;
     fireEvent.click(
-      recvRow.querySelector('[data-fn="M03.F01.I04"]') as HTMLButtonElement,
+      recvRow.querySelector('[data-fn="M03.F01.I05"]') as HTMLButtonElement,
     );
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "删除确认" })).toBeTruthy();
@@ -380,7 +388,7 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
     },
   );
 
-  fnTest(["M03.F01.I02"], "新建→编辑链：保存后弹窗切编辑态 + 新行入列表", async () => {
+  fnTest(["M03.F01.I03"], "新建→编辑链：保存后弹窗切编辑态 + 新行入列表", async () => {
     renderPage();
     await waitFor(() => {
       expect(screen.getByText("接样管理")).toBeTruthy();
@@ -446,7 +454,7 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
   }
 
   fnTest(
-    ["M03.F01.I02"],
+    ["M03.F01.I03"],
     "保存失败反馈：创建 500 → toast 报「保存失败」+ 弹窗留新建态可重试",
     async () => {
       createStatus = 500;
@@ -460,9 +468,7 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
       // 无 catch → 静默）；失败后弹窗不关，留新建态可改后重试。
       // （sonner 2 Toaster 在 jsdom 不渲染，断言走 toast spy——见文件头注记）
       await waitFor(() => {
-        expect(toastError).toHaveBeenCalledWith(
-          expect.stringMatching(/保存失败/),
-        );
+        expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/保存失败/));
       });
       expect(screen.getByText("新建接样单", { selector: "h2" })).toBeTruthy();
       expect(screen.queryByText("编辑接样单", { selector: "h2" })).toBeNull();
@@ -470,7 +476,7 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
   );
 
   fnTest(
-    ["M03.F01.I04"],
+    ["M03.F01.I05"],
     "删除失败反馈：DELETE 500 → toast 报「删除失败」+ 行仍在 + 确认弹窗留",
     async () => {
       deleteStatus = 500;
@@ -480,16 +486,14 @@ describe("接样管理换接线 FlowStagePage（镜像 nextjs ReceiptList）", (
       });
       const recvRow = screen.getByText("RC-DOM-RECV-01").closest("tr")!;
       fireEvent.click(
-        recvRow.querySelector('[data-fn="M03.F01.I04"]') as HTMLButtonElement,
+        recvRow.querySelector('[data-fn="M03.F01.I05"]') as HTMLButtonElement,
       );
       await waitFor(() => {
         expect(screen.getByRole("heading", { name: "删除确认" })).toBeTruthy();
       });
       fireEvent.click(screen.getByRole("button", { name: "确认" }));
       await waitFor(() => {
-        expect(toastError).toHaveBeenCalledWith(
-          expect.stringMatching(/删除失败/),
-        );
+        expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/删除失败/));
       });
       expect(screen.getByText("RC-DOM-RECV-01")).toBeTruthy();
     },

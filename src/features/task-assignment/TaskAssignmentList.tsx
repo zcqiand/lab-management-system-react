@@ -3,8 +3,8 @@
 // 接线），react 适配点仅传输层（axios .data unwrap 在 FlowStagePage/flow-stages
 // 内已承接，本组件无直连调用面）；路由壳在外层。
 //
-// 锚位挂账（人裁项，本批逐字镜像 nextjs 现状，禁私改）：
-//   - 取消任务按钮挂 M03.F02.I03（树行已废弃 2026-09-17）
+// 锚位（2026-12-05 REQ-2026-043 人裁批：I03 废弃→回活，挂账销账）：
+//   - 取消任务按钮挂 M03.F02.I03（树行已上线）
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { FlowStagePage } from "@/features/flow-pipeline/FlowStagePage";
@@ -143,7 +143,8 @@ export function TaskAssignmentList() {
             header: "检测人员",
             // || 而非 ??：取消任务后 assigneeName=""（空串非 nullish），
             // ?? 不回退 → 单元格空白（2026-12-05 人裁两仓同批修正）
-            render: (r) => r.assigneeName || <span className="text-gray-400">待安排</span>,
+            render: (r) =>
+              r.assigneeName || <span className="text-gray-400">待安排</span>,
           },
           {
             header: "计划检测日期",

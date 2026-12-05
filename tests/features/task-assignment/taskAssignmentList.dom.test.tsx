@@ -9,8 +9,8 @@
 // react 适配点：next/navigation → MemoryRouter 包壳；useAuthStore.setState →
 // AuthProvider + __testSetState。
 //
-// 锚位挂账（人裁项，本批逐字镜像 nextjs 现状，禁私改）：
-//   - 取消任务按钮挂 M03.F02.I03（树行已废弃 2026-09-17）
+// 锚位（2026-12-05 REQ-2026-043 人裁批：I03 废弃→回活，挂账销账）：
+//   - 取消任务按钮挂 M03.F02.I03（树行已上线）
 //   - 三态过滤器 filterDataFn=M03.F02.I04（与树语义一致）
 //
 // 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
@@ -299,9 +299,7 @@ describe("任务安排换接线 FlowStagePage（镜像 nextjs TaskAssignmentPage
       // → 静默）；失败后行不动（人员仍在 + 取消按钮仍在，可重试）。
       // （sonner 2 Toaster 在 jsdom 不渲染，断言走 toast spy——见文件头注记）
       await waitFor(() => {
-        expect(toastError).toHaveBeenCalledWith(
-          expect.stringMatching(/取消失败/),
-        );
+        expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/取消失败/));
       });
       const after = screen.getByText("RC-DOM-TA-ASG-01").closest("tr")!;
       expect(after.textContent).toContain("张三");
