@@ -57,6 +57,7 @@ import {
 import type { CalculationMethod } from "@/api/endpoints/model/calculationMethod";
 import type { CalculationAlgorithmType } from "@/api/endpoints/model/calculationAlgorithmType";
 import { PageLoading } from "@/components/app/page-loading";
+import { MarkdownRemark } from "@/components/app/markdown-remark";
 
 /** 行结构 = 契约 CalculationMethod（复合键寻址，无 id）。 */
 type CalcRule = CalculationMethod;
@@ -261,7 +262,11 @@ export function CalculationMethodList() {
                   <TableHead>检测参数</TableHead>
                   <TableHead>判定标准</TableHead>
                   <TableHead>算法类型</TableHead>
-                  <TableHead>备注</TableHead>
+                  {/* 1.B⑫ batch 3（镜像 nextjs 5897007）「网格列表增加说明，即放
+                      预览内容」：备注 Markdown 以预览内容上列（MarkdownRemark
+                      行内公式，同编辑弹窗预览面）——翻案 2026-11-18「列表不挂
+                      备注列」裁（用户原话为据） */}
+                  <TableHead>说明</TableHead>
                   <TableHead className="w-32">操作</TableHead>
                 </TableRow>
               </TableHeader>
@@ -296,8 +301,8 @@ export function CalculationMethodList() {
                         {ALGO_LABEL[row.algorithmType] ?? row.algorithmType}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {row.remark ?? "-"}
+                    <TableCell className="text-sm">
+                      <MarkdownRemark text={row.remark ?? ""} className="text-sm" />
                     </TableCell>
                     <TableCell className="text-xs whitespace-nowrap">
                       <Button

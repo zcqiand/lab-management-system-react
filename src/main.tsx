@@ -1,6 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
+// KaTeX 公式渲染样式（MarkdownRemark 消费；正典=nextjs globals.css 引入，
+// vite 形态走全局入口同语义）
+import "katex/dist/katex.min.css";
 import App from "./App";
 import { AuthProvider, refreshSessionForInterceptor } from "./state/auth-context";
 import { installHttpClient } from "./api/http-client";

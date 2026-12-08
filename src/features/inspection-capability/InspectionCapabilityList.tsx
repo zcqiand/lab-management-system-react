@@ -11,7 +11,7 @@
 //   - 契约实体不带 junction 聚合列（parameterNames/standardCodes/objectNames），
 //     旧展示列已移除（关联数据走 *LinkDialog / link 端点）。
 //   - 计算方法 / 技术要求是复合主键独立页，不在本组件范围。
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -65,6 +65,7 @@ import {
   inspectionDictionaryListObjects,
   inspectionDictionaryListParameters,
   inspectionDictionaryListSpecialties,
+  inspectionDictionaryListSpecialtyObjectLinks,
   inspectionDictionaryListStandardParameterLinks,
   inspectionDictionaryListStandards,
   inspectionDictionaryUpdateObject,
@@ -78,7 +79,10 @@ import type { InspectionParameter } from "@/api/endpoints/model/inspectionParame
 import type { InspectionStandard } from "@/api/endpoints/model/inspectionStandard";
 import type { InspectionParameterSourceType } from "@/api/endpoints/model/inspectionParameterSourceType";
 import type { InspectionStandardStatus } from "@/api/endpoints/model/inspectionStandardStatus";
+import type { SpecialtyObjectLink } from "@/api/endpoints/model/specialtyObjectLink";
 import { ParameterStandardLinkDialog } from "@/features/inspection-capability/ParameterStandardLinkDialog";
+import { SpecialtyObjectTree } from "@/features/inspection-capability/SpecialtyObjectTree";
+import type { TreeGroup } from "@/features/inspection-capability/SpecialtyObjectTree";
 import { PageLoading } from "@/components/app/page-loading";
 
 export type CapabilityResource = "specialties" | "objects" | "parameters" | "standards";
@@ -150,6 +154,10 @@ const STANDARD_STATUS_CN: Record<string, string> = {
 };
 
 const PAGE_SIZE = 50;
+// 参数页左树「未分类」兜底组 code（无任何专项归属的项目归此组；项目页不设
+// ——该页网格是 5201 服务端真切片，未关联项目无服务端过滤参数，客户端过滤
+// 只能盖当前页=假导航，正典 5897007 同款挂账另裁）
+const UNLINKED_GROUP = "__unlinked";
 
 function isOfficialRow(r: CapabilityResource, item: ListItem): boolean {
   if (r === "specialties" || r === "objects") return item.isOfficial === true;
@@ -196,6 +204,22 @@ export function InspectionCapabilityList({ resource }: Props) {
   const [form, setForm] = useState<Record<string, string | boolean | number>>({});
   // M06.F03.I02 参数↔标准关联弹窗（parameters 资源专属）
   const [linkingParam, setLinkingParam] = useState<ListItem | null>(null);
+  // 左树源（1.B⑫ batch 3，镜像 nextjs 5897007）：objects 页=项目全量+专项↔
+  // 项目关联；parameters 页另需项目↔参数关联（叶计数/两跳连通集真源）。
+  // 树是辅助导航非门控数据——失败软降级为空树，网格主链路不受阻。
+  const [treeObjects, setTreeObjects] = useState<InspectionObject[]>([]);
+  const [treeSpecObjLinks, setTreeSpecObjLinks] = useState<SpecialtyObjectLink[]>([]);
+  const [treeObjParamLinks, setTreeObjParamLinks] = useState<
+    Array<{ inspectionObjectCode: string; inspectionParameterCode: string }>
+  >([]);
+  // load() 闭包读树态/专项选项的镜像 ref（仅「未分类」连通集计算用）——
+  // 不进 load 的 effect deps：树源落位不应触发网格重拉（刷新语义只归过滤器）
+  const treeObjectsRef = useRef(treeObjects);
+  const treeSpecObjLinksRef = useRef(treeSpecObjLinks);
+  const specialtyOptionsRef = useRef(specialtyOptions);
+  treeObjectsRef.current = treeObjects;
+  treeSpecObjLinksRef.current = treeSpecObjLinks;
+  specialtyOptionsRef.current = specialtyOptions;
 
   const resetForm = () => {
     if (resource === "specialties") {
@@ -269,7 +293,32 @@ export function InspectionCapabilityList({ resource }: Props) {
             keyword: kw,
           });
           let rows = (res.data?.items ?? []).map(toRow);
-          if (specialtyFilter) {
+          if (specialtyFilter === UNLINKED_GROUP) {
+            // 「未分类」连通集=无专项归属项目的挂链参数（与左树派生同语义：
+            // 关联表未覆盖且对象无自带专项字段）
+            const linkedCodes = new Set(
+              treeSpecObjLinksRef.current.map((l) => l.inspectionObjectCode),
+            );
+            const spCodes = new Set(specialtyOptionsRef.current.map((s) => s.code));
+            const objectCodes = new Set(
+              treeObjectsRef.current
+                .filter(
+                  (o) =>
+                    !linkedCodes.has(o.code) &&
+                    !(
+                      o.inspectionSpecialtyCode && spCodes.has(o.inspectionSpecialtyCode)
+                    ),
+                )
+                .map((o) => o.code),
+            );
+            const linkRes = await inspectionDictionaryListObjectParameterLinks({});
+            const paramCodes = new Set(
+              (linkRes.data?.items ?? [])
+                .filter((l) => objectCodes.has(l.inspectionObjectCode))
+                .map((l) => l.inspectionParameterCode),
+            );
+            rows = rows.filter((r) => paramCodes.has(r.code));
+          } else if (specialtyFilter) {
             const objRes = await inspectionDictionaryListObjects({
               page: 1,
               pageSize: 500,
@@ -354,6 +403,50 @@ export function InspectionCapabilityList({ resource }: Props) {
   };
 
   useEffect(load, [resource, keyword, specialtyFilter, objectFilter, standardFilter]);
+
+  // 左树源并行拉取（项目全量防计数截断 + 关联全量）
+  useEffect(() => {
+    if (resource !== "objects" && resource !== "parameters") {
+      setTreeObjects([]);
+      setTreeSpecObjLinks([]);
+      setTreeObjParamLinks([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const objRes = await inspectionDictionaryListObjects({
+          page: 1,
+          pageSize: 10000,
+        });
+        const specRes = await inspectionDictionaryListSpecialtyObjectLinks({});
+        const paramRes =
+          resource === "parameters"
+            ? await inspectionDictionaryListObjectParameterLinks({})
+            : null;
+        if (cancelled) return;
+        setTreeObjects(objRes.data?.items ?? []);
+        setTreeSpecObjLinks(specRes.data?.items ?? []);
+        setTreeObjParamLinks(paramRes?.data?.items ?? []);
+      } catch {
+        /* 软降级：树源失败清空树，不拦主列表 */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [resource]);
+
+  // 左树点击（选中再点=清除；专项点击级联清项目/标准过滤）
+  const handleTreeSpecialty = (code: string) => {
+    setSpecialtyFilter((prev) => (prev === code ? "" : code));
+    setObjectFilter("");
+    setStandardFilter("");
+  };
+  const handleTreeObject = (code: string) => {
+    setObjectFilter((prev) => (prev === code ? "" : code));
+    setStandardFilter("");
+  };
 
   // 专项下拉选项（objects/standards/parameters 视图）
   useEffect(() => {
@@ -608,165 +701,262 @@ export function InspectionCapabilityList({ resource }: Props) {
     return ["编码", "名称", "版本", "状态"];
   })();
 
+  // —— 左树派生（1.B⑫ batch 3，镜像 nextjs 5897007）：分组归属=专项↔项目关联
+  // 优先、缺位回退对象自带 inspectionSpecialtyCode（CategoryDictList 同款）。
+  // objects 页专项一级导航（计数=关联项目数）；parameters 页两级树（叶计数=
+  // 挂链参数数 link 行去重，父=子叶之和，无归属项目落「未分类」兜底组）。
+  const showTree = resource === "objects" || resource === "parameters";
+  const treeGroups: TreeGroup[] = [];
+  if (showTree) {
+    const spCodes = new Set(specialtyOptions.map((s) => s.code));
+    const bySp = new Map<string, InspectionObject[]>();
+    for (const s of specialtyOptions) bySp.set(s.code, []);
+    const unlinked: InspectionObject[] = [];
+    for (const o of treeObjects) {
+      const linked = new Set(
+        treeSpecObjLinks
+          .filter((l) => l.inspectionObjectCode === o.code)
+          .map((l) => l.inspectionSpecialtyCode)
+          .filter((c) => spCodes.has(c)),
+      );
+      if (
+        !linked.size &&
+        o.inspectionSpecialtyCode &&
+        spCodes.has(o.inspectionSpecialtyCode)
+      ) {
+        linked.add(o.inspectionSpecialtyCode);
+      }
+      if (!linked.size) {
+        unlinked.push(o);
+        continue;
+      }
+      for (const c of linked) bySp.get(c)!.push(o);
+    }
+    const paramCounts: Record<string, number> = {};
+    if (resource === "parameters") {
+      const seenPairs = new Set<string>();
+      for (const l of treeObjParamLinks) {
+        const oc = l.inspectionObjectCode;
+        const pc = l.inspectionParameterCode;
+        if (!oc || !pc) continue;
+        const pairKey = `${oc}>${pc}`;
+        if (seenPairs.has(pairKey)) continue;
+        seenPairs.add(pairKey);
+        paramCounts[oc] = (paramCounts[oc] ?? 0) + 1;
+      }
+    }
+    for (const s of specialtyOptions) {
+      const members = bySp.get(s.code) ?? [];
+      if (resource === "objects") {
+        treeGroups.push({
+          code: s.code,
+          name: s.name,
+          total: members.length,
+          leaves: [],
+        });
+      } else {
+        const leaves = members.map((o) => ({
+          code: o.code,
+          name: o.name,
+          count: paramCounts[o.code] ?? 0,
+        }));
+        treeGroups.push({
+          code: s.code,
+          name: s.name,
+          total: leaves.reduce((sum, l) => sum + l.count, 0),
+          leaves,
+        });
+      }
+    }
+    if (resource === "parameters" && unlinked.length > 0) {
+      const leaves = unlinked.map((o) => ({
+        code: o.code,
+        name: o.name,
+        count: paramCounts[o.code] ?? 0,
+      }));
+      treeGroups.push({
+        code: UNLINKED_GROUP,
+        name: "未分类",
+        total: leaves.reduce((sum, l) => sum + l.count, 0),
+        leaves,
+      });
+    }
+  }
+
   // B6 加载态：首次数据到达前整页 PageLoading，不渲染空表壳
   if (loading && items.length === 0) return <PageLoading />;
 
   return (
     <div className="space-y-4" data-fn={FN_ID[resource]}>
-      <Card>
-        <CardHeader>
-          <CardTitle>{TITLES[resource]}</CardTitle>
-          <CardDescription>{HINTS[resource]}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              aria-label="搜索"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder="搜索编码/名称"
-              className="w-56"
-            />
-            {resource !== "specialties" && (
-              <Select
-                value={specialtyFilter || "_all"}
-                onValueChange={(v) => {
-                  setSpecialtyFilter(v === "_all" ? "" : v);
-                  setObjectFilter("");
-                  setStandardFilter("");
-                }}
-              >
-                <SelectTrigger aria-label="检测专项筛选" className="w-40">
-                  <SelectValue placeholder="全部专项" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="_all">全部专项</SelectItem>
-                  {specialtyOptions.map((s) => (
-                    <SelectItem key={s.code} value={s.code}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            {(resource === "standards" || resource === "parameters") && (
-              <Select
-                value={objectFilter || "_all"}
-                onValueChange={(v) => {
-                  setObjectFilter(v === "_all" ? "" : v);
-                  setStandardFilter("");
-                }}
-              >
-                <SelectTrigger aria-label="检测项目筛选" className="w-40">
-                  <SelectValue placeholder="全部项目" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="_all">全部项目</SelectItem>
-                  {objectOptions.map((o) => (
-                    <SelectItem key={o.code} value={o.code}>
-                      {o.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            {resource === "parameters" && (
-              <Select
-                value={standardFilter || "_all"}
-                onValueChange={(v) => setStandardFilter(v === "_all" ? "" : v)}
-              >
-                <SelectTrigger aria-label="检测标准筛选" className="w-40">
-                  <SelectValue placeholder="全部标准" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="_all">全部标准</SelectItem>
-                  {standardOptions.map((s) => (
-                    <SelectItem key={s.code} value={s.code}>
-                      {s.code}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            <Button onClick={openCreate} data-fn={FN_CREATE[resource]}>
-              <Plus className="mr-1 h-4 w-4" /> {CREATE_LABELS[resource]}
-            </Button>
-          </div>
-
-          {error && (
-            <div role="alert" className="text-sm text-red-600 bg-red-50 p-2 rounded">
-              {error}
-            </div>
-          )}
-
-          {items.length === 0 && !loading ? (
-            <EmptyState
-              title={`暂无${TITLES[resource]}`}
-              description="试试清空筛选或新建一行"
-            />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  {columnHeaders.map((h) => (
-                    <TableHead key={h}>{h}</TableHead>
-                  ))}
-                  <TableHead className="w-32">操作</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((item) => (
-                  <TableRow key={item.code}>
-                    {renderColumns(item).map((c, i) => (
-                      <TableCell key={i}>{c}</TableCell>
+      <div
+        className={showTree ? "grid grid-cols-[240px_1fr] gap-4 items-start" : undefined}
+      >
+        {showTree && (
+          <SpecialtyObjectTree
+            title={resource === "objects" ? "检测专项" : "检测专项 / 检测项目"}
+            groups={treeGroups}
+            emptyText="暂无检测专项"
+            selectedSpecialty={specialtyFilter}
+            selectedObject={resource === "parameters" ? objectFilter : undefined}
+            onSpecialty={handleTreeSpecialty}
+            onObject={resource === "parameters" ? handleTreeObject : undefined}
+          />
+        )}
+        <Card>
+          <CardHeader>
+            <CardTitle>{TITLES[resource]}</CardTitle>
+            <CardDescription>{HINTS[resource]}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                aria-label="搜索"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="搜索编码/名称"
+                className="w-56"
+              />
+              {resource !== "specialties" && (
+                <Select
+                  value={specialtyFilter || "_all"}
+                  onValueChange={(v) => {
+                    setSpecialtyFilter(v === "_all" ? "" : v);
+                    setObjectFilter("");
+                    setStandardFilter("");
+                  }}
+                >
+                  <SelectTrigger aria-label="检测专项筛选" className="w-40">
+                    <SelectValue placeholder="全部专项" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="_all">全部专项</SelectItem>
+                    {specialtyOptions.map((s) => (
+                      <SelectItem key={s.code} value={s.code}>
+                        {s.name}
+                      </SelectItem>
                     ))}
-                    <TableCell className="text-xs whitespace-nowrap">
-                      {resource === "parameters" && (
+                  </SelectContent>
+                </Select>
+              )}
+              {(resource === "standards" || resource === "parameters") && (
+                <Select
+                  value={objectFilter || "_all"}
+                  onValueChange={(v) => {
+                    setObjectFilter(v === "_all" ? "" : v);
+                    setStandardFilter("");
+                  }}
+                >
+                  <SelectTrigger aria-label="检测项目筛选" className="w-40">
+                    <SelectValue placeholder="全部项目" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="_all">全部项目</SelectItem>
+                    {objectOptions.map((o) => (
+                      <SelectItem key={o.code} value={o.code}>
+                        {o.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {resource === "parameters" && (
+                <Select
+                  value={standardFilter || "_all"}
+                  onValueChange={(v) => setStandardFilter(v === "_all" ? "" : v)}
+                >
+                  <SelectTrigger aria-label="检测标准筛选" className="w-40">
+                    <SelectValue placeholder="全部标准" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="_all">全部标准</SelectItem>
+                    {standardOptions.map((s) => (
+                      <SelectItem key={s.code} value={s.code}>
+                        {s.code}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <Button onClick={openCreate} data-fn={FN_CREATE[resource]}>
+                <Plus className="mr-1 h-4 w-4" /> {CREATE_LABELS[resource]}
+              </Button>
+            </div>
+
+            {error && (
+              <div role="alert" className="text-sm text-red-600 bg-red-50 p-2 rounded">
+                {error}
+              </div>
+            )}
+
+            {items.length === 0 && !loading ? (
+              <EmptyState
+                title={`暂无${TITLES[resource]}`}
+                description="试试清空筛选或新建一行"
+              />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    {columnHeaders.map((h) => (
+                      <TableHead key={h}>{h}</TableHead>
+                    ))}
+                    <TableHead className="w-32">操作</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.map((item) => (
+                    <TableRow key={item.code}>
+                      {renderColumns(item).map((c, i) => (
+                        <TableCell key={i}>{c}</TableCell>
+                      ))}
+                      <TableCell className="text-xs whitespace-nowrap">
+                        {resource === "parameters" && (
+                          <Button
+                            variant="link"
+                            size="sm"
+                            onClick={() => setLinkingParam(item)}
+                            data-fn="M06.F03.I02"
+                            aria-label={`关联标准 ${item.code}`}
+                          >
+                            关联标准
+                          </Button>
+                        )}
                         <Button
                           variant="link"
                           size="sm"
-                          onClick={() => setLinkingParam(item)}
-                          data-fn="M06.F03.I02"
-                          aria-label={`关联标准 ${item.code}`}
+                          onClick={() => openEdit(item)}
+                          data-fn={FN_CREATE[resource]}
+                          aria-label={`编辑 ${item.code}`}
                         >
-                          关联标准
+                          编辑
                         </Button>
-                      )}
-                      <Button
-                        variant="link"
-                        size="sm"
-                        onClick={() => openEdit(item)}
-                        data-fn={FN_CREATE[resource]}
-                        aria-label={`编辑 ${item.code}`}
-                      >
-                        编辑
-                      </Button>
-                      <Button
-                        variant="link"
-                        size="sm"
-                        onClick={() => {
-                          setDeleting(item);
-                          setDeleteError(null);
-                        }}
-                        data-fn={FN_DELETE[resource]}
-                        aria-label={`删除 ${item.code}`}
-                        disabled={isOfficialRow(resource, item)}
-                        className="text-red-600"
-                      >
-                        删除
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+                        <Button
+                          variant="link"
+                          size="sm"
+                          onClick={() => {
+                            setDeleting(item);
+                            setDeleteError(null);
+                          }}
+                          data-fn={FN_DELETE[resource]}
+                          aria-label={`删除 ${item.code}`}
+                          disabled={isOfficialRow(resource, item)}
+                          className="text-red-600"
+                        >
+                          删除
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <span>共 {total} 条</span>
-          </div>
-        </CardContent>
-      </Card>
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>共 {total} 条</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* 新建/编辑 Dialog */}
       <Dialog

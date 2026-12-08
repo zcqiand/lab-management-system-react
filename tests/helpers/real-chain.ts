@@ -31,6 +31,7 @@ import standardsSeedJson from "../../../lab-management-system-shared/seeds/inspe
 import parametersSeedJson from "../../../lab-management-system-shared/seeds/inspection_parameters.json";
 import standardParametersSeedJson from "../../../lab-management-system-shared/seeds/inspection_standard_parameters.json";
 import reportNameParametersSeedJson from "../../../lab-management-system-shared/seeds/inspection_report_name_parameters.json";
+import objectParametersSeedJson from "../../../lab-management-system-shared/seeds/inspection_object_parameters.json";
 import modelsSeedJson from "../../../lab-management-system-shared/seeds/inspection_models.json";
 import gradesSeedJson from "../../../lab-management-system-shared/seeds/inspection_grades.json";
 import specialtiesSeedJson from "../../../lab-management-system-shared/seeds/inspection_specialties.json";
@@ -133,6 +134,11 @@ export const SEED = {
   inspectionSpecialtyObjects: specialtyObjectsSeedJson as unknown as Array<{
     inspection_specialty_code: string;
     inspection_object_code: string;
+  }>,
+  /** 项目↔参数关联种子（左树参数页叶计数真源，1082 行去重后 1024 连通对） */
+  inspectionObjectParameters: objectParametersSeedJson as unknown as Array<{
+    inspection_object_code: string;
+    inspection_parameter_code: string;
   }>,
 };
 
