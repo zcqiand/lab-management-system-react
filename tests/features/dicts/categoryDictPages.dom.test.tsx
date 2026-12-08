@@ -298,6 +298,190 @@ describe("M04.F06-F09 码表维护 4 页", () => {
   );
 });
 
+// ---- 左树两级化（专项→项目）+ 节点计数（1.B⑫ batch 2，镜像 nextjs 28fc8bb）----
+// 树父节点=检测专项（/api/inspection/specialties），叶=检测项目（归属=
+// specialty-object 关联表）；无关联项目落「未分类」兜底组（真种子 111 项目
+// 全关联 → 兜底组应缺位）。节点计数：叶=该项目当前码表条目数、父=子叶之和，
+// 计数来自全量拉一次 catalog 列表（禁带 pageSize——rules 端 LIMIT/OFFSET 真
+// 切片，硬传 200 漏计首屏外条目；本仓测试后端 nextjs 仅回显不切片，该语义
+// 钉在切片后端才红，仍按正典钉全量计数）。断言值全部由 SEED 直推（同
+// P2_BRAND_NAME 模式），种子快照漂移时断言自洽不脆。
+describe("码表树两级化（专项→项目）+ 节点计数", () => {
+  /** 按对象码归堆种子行数（计数断言真源） */
+  function countByObject(
+    rows: Array<{ inspection_object_code: string }>,
+  ): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const r of rows) {
+      out[r.inspection_object_code] = (out[r.inspection_object_code] ?? 0) + 1;
+    }
+    return out;
+  }
+
+  const modelCount = countByObject(SEED.inspectionModels);
+  const gradeCount = countByObject(SEED.inspectionGrades);
+  const SP01 = SEED.inspectionSpecialties.find((s) => s.code === "SP01")!;
+  const SP02 = SEED.inspectionSpecialties.find((s) => s.code === "SP02")!;
+  const P2 = SEED.inspectionObjects.find((o) => o.code === "OBJ-SP01-P2")!;
+  const P5 = SEED.inspectionObjects.find((o) => o.code === "OBJ-SP01-P5")!;
+  const sp01Members = SEED.inspectionSpecialtyObjects
+    .filter((l) => l.inspection_specialty_code === "SP01")
+    .map((l) => l.inspection_object_code);
+  const sumBy = (counts: Record<string, number>) =>
+    sp01Members.reduce((s, o) => s + (counts[o] ?? 0), 0);
+  /** SP01 下首个有型号且非默认选中项目的叶子（点击切换测试的目标叶——
+   *  若目标=默认对象，行集合不变，「旧行消失」断言恒假） */
+  const defaultObjectCode = SEED.inspectionObjects[0]!.code;
+  const targetLeaf = sp01Members.find(
+    (o) => o !== defaultObjectCode && (modelCount[o] ?? 0) > 0,
+  )!;
+  const targetLeafRow = SEED.inspectionModels.find(
+    (m) => m.inspection_object_code === targetLeaf,
+  )!.code;
+  /** 默认选中项目（objects 首个）的首个型号行 */
+  const defaultRow = SEED.inspectionModels.find(
+    (m) => m.inspection_object_code === SEED.inspectionObjects[0]!.code,
+  )!.code;
+
+  beforeEach(() => {
+    installRealChain();
+  });
+
+  fnTest(
+    ["M04.F06.I01"],
+    "左树两级：专项父节点分组项目叶子，节点计数=型号总量（父=子叶之和），全关联种子无未分类组",
+    { timeout: 120_000 },
+    async () => {
+      render(
+        <CategoryDictList endpoint="/models" title="型号维护" dataFn="M04.F06.I01" />,
+      );
+      // 专项父节点出现（现实现平铺对象、无专项节点 → 红）
+      const spNode = await screen.findByTestId(
+        `tree-node-${SP01.code}`,
+        {},
+        { timeout: 60_000 },
+      );
+      expect(spNode.textContent).toContain(SP01.name);
+      // 真链路 B6 重门控瞬窗（本文件 selectRebarAndAwaitRows 同族）：findByTestId
+      // 可能抓到「树已渲、列表未到」的瞬窗，其后整页短暂回 PageLoading——
+      // 全部计数/叶子断言进 waitFor 轮询吸收，裸 getByTestId 会打在加载态上
+      await waitFor(
+        () => {
+          // 父节点计数 = 其下项目型号数之和（SP01 全家族型号都在它名下）
+          expect(screen.getByTestId(`tree-count-${SP01.code}`).textContent).toBe(
+            String(sumBy(modelCount)),
+          );
+          // 项目叶子在父节点之下渲染，计数=该项目型号数
+          expect(screen.getByTestId(`tree-node-${P2.code}`).textContent).toContain(
+            P2.name.slice(0, 2),
+          );
+          expect(screen.getByTestId(`tree-count-${P2.code}`).textContent).toBe(
+            String(modelCount[P2.code] ?? 0),
+          );
+          // 零条目专项也在树（计数 0 徽标恒在）
+          expect(screen.getByTestId(`tree-node-${SP02.code}`).textContent).toContain(
+            SP02.name.slice(0, 2),
+          );
+          expect(screen.getByTestId(`tree-count-${SP02.code}`).textContent).toBe("0");
+        },
+        { timeout: 30_000 },
+      );
+      // 真种子 111 项目全关联 → 「未分类」兜底组不得凭空出现
+      expect(screen.queryByTestId("tree-node-__unlinked")).toBeNull();
+    },
+  );
+
+  it(
+    "计数全量不被切片截断（计数请求禁带 pageSize；rules 端 LIMIT/OFFSET 真切片语义钉）",
+    { timeout: 120_000 },
+    async () => {
+      // 正典钉背景（nextjs 28fc8bb）：计数请求硬传 pageSize:200，rules catalog
+      // 列表是真切片 → 首屏 200 行之外全部漏计（等级 402 行实测截断）。
+      // 真种子等级 386 行全挂 SP01，其中 OBJ-SP01-P5=129 行排在累计 200 行
+      // 之后——截断实现必漏计。本仓测试后端 nextjs「仅回显不切片」，该钉在
+      // nextjs 上恒绿、在 rules 后端才红；按正典照钉全量计数语义。
+      render(<CategoryDictList endpoint="/grades" title="等级维护" />);
+      await screen.findByTestId(`tree-node-${SP01.code}`, {}, { timeout: 60_000 });
+      // 计数异步晚于树本体 + 重门控瞬窗——计数断言全进 waitFor（等级 386 行
+      // 全量拉取，截断实现必漏计 P5）
+      await waitFor(
+        () => {
+          expect(screen.getByTestId(`tree-count-${P5.code}`).textContent).toBe(
+            String(gradeCount[P5.code] ?? 0),
+          );
+          expect(screen.getByTestId(`tree-count-${SP01.code}`).textContent).toBe(
+            String(sumBy(gradeCount)),
+          );
+        },
+        { timeout: 30_000 },
+      );
+    },
+  );
+
+  fnTest(
+    ["M04.F06.I01"],
+    "叶子点击选中加载列表（选中行为保持）",
+    { timeout: 120_000 },
+    async () => {
+      render(<CategoryDictList endpoint="/models" title="型号维护" />);
+      // 默认选中首个项目的型号行首屏渲染
+      await screen.findByTestId(`row-${defaultRow}`, {}, { timeout: 60_000 });
+      // 点另一叶子 → 列表切到该项目的行
+      fireEvent.click(screen.getByTestId(`tree-node-${targetLeaf}`));
+      expect(
+        await screen.findByTestId(`row-${targetLeafRow}`, {}, { timeout: 30_000 }),
+      ).toBeTruthy();
+      expect(screen.queryByTestId(`row-${defaultRow}`)).toBeNull();
+    },
+  );
+
+  it("父节点点击折叠/展开子叶（计数徽标恒在）", { timeout: 120_000 }, async () => {
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    await screen.findByTestId(`tree-node-${defaultObjectCode}`, {}, { timeout: 60_000 });
+    // 等列表行到位再动手（B6 门控瞬窗里树本体可能先于列表短暂出现——
+    // 行到位即瞬窗已过，否则折叠断言可能吸收掉点击造成假阳性）
+    await screen.findByTestId(`row-${defaultRow}`, {}, { timeout: 60_000 });
+    // 折叠 SP01：子叶隐藏，父节点计数徽标仍在
+    fireEvent.click(screen.getByTestId(`tree-node-${SP01.code}`));
+    await waitFor(
+      () => {
+        expect(screen.queryByTestId(`tree-node-${defaultObjectCode}`)).toBeNull();
+      },
+      { timeout: 30_000 },
+    );
+    expect(screen.getByTestId(`tree-count-${SP01.code}`).textContent).toBe(
+      String(sumBy(modelCount)),
+    );
+    // 再点展开：子叶恢复
+    fireEvent.click(screen.getByTestId(`tree-node-${SP01.code}`));
+    expect(
+      await screen.findByTestId(
+        `tree-node-${defaultObjectCode}`,
+        {},
+        { timeout: 30_000 },
+      ),
+    ).toBeTruthy();
+  });
+
+  it("码表表单弹窗形状：备注多行 textarea + 弹窗加宽", { timeout: 120_000 }, async () => {
+    // 工程钉不挂 fn ID（UI 形状不变式）：正典 28fc8bb 用户指令「备注改成多行，
+    // 对话框宽一点」——备注 textarea 多行 + 表单弹窗 w-[768px] 加宽。
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    await screen.findByTestId(`tree-node-${SP01.code}`, {}, { timeout: 60_000 });
+    // 行到位=瞬窗已过，「新建」按钮不会在点击瞬间被 PageLoading 换走
+    await screen.findByTestId(`row-${defaultRow}`, {}, { timeout: 60_000 });
+    fireEvent.click(screen.getByRole("button", { name: "新建" }));
+    await waitFor(() => {
+      expect(document.querySelector("h3")?.textContent).toBe("新建型号");
+    });
+    const dialog = document.querySelector(
+      ".bg-white.rounded-lg.shadow-xl",
+    ) as HTMLElement | null;
+    expect(dialog).toBeTruthy();
+    expect(dialog!.className).toContain("w-[768px]");
+    expect(dialog!.querySelector("textarea")).toBeTruthy();
+  });
+});
 // ---- 开发期 hint 摘除钉（2026-12-01 用户指令，镜像 nextjs 5824aff）----
 // 「InspectionModel 实体码表，按检测项目过滤；拖拽调整顺序」这类开发期提示文案
 // 不应出现在任何码表页——四页逐一渲染真实 page 组件钉死。工程钉不挂 fn ID

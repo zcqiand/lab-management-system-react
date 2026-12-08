@@ -33,7 +33,11 @@ import {
   catalogUpdateModel,
   catalogUpdateSpec,
 } from "@/api/endpoints/inspection-catalog/inspection-catalog";
-import { inspectionDictionaryListObjects } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import {
+  inspectionDictionaryListObjects,
+  inspectionDictionaryListSpecialties,
+  inspectionDictionaryListSpecialtyObjectLinks,
+} from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import type { InspectionBrand } from "@/api/endpoints/model/inspectionBrand";
 import type { InspectionGrade } from "@/api/endpoints/model/inspectionGrade";
 import type { InspectionModel } from "@/api/endpoints/model/inspectionModel";
@@ -63,6 +67,22 @@ interface CatalogResource {
   ): Promise<AxiosResponse<CatalogRow>>;
   remove(code: string): Promise<AxiosResponse<void>>;
 }
+
+/** 检测专项（树父节点；中文 UI「检测专项」，类型沿用契约命名） */
+interface SpecialtyLite {
+  code: string;
+  name: string;
+  sortOrder?: number;
+}
+
+/** 检测专项 ↔ 检测项目 关联行（树父子归属真源，M06.F02.I05） */
+interface SpecialtyObjectLinkLite {
+  inspectionSpecialtyCode: string;
+  inspectionObjectCode: string;
+}
+
+/** 无关联归属的项目落的兜底分组编码（不会与真实专项 code 撞） */
+const UNLINKED_GROUP = "__unlinked";
 
 const CATALOG_RESOURCE: Record<CatalogEndpoint, CatalogResource> = {
   "/models": {
@@ -126,6 +146,16 @@ export function CategoryDictList({
   deleteDataFn,
 }: Props) {
   const [objects, setObjects] = useState<InspectionObject[]>([]);
+  // 2026-12-09 人裁（1.B⑫ batch 2 镜像 nextjs 28fc8bb）：左树两级化——
+  // 父节点=检测专项，叶子=检测项目（父子归属真源=specialty-object 关联表；
+  // 无关联项目落「未分类」兜底组）
+  const [specialties, setSpecialties] = useState<SpecialtyLite[]>([]);
+  const [links, setLinks] = useState<SpecialtyObjectLinkLite[]>([]);
+  // 展开集合（null=尚未初始化，首渲全展开）
+  const [expanded, setExpanded] = useState<Set<string> | null>(null);
+  // 节点计数（key=项目 code）：叶=该项目当前码表条目数，父=子叶之和。
+  // 计数来自全量拉一次 catalog 列表（契约语义「仅回显不切片」返回全量）
+  const [counts, setCounts] = useState<Record<string, number>>({});
   // B6 加载态：检测项目树未就绪也视为整页加载中（树与列表都到齐才出界面）
   const [objectsReady, setObjectsReady] = useState(false);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
@@ -153,12 +183,22 @@ export function CategoryDictList({
   const fetchSeq = useRef(0);
 
   useEffect(() => {
-    inspectionDictionaryListObjects({ page: 1, pageSize: 200 })
-      .then((r) => {
-        const items = [...(r.data?.items ?? [])];
+    // 树三源并行：项目 / 专项 / 专项↔项目关联。任一失败都不静默——
+    // 树结构缺源即整树不可信，禁降级成残树假象（正典 28fc8bb 同款）
+    Promise.all([
+      inspectionDictionaryListObjects({ page: 1, pageSize: 200 }),
+      inspectionDictionaryListSpecialties({ page: 1, pageSize: 200 }),
+      inspectionDictionaryListSpecialtyObjectLinks(),
+    ])
+      .then(([objRes, spRes, linkRes]) => {
+        const items = [...(objRes.data?.items ?? [])];
         // 检测项目按 sortOrder 升序展示
         items.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
         setObjects(items);
+        const sps: SpecialtyLite[] = [...(spRes.data?.items ?? [])];
+        sps.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+        setSpecialties(sps);
+        setLinks([...(linkRes.data?.items ?? [])]);
         // 默认选中第一个
         setSelectedCode((prev) => prev ?? items[0]?.code ?? null);
       })
@@ -166,10 +206,100 @@ export function CategoryDictList({
       .finally(() => setObjectsReady(true));
   }, []);
 
+  // 节点计数：全量拉当前码表一次，按 inspectionObjectCode 归堆。
+  // 2026-12-02 用户报「数字统计不准确」修正（正典 28fc8bb）：禁带 pageSize——
+  // rules catalog 列表是 LIMIT/OFFSET 真切片（pageSize 缺省=total 才回全量），
+  // 硬传 200 会把首屏 200 行之外的条目全部漏计（等级 402 行实测截断）。
+  // 失败走软降级（无计数徽标），不拦列表主链路——计数是辅助信息非门控数据。
+  const fetchCounts = useCallback(async () => {
+    try {
+      const res = await resource.list({ page: 1 });
+      const next: Record<string, number> = {};
+      for (const it of res.data?.items ?? []) {
+        const oc = (it as CatalogRow & { inspectionObjectCode?: string })
+          .inspectionObjectCode;
+        if (oc) next[oc] = (next[oc] ?? 0) + 1;
+      }
+      setCounts(next);
+    } catch {
+      // 软降级：计数缺失不清空旧值（保存/删除后的 refetch 失败不应闪掉计数）
+    }
+  }, [resource]);
+
+  useEffect(() => {
+    fetchCounts();
+  }, [fetchCounts]);
+
   const selectedObject = useMemo(
     () => objects.find((o) => o.code === selectedCode) ?? null,
     [objects, selectedCode],
   );
+
+  // 树分组：父=专项（sortOrder 升序），叶=关联到该专项的项目（对象自身
+  // inspectionSpecialtyCode 兜底并入；跨专项多关联项目在每个父下都出现）。
+  // 无任何归属的项目落「未分类」兜底组（排末尾），节点不丢。
+  const groups = useMemo(() => {
+    const bySp = new Map<string, InspectionObject[]>();
+    const grouped = new Set<string>();
+    for (const sp of specialties) bySp.set(sp.code, []);
+    for (const o of objects) {
+      const spCodes = new Set(
+        links
+          .filter((l) => l.inspectionObjectCode === o.code)
+          .map((l) => l.inspectionSpecialtyCode),
+      );
+      if (!o.code || !spCodes.size) {
+        // 关联表未覆盖时回退对象自带的专项字段
+        const own = (o as InspectionObject & { inspectionSpecialtyCode?: string })
+          .inspectionSpecialtyCode;
+        if (own && bySp.has(own)) spCodes.add(own);
+      }
+      for (const sc of spCodes) {
+        bySp.get(sc)!.push(o);
+        grouped.add(o.code);
+      }
+    }
+    const out: Array<{
+      code: string;
+      name: string;
+      objects: InspectionObject[];
+      total: number;
+    }> = specialties.map((sp) => {
+      const members = bySp.get(sp.code)!;
+      return {
+        code: sp.code,
+        name: sp.name,
+        objects: members,
+        total: members.reduce((s, o) => s + (counts[o.code] ?? 0), 0),
+      };
+    });
+    const unlinked = objects.filter((o) => !grouped.has(o.code));
+    if (unlinked.length > 0) {
+      out.push({
+        code: UNLINKED_GROUP,
+        name: "未分类",
+        objects: unlinked,
+        total: unlinked.reduce((s, o) => s + (counts[o.code] ?? 0), 0),
+      });
+    }
+    return out;
+  }, [specialties, objects, links, counts]);
+
+  // 展开集合初始化：首拿到分组即全展开（节点可见性与旧平铺行为等价）
+  useEffect(() => {
+    if (expanded === null && groups.length > 0) {
+      setExpanded(new Set(groups.map((g) => g.code)));
+    }
+  }, [groups, expanded]);
+
+  const toggleGroup = (code: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev ?? groups.map((g) => g.code));
+      if (next.has(code)) next.delete(code);
+      else next.add(code);
+      return next;
+    });
+  };
 
   const fetchList = useCallback(async () => {
     if (!selectedCode) {
@@ -253,6 +383,7 @@ export function CategoryDictList({
       }
       setFormOpen(false);
       await fetchList();
+      await fetchCounts();
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data
         ?.message;
@@ -274,6 +405,7 @@ export function CategoryDictList({
       await resource.remove(deleteTarget.code);
       setDeleteTarget(null);
       await fetchList();
+      await fetchCounts();
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data
         ?.message;
@@ -335,33 +467,65 @@ export function CategoryDictList({
       )}
 
       <div className="grid grid-cols-[240px_1fr] gap-4 flex-1 min-h-0">
-        {/* 左侧：检测项目树 */}
+        {/* 左侧：检测专项→检测项目 两级树（2026-12-09 人裁 1.B⑫ batch 2） */}
         <aside className="bg-white rounded shadow overflow-hidden flex flex-col min-h-0">
           <div className="px-3 py-2 text-xs font-semibold text-gray-500 bg-gray-50 border-b shrink-0">
             检测项目
           </div>
           <ul className="flex-1 overflow-y-auto min-h-0">
-            {objects.length === 0 && (
+            {groups.length === 0 && (
               <li className="px-3 py-4 text-sm text-gray-400 text-center">
                 暂无检测项目
               </li>
             )}
-            {objects.map((o) => {
-              const active = o.code === selectedCode;
+            {groups.map((g) => {
+              const open = expanded === null || expanded.has(g.code);
               return (
-                <li key={o.code}>
+                <li key={g.code}>
                   <button
                     type="button"
-                    onClick={() => setSelectedCode(o.code)}
-                    className={`w-full text-left px-3 py-2 text-sm flex items-center gap-1 ${
-                      active
-                        ? "bg-blue-50 text-blue-700 font-medium border-l-2 border-blue-600"
-                        : "hover:bg-gray-50 text-gray-700 border-l-2 border-transparent"
-                    }`}
+                    onClick={() => toggleGroup(g.code)}
+                    data-testid={`tree-node-${g.code}`}
+                    className="w-full text-left px-3 py-2 text-sm flex items-center gap-1 bg-gray-50 hover:bg-gray-100 text-gray-800 font-medium"
                   >
-                    <span className="text-gray-400">▸</span>
-                    <span className="truncate">{o.name}</span>
+                    <span className="text-gray-400">{open ? "▾" : "▸"}</span>
+                    <span className="truncate">{g.name}</span>
+                    <span
+                      data-testid={`tree-count-${g.code}`}
+                      className="ml-auto text-xs text-gray-400 tabular-nums"
+                    >
+                      {g.total}
+                    </span>
                   </button>
+                  {open && (
+                    <ul>
+                      {g.objects.map((o) => {
+                        const active = o.code === selectedCode;
+                        return (
+                          <li key={`${g.code}-${o.code}`}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCode(o.code)}
+                              data-testid={`tree-node-${o.code}`}
+                              className={`w-full text-left pl-6 pr-3 py-2 text-sm flex items-center gap-1 ${
+                                active
+                                  ? "bg-blue-50 text-blue-700 font-medium border-l-2 border-blue-600"
+                                  : "hover:bg-gray-50 text-gray-700 border-l-2 border-transparent"
+                              }`}
+                            >
+                              <span className="truncate">{o.name}</span>
+                              <span
+                                data-testid={`tree-count-${o.code}`}
+                                className="ml-auto text-xs text-gray-400 tabular-nums"
+                              >
+                                {counts[o.code] ?? 0}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </li>
               );
             })}
@@ -428,6 +592,7 @@ export function CategoryDictList({
       <ConfirmModal
         open={formOpen}
         title={`${editing ? "编辑" : "新建"}${title.replace(/(管理|维护)/, "")}`}
+        widthClass="w-[768px]"
         message={
           <div className="space-y-3 text-left text-sm">
             <div>
@@ -466,10 +631,13 @@ export function CategoryDictList({
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">备注</label>
-              <input
+              {/* 2026-12-02 用户指令「备注改成多行，对话框宽一点」（正典 28fc8bb）
+                  ——溯源备注长，input 换 textarea 多行 + 弹窗 w-[768px] 加宽 */}
+              <textarea
                 value={formRemark}
                 onChange={(e) => setFormRemark(e.target.value)}
-                className="w-full border rounded px-2 py-1.5"
+                rows={4}
+                className="w-full border rounded px-2 py-1.5 resize-y"
               />
             </div>
           </div>

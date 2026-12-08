@@ -31,6 +31,10 @@ import standardsSeedJson from "../../../lab-management-system-shared/seeds/inspe
 import parametersSeedJson from "../../../lab-management-system-shared/seeds/inspection_parameters.json";
 import standardParametersSeedJson from "../../../lab-management-system-shared/seeds/inspection_standard_parameters.json";
 import reportNameParametersSeedJson from "../../../lab-management-system-shared/seeds/inspection_report_name_parameters.json";
+import modelsSeedJson from "../../../lab-management-system-shared/seeds/inspection_models.json";
+import gradesSeedJson from "../../../lab-management-system-shared/seeds/inspection_grades.json";
+import specialtiesSeedJson from "../../../lab-management-system-shared/seeds/inspection_specialties.json";
+import specialtyObjectsSeedJson from "../../../lab-management-system-shared/seeds/inspection_specialty_objects.json";
 
 /**
  * 把当前 jsdom 测试文件切到真链路：
@@ -108,6 +112,27 @@ export const SEED = {
   inspectionReportNameParameters: reportNameParametersSeedJson as unknown as Array<{
     report_name_code: string;
     inspection_parameter_code: string;
+  }>,
+  /** 型号种子（码表树节点计数断言锚，1.B⑫ batch 2 镜像 nextjs 28fc8bb） */
+  inspectionModels: modelsSeedJson as unknown as Array<{
+    code: string;
+    inspection_object_code: string;
+  }>,
+  /** 等级种子（计数全量不被切片钉的断言锚，386 行 > rules 切片阈值 200） */
+  inspectionGrades: gradesSeedJson as unknown as Array<{
+    code: string;
+    inspection_object_code: string;
+  }>,
+  /** 检测专项种子（两级树父节点锚，9 行 SP01-SP09） */
+  inspectionSpecialties: specialtiesSeedJson as unknown as Array<{
+    code: string;
+    name: string;
+    sort_order?: number;
+  }>,
+  /** 专项↔项目关联种子（两级树父子归属真源，111 行=项目全覆盖） */
+  inspectionSpecialtyObjects: specialtyObjectsSeedJson as unknown as Array<{
+    inspection_specialty_code: string;
+    inspection_object_code: string;
   }>,
 };
 
