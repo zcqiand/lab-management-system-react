@@ -1,8 +1,13 @@
-import { describe, expect, beforeEach } from "vitest";
+import { describe, expect, beforeEach, it } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import type { ComponentType } from "react";
 import { fnTest } from "../../fn";
 import { installRealChain, SEED } from "../../helpers/real-chain";
 import { CategoryDictList } from "@/features/dicts/CategoryDictList";
+import ModelsPage from "@/pages/ModelsPage";
+import SpecificationsPage from "@/pages/SpecificationsPage";
+import GradesPage from "@/pages/GradesPage";
+import BrandsPage from "@/pages/BrandsPage";
 
 /**
  * M04.F06-F09 型号/规格/等级/牌号维护 4 页 smoke —— 真链路（
@@ -291,4 +296,28 @@ describe("M04.F06-F09 码表维护 4 页", () => {
       await clickDeleteAndAwaitDialog();
     },
   );
+});
+
+// ---- 开发期 hint 摘除钉（2026-12-01 用户指令，镜像 nextjs 5824aff）----
+// 「InspectionModel 实体码表，按检测项目过滤；拖拽调整顺序」这类开发期提示文案
+// 不应出现在任何码表页——四页逐一渲染真实 page 组件钉死。工程钉不挂 fn ID
+// （fn.ts 纪律，同 1.B⑫ hint 摘除正典批）。
+describe("码表页不渲染开发期 hint 文案", () => {
+  const pages: Array<[string, ComponentType]> = [
+    ["型号维护", ModelsPage],
+    ["规格维护", SpecificationsPage],
+    ["等级维护", GradesPage],
+    ["牌号维护", BrandsPage],
+  ];
+
+  for (const [title, Page] of pages) {
+    it(`${title}：不出现「实体码表」提示`, { timeout: 60_000 }, async () => {
+      render(<Page />);
+      // B6 加载态：整页 PageLoading 门控后，标题随数据一起出现
+      await waitFor(() => {
+        expect(screen.getByText(title)).toBeTruthy();
+      });
+      expect(screen.queryByText(/实体码表/)).toBeNull();
+    });
+  }
 });

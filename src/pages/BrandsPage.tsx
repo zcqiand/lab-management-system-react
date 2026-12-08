@@ -6,7 +6,8 @@ export default function BrandsPage() {
     <CategoryDictList
       endpoint="/brands"
       title="牌号维护"
-      hint="InspectionBrand 实体码表，按检测项目过滤；拖拽调整顺序"
+      // 2026-12-09 人裁（1.B⑫ hint 摘除批）：开发期「实体码表」提示文案退役——
+      // 生产界面不挂开发期导览（镜像 lab-nextjs 5824aff 正典裁定）
       dataFn="M04.F09.I01"
       createDataFn="M04.F09.I02"
       editDataFn="M04.F09.I03"

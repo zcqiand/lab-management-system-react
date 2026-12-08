@@ -15,6 +15,15 @@ const resolveAlias = { "@": path.resolve(__dirname, "./src") };
 
 export default defineConfig({
   test: {
+    // 2026-12-09 实证（连 8 次定向跑「Timeout waiting for worker」）：vitest forks
+    // pool 的 worker 启动握手是硬编码 60s（cli-api START_TIMEOUT），而本仓 jsdom
+    // worker 冷启 transform+setup+environment 实测 ~75-90s（threads pool 实录
+    // 12.8s/25.1s/36.8s），机器 I/O 紧张态下 forks 恒超时「no tests」假红；threads
+    // pool 免进程冷启即过。**pool 必须落 project 级**——根级 pool 不级联进 projects
+    // （2026-12-09 gate L4 实证：node 项目 forks 正常全过，jsdom 项目仍 forks 全军
+    // 超时）。vitest 2 起默认改 forks 是为进程级隔离，本仓 dom 真链路测试本就
+    // fileParallelism 收敛 + afterEach 清理，线程池隔离风险可控（家族先例：
+    // saas-react hookTimeout 同类环境适配）。官方门 stack.json 的 vitest run 同享。
     projects: [
       {
         resolve: { alias: resolveAlias },
@@ -51,6 +60,7 @@ export default defineConfig({
           // 限并发是家族「dom 测试对共享后端串行化」原则的仓内落点——只收敛
           // 调度，不跳过、不放宽任何断言（vitest 4 项目级 maxWorkers 优先于根配置）。
           maxWorkers: 4,
+          pool: "threads",
           sequence: { groupOrder: 1 },
           testTimeout: 10000,
         },
