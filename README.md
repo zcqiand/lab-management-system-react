@@ -1,5 +1,7 @@
 # 建筑工程实验室管理系统 · React 前端
 
+简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+
 建筑工程实验室管理系统的 React 前端 —— 镜像 nextjs 仓 26 页 UI（Vite + shadcn/ui），前端 only。
 
 本仓为《React从入门到项目实践》（亚马逊电子书）案例一「建筑工程实验室管理系统」（第 34-38 章）的可运行配套工程，是书稿代码块的 **source of truth**。
