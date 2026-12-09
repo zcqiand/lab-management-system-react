@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+- refactor(1.C-4 切换器登录页收口·2026-12-09 人裁，镜像正典 lab-nextjs 1.B㉒)：
+  - **nextjs 即真默认**：`backend-config.ts` 增 `DEFAULT_BACKEND_KEY = "nextjs"`，
+    `getActiveBackend()` 浏览器档无覆盖/无效覆盖（跨构建遗留）归一 nextjs
+    （dev 表 localhost:5201 / prod 表 lab-nextjs.xiangru.uk），SSR 档保持 env 派生
+  - **切换器只放登录界面**：`app-shell.tsx` footerExtras 挂载与 import 整撤；
+    **登录页补挂** `<BackendSwitcher variant="plain" />`（本仓 1.C-4 前仅 app-shell 挂载）
+  - `backend-switcher.tsx` 增 `variant?: "sidebar" | "plain"` prop（plain=浅色卡片
+    slate 样式）；下拉加宽 `w-64` → `w-80`
+  - TDD：`tests/lib/backend-config.test.ts` 增「1.C-4 真默认 nextjs 归一」4 例
+    （node 档装 window+假 localStorage 模拟浏览器）；`tests/components/backend-switcher.dom.test.tsx`
+    增真默认/variant/挂载面 3 例 + 三→七栈候选断言扩齐（红证 L3 TS2305+TS2322 双错
+    在册 20:08:07 → 实现转绿；触碰两文件 17/17 绿先行验证）
+  - ARCHITECTURE.md 随批重制（2026-12-09 用户令：自动重制非清理）——定位句/手写层
+    两处更新为七栈+真默认+仅登录页
+  - 兄弟仓同步清单：lab-vue / lab-angular（1.C-4 同批回放随推）；正典=lab-nextjs 1.B㉒
 - feat(inspection-capability): **检测对象/参数两页左树导航 + 计算方法说明列 Markdown（1.B⑫ UI 对齐批 batch 3，镜像 lab-nextjs 5897007 正典）**——①`SpecialtyObjectTree.tsx` 移植（正典逐字去 "use client"；专项一级（objects 页）/专项→项目两级（parameters 页）+节点计数徽标+点击选中切换/再点清除；无折叠=导航树节点少全展开；testid 形 `tree-node-<code>`/`tree-count-<code>` 同 CategoryDictList 先例）；②`markdown-remark.tsx` 移植（react-markdown+remark-math+rehype-katex，单行 `$$f=1$$` 预归一围栏形——remark-math 6 块公式只认多行围栏，正典装机实测指纹随件带入）；KaTeX CSS 走 main.tsx 全局入口（正典=nextjs globals.css，vite 形态同语义）；③`InspectionCapabilityList` 接线：树源 useEffect（objects=项目全量+专项↔项目 links；parameters 另拉项目↔参数 links；失败软降级空树不阻网格），grid `grid-cols-[240px_1fr]` 布局，parameters 页 `__unlinked` 未分类兜底组（连通集=关联表未覆盖且对象无自带专项字段；**objects 页不设**——该页网格 :5201 服务端真切片 PAGE_SIZE=50，未关联项目无服务端过滤参数=假导航，正典同款挂账另裁）；objects 过滤走服务端 `inspectionSpecialtyCode`。④计算方法列表「备注」列改「说明」+MarkdownRemark 渲染（翻案 2026-11-18「列表不挂备注列」裁，用户原话「网格列表增加说明，即放预览内容」为据）。**测试**：specialtyTreeNav.dom.test 2 例真链路（真库种子穿透，rules-domain 分流 parameters 走 :5214；SEED 锚种子派生：树父计数=子叶之和 511/SP01、过滤页脚=并集去重 386/SP01——**两语义正典分立**跨对象共享参数时和>并集；SP07 切换锚=其项目全在 :5201 首 50 窗口外，「清除回全部」断言窗口无关）+ calculationMethodRemarkColumn.dom.test 1 例（「说明」列头 + `.katex` 真渲染非纯文本透传，120 remarks 102 含公式）；fnTest 挂 M06.F02.I01/M06.F03.I01/M06.F05.I01。**phase-lock**：写测试入红→gate L4 真红落 red.json（04:37）→正门 `--to green`→实现落位；绿后树源 ref 化修 L2（load 闭包读树态改 `*Ref.current` 镜像——树态不进 deps 树源落位不触发网格重拉）auto-guard 回红、全门 exit 0 后 `--to green --force` 人批通道出区（2026-12-08 人裁批授权，ADR-0044 通道注记）。**门**：定向 8 文件 37/37 绿 + 全量 L0-L5 exit 0。**兄弟仓同步清单**：lab-vue / lab-angular 同款左树导航+说明列 Markdown 随 1.B⑫ 镜像批（台账 item 18；带 B6 瞬窗锚纪律与树和/并集语义注记）。
 
 - feat(dicts): **码表左树两级化 CategoryDictList 移植（1.B⑫ UI 对齐批 batch 2，镜像 lab-nextjs 28fc8bb 正典）**——左树从检测项目平铺升级两级：专项父节点（`inspection_specialties` 9 行）分组项目叶子（`inspection_specialty_objects` 111 关联），节点计数徽标（型号/等级=对象计数，父=子叶之和，`list({page:1})` 全量拉取不切片——等级 386 行>rules 切片阈值 200 的截断钉在测）；未关联项目落 `__unlinked` 兜底组（真种子全关联→组不出现，有钉）；折叠/展开 `expanded` Set（null=初始全展开）；零条目专项（SP02）也上树且计数 0 恒显。同批：**ConfirmModal 加 `widthClass` prop**（正典逐字，默认 w-96 不动，码表弹窗传 w-[768px]）+ **备注列 textarea rows=4 resize-y**（正典「备注改成多行，对话框宽一点」用户指令形状）+ **保存/删除后 `fetchCounts()` 刷新**（计数徽标随写操作同步）。**测试**：categoryDictPages.dom.test.tsx 新 describe 5 例（两级结构+计数+无未分类组 fnTest 挂 M04.F06.I01 / 计数全量不被切片截断 P5=129·SP01=386 / 叶子点击选中切换列表 / 父节点折叠展开徽标恒在 / 表单形状钉 w-[768px]+textarea）；SEED 锚扩四源（models/grades/specialties/specialtyObjects，断言锚种子非字面量——种子漂移鲁棒）。**phase-lock**：写测试入红→gate L4 真红落 red.json（04:07）→`--to green` 凭证据出区→实现落位；绿后瞬窗加固两轮（见下指纹）auto-guard 回红、全门 exit 0 后 `--to green --force` 人批通道出区×2（本会话 2026-12-08 人裁批授权，ADR-0044 通道全程注记）。**新指纹在册（gate-ops/rtl 域候选）**：**B6 重门控瞬窗三态**——树本体渲染门 `(loading||!objectsReady)&&list.length===0` 存在「树已渲、列表未到」瞬窗（objects 装载完 selectedCode 尚未触发行请求时 list=[] 且 loading=false，门短暂放行），整页随后回 PageLoading 再渲染；`findByTestId` 可抓到瞬窗、其后裸 `getByTestId` 打在加载态=秒败，点击落在瞬窗=假阳性（折叠断言吸收点击）；**修法=文件既有正典：行到位锚（`row-*` 出现即瞬窗已过）+ 断言全进 waitFor 轮询**，裸断言禁跟在瞬窗敏感 findBy 之后。**门**：定向 21/21 绿 9.9s + 全量 L0-L5 exit 0（L3 两处 noUncheckedIndexedAccess `[0]!` 修复随批）。**兄弟仓同步清单**：lab-vue / lab-angular 同款两级树+ConfirmModal widthClass+textarea+fetchCounts 随 1.B⑫ 镜像批（台账 item 18）。

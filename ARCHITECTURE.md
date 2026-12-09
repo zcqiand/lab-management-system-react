@@ -1,8 +1,8 @@
 # lab-management-system-react 架构
 
-> 一句话定位：lab-management-system 家族的 React 前端仓——镜像 nextjs 仓的 26 页 UI，只消费不实现 `/api`；API 客户端与类型全部来自 shared 契约仓的两步 codegen，后端地址走 env-driven 单 URL。
+> 一句话定位：lab-management-system 家族的 React 前端仓——镜像 nextjs 仓的 26 页 UI，只消费不实现 `/api`；API 客户端与类型全部来自 shared 契约仓的两步 codegen，后端寻址 = 七栈运行时切换器（真默认 nextjs，1.C-4）。
 
-生成日期：2026-09-22 ｜ 锚定 HEAD：ae65ea3 ｜ 生成方式：DeepWiki 风格架构扫描
+生成日期：2026-12-09（1.C-4 切换器收口批随批重制；初版 2026-09-22）｜ 锚定 HEAD：1.C-4 工作区（提交后补）｜ 生成方式：DeepWiki 风格架构扫描 + 随批增量重制
 
 ## 1. 总览
 
@@ -54,22 +54,22 @@ flowchart LR
 2. **后端可替换**：react / vue / nextjs 三个前端对着同一份 OpenAPI 契约，可分别指向 msw / springboot / aspnetcore / nextjs 任一后端；本仓默认指向 nextjs（:5201），vue 仓默认 aspnetcore（:5204），约定见 `.env.example` 注释。
 3. **登录不自己实现**：`/login` 是 SSO orchestrator（2026-08-18 认证收口砍表单+选租户页），认证委托给 saas-identity-platform（OAuth 2.0 跳板 + code 回调），lab 前端只持有 token 并维护本地 AuthState FSM。
 4. **dev 期 saas 代理**：Vite dev server 把同源 `/api/saas/*` 重写转发到 saas 真实 `/api/v1/*`，浏览器看不到 CORS preflight（`vite.config.ts` proxy 块）。
-5. **手写/生成二分**：手写层只有 `src/api/` 下的 `http-client.ts`（拦截器）、`backend-config.ts`（单 URL）、`contracts.ts`（frontend-bind 类型 re-export + 行为签名）三个文件；其余 API 面全是生成物。
+5. **手写/生成二分**：手写层只有 `src/api/` 下的 `http-client.ts`（拦截器）、`backend-config.ts`（七栈注册表 + 运行时覆盖，真默认 `DEFAULT_BACKEND_KEY="nextjs"`——浏览器无覆盖/无效覆盖归一，SSR 档保持 env 派生）、`contracts.ts`（frontend-bind 类型 re-export + 行为签名）三个文件；其余 API 面全是生成物。
 
 ## 3. 模块分解
 
-| 模块/目录 | 职责 | 关键文件 |
-|---|---|---|
-| `src/api/endpoints/` | orval tags-split 生成物：按 shared `@tag` 拆 12 个业务 tag（auth / receipts / samples / contracts / inspection-* 等）+ react-query hooks；**整目录 orval 拥有，禁手改** | `<tag>/<tag>.ts`、`model/<schema>.ts`、`param-interfaces/` |
-| `src/api/`（手写层） | axios 拦截器装配（baseUrl + Bearer + 401 回调 + withCredentials）、env 单 URL 读取、frontend-bind 契约类型 re-export | `http-client.ts`、`backend-config.ts`、`contracts.ts` |
-| `src/state/` | 认证状态：模块级 store 为真相、React Context 为视图；AuthState 4 态 FSM（idle→anonymous→awaiting_tenant→authenticated）；路由守卫 | `auth-context.tsx`（402 行）、`require-auth.ts` |
-| `src/pages/` | 24 个页面组件，路由级 lazy import（Sprint 2 按 Batch 1→4 落地） | `ReceiptsPage.tsx`、`LoginPage.tsx`、`DashboardPage.tsx` 等 |
-| `src/features/` | 10 个业务域的组件与数据获取逻辑（receipts / reports / inspection-capability / data-entry / summary 等） | `receipts/ReceiptsList.tsx`、`receipts/ReceiptDetail.tsx` |
-| `src/components/` | `app/`：AppShell、侧栏、菜单（saas `/me/menus` 驱动）、DataTable、ConfirmDialog 等布局原语；`ui/`：15 个 shadcn/ui 原语 | `app/app-shell.tsx`、`app/menus.ts`、`ui/table.tsx` |
-| `src/lib/` | env 集中读取（未设→fallback、空串→显式空二分）、工具与重定向消毒 | `env.ts`、`utils.ts`、`sanitize-redirect.ts` |
-| `src/data/` | 模板索引生成物与文档模板资产（docx 预览/填充用 devDeps：docxtemplater + pizzip + docx-preview） | `generated/`、`templates/` |
-| `scripts/` | shared 两步 codegen 编排 + ADR-0026 同步 marker 落盘 | `gen-shared.ts`（76 行）、`gen-template-index.mjs` |
-| `tests/` | 36 个测试：auth FSM、endpoints 冒烟、组件 DOM 测试、fnReporter 功能 ID 上报 | `auth-fsm.test.ts`、`endpoints-smoke.test.ts`、`fnReporter.ts` |
+| 模块/目录            | 职责                                                                                                                                                                    | 关键文件                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `src/api/endpoints/` | orval tags-split 生成物：按 shared `@tag` 拆 12 个业务 tag（auth / receipts / samples / contracts / inspection-* 等）+ react-query hooks；**整目录 orval 拥有，禁手改** | `<tag>/<tag>.ts`、`model/<schema>.ts`、`param-interfaces/`     |
+| `src/api/`（手写层） | axios 拦截器装配（baseUrl + Bearer + 401 回调 + withCredentials）、七栈后端寻址（运行时覆盖 + 真默认 nextjs 归一，1.C-4）、frontend-bind 契约类型 re-export             | `http-client.ts`、`backend-config.ts`、`contracts.ts`          |
+| `src/state/`         | 认证状态：模块级 store 为真相、React Context 为视图；AuthState 4 态 FSM（idle→anonymous→awaiting_tenant→authenticated）；路由守卫                                       | `auth-context.tsx`（402 行）、`require-auth.ts`                |
+| `src/pages/`         | 24 个页面组件，路由级 lazy import（Sprint 2 按 Batch 1→4 落地）                                                                                                         | `ReceiptsPage.tsx`、`LoginPage.tsx`、`DashboardPage.tsx` 等    |
+| `src/features/`      | 10 个业务域的组件与数据获取逻辑（receipts / reports / inspection-capability / data-entry / summary 等）                                                                 | `receipts/ReceiptsList.tsx`、`receipts/ReceiptDetail.tsx`      |
+| `src/components/`    | `app/`：AppShell、侧栏、菜单（saas `/me/menus` 驱动）、DataTable、ConfirmDialog 等布局原语；`ui/`：15 个 shadcn/ui 原语                                                 | `app/app-shell.tsx`、`app/menus.ts`、`ui/table.tsx`            |
+| `src/lib/`           | env 集中读取（未设→fallback、空串→显式空二分）、工具与重定向消毒                                                                                                        | `env.ts`、`utils.ts`、`sanitize-redirect.ts`                   |
+| `src/data/`          | 模板索引生成物与文档模板资产（docx 预览/填充用 devDeps：docxtemplater + pizzip + docx-preview）                                                                         | `generated/`、`templates/`                                     |
+| `scripts/`           | shared 两步 codegen 编排 + ADR-0026 同步 marker 落盘                                                                                                                    | `gen-shared.ts`（76 行）、`gen-template-index.mjs`             |
+| `tests/`             | 36 个测试：auth FSM、endpoints 冒烟、组件 DOM 测试、fnReporter 功能 ID 上报                                                                                             | `auth-fsm.test.ts`、`endpoints-smoke.test.ts`、`fnReporter.ts` |
 
 分层纪律（CLAUDE.md 铁律摘录）：组件内禁止直接 fetch（必须走 `src/api/` orval 具名函数）；禁止 import shared TS 客户端（只认生成物）；localStorage 统一走 `src/store/` 约定（token key 全部来自契约常量 `TOKEN_STORAGE_KEYS`，`lab.*` 前缀）；禁 `window.confirm/alert`（走 ConfirmDialog / sonner）；禁手写 UI 原语样式类与裸颜色（只用 `src/components/ui/` + Tailwind 语义 token）；lab 组件自研，禁复制 saas 仓组件源码。
 
@@ -117,14 +117,14 @@ sequenceDiagram
 
 env 变量表（模板 `.env.example`，复制为 `.env.local`；本仓有默认值——dev 离线可跑，`src/lib/env.ts` 区分「未设→fallback」与「空串→显式空」，但 `VITE_SAAS_CLIENT_ID` 缺失时 LoginPage 按 ADR-0019 **fail-fast throw**，禁 UUID 字面兜底）：
 
-| key | 用途 | 缺失时行为 |
-|---|---|---|
-| `VITE_API_BASE_URL` | 后端单 URL（ADR-0014 废弃运行时切后端）。默认 `http://localhost:5201`（真 nextjs）；切 springboot 填 :5205、aspnetcore 填 :5204、msw 填 :5200 | 默认值（`.env.test` 设空串 → 相对 URL 供 setupServer 拦截） |
-| `VITE_API_MODE` | 后端显示标签（仅 UI 展示，不参与路由） | 默认 `nextjs` |
-| `VITE_DEV_PORT` | Vite dev server 端口 | 默认 5202 |
-| `VITE_SAAS_BASE_URL` | saas SSO 跳板地址（前端侧） | 默认 `http://localhost:5101` |
-| `SAAS_BASE_URL` | 同上（msw handler / vite proxy 进程侧读取） | vite proxy 兜底 5101 |
-| `VITE_SAAS_CLIENT_ID` | OAuth client_id（须与 saas `oauth_client.client_id` 一致；UUID 值会被 aspnetcore authorize 判 401） | **fail-fast throw**（ADR-0019） |
+| key                   | 用途                                                                                                                                          | 缺失时行为                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `VITE_API_BASE_URL`   | 后端单 URL（ADR-0014 废弃运行时切后端）。默认 `http://localhost:5201`（真 nextjs）；切 springboot 填 :5205、aspnetcore 填 :5204、msw 填 :5200 | 默认值（`.env.test` 设空串 → 相对 URL 供 setupServer 拦截） |
+| `VITE_API_MODE`       | 后端显示标签（仅 UI 展示，不参与路由）                                                                                                        | 默认 `nextjs`                                               |
+| `VITE_DEV_PORT`       | Vite dev server 端口                                                                                                                          | 默认 5202                                                   |
+| `VITE_SAAS_BASE_URL`  | saas SSO 跳板地址（前端侧）                                                                                                                   | 默认 `http://localhost:5101`                                |
+| `SAAS_BASE_URL`       | 同上（msw handler / vite proxy 进程侧读取）                                                                                                   | vite proxy 兜底 5101                                        |
+| `VITE_SAAS_CLIENT_ID` | OAuth client_id（须与 saas `oauth_client.client_id` 一致；UUID 值会被 aspnetcore authorize 判 401）                                           | **fail-fast throw**（ADR-0019）                             |
 
 部署：`Dockerfile`（node:24-alpine builder + nginx:alpine runtime，EXPOSE 80，内置 `/` 健康检查）；`deploy/lab-management-system-react.sh` 负责 host :5202 映射、nginx vhost 自举（模板从 master 拉取，`sites-available` symlink + `nginx -t` + reload，ADR-0018 SPA partial 双层）与 reload。
 
@@ -136,15 +136,15 @@ env 变量表（模板 `.env.example`，复制为 `.env.local`；本仓有默认
 
 来自 `.harness/stack.json`（suite `scripts/gate.py -p lab-management-system-react`，exit code 语义：0 = 过；1 = 按修复提示回代码；2 = 契约/环境问题，停下问人）：
 
-| 门 | 名称 | 命令 |
-|---|---|---|
-| L1 | 格式 | `npx --no -- prettier --check src tests` |
-| L2 | 静态检查 | `npx --no eslint src tests` |
-| L3 | 类型 | `npx --no tsc --noEmit` |
-| L4 | 测试 | `npx --no vitest run`（trace_cmd 同，`trace_env: TRACE_MAP=1`） |
+| 门  | 名称     | 命令                                                            |
+| --- | -------- | --------------------------------------------------------------- |
+| L1  | 格式     | `npx --no -- prettier --check src tests`                        |
+| L2  | 静态检查 | `npx --no eslint src tests`                                     |
+| L3  | 类型     | `npx --no tsc --noEmit`                                         |
+| L4  | 测试     | `npx --no vitest run`（trace_cmd 同，`trace_env: TRACE_MAP=1`） |
 
 配套铁律：TDD 先红后绿；功能清单（function-tree）是锚点，改树走 `/tree-change` 且同 commit；测试标题禁写 `Mxx.Fxx.Ixx` 字面（防 fnReporter 误吸 regression anchor）；trace 由 `trace_cmd` 产出（`TRACE_MAP=1 vitest run`），`.state/trace.json` 禁手写。
 
 ---
 
-*本文档由架构扫描生成；仓内事实如与本文冲突，以代码为准。修订方式：改本文并同 commit 说明依据。*
+_本文档由架构扫描生成；仓内事实如与本文冲突，以代码为准。修订方式：改本文并同 commit 说明依据。_

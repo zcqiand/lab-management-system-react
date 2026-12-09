@@ -1,11 +1,16 @@
-// BackendSwitcher — 侧栏底部运行时选择 lab 家族三真后端（msw 仓 2026-09-17 已删）。
+// BackendSwitcher — 后端运行时切换器（msw 仓 2026-09-17 已删）。
 //
 // 2026-09-23 用户裁定收窄 ADR-0014：恢复后端切换器（BackendBadge 退役），
-// dev/书稿演示需要在一套前端下对比三个真后端。镜像 lab-management-system-vue
-// BackendSwitcher.vue，落位在侧栏 footer（深色底，trigger 用 ghost + white/70 适配）。
+// dev/书稿演示需要在一套前端下对比真后端。镜像 lab-management-system-vue
+// BackendSwitcher.vue，原落位在侧栏 footer（深色底，trigger 用 ghost + white/70 适配）。
 //
 // 切换语义（backend-config.ts）：写 localStorage 覆盖 → 清本机会话
 //（跨后端 token 不通用，陈旧 token 401）→ 整页刷新拉新后端数据。
+//
+// 1.C-4（2026-12-09 人裁）：真默认 nextjs（DEFAULT_BACKEND_KEY 归一）；切换器
+// 只放登录界面（app-shell 撤挂、登录页补挂 plain 变体）；下拉加宽 w-80。
+// variant="sidebar"（默认）：深色侧边栏底白字样式；
+// variant="plain"：浅色背景（登录页卡片）用 slate 样式。
 
 import { useState } from "react";
 import { ChevronsUpDown, Server } from "lucide-react";
@@ -27,7 +32,11 @@ import {
 } from "@/api/backend-config";
 import { clearPersistedSession } from "@/state/auth-context";
 
-export function BackendSwitcher() {
+export function BackendSwitcher({
+  variant = "sidebar",
+}: {
+  variant?: "sidebar" | "plain";
+}) {
   // 挂载时读一次即可：整页刷新是切换的唯一出口，不存在运行中变位。
   // 候选表按构建档取（2026-12-04 人裁：prod 构建显示家族域名，禁 localhost）
   const [backends] = useState(() => knownBackendsFor(import.meta.env.PROD === true));
@@ -48,7 +57,12 @@ export function BackendSwitcher() {
         <Button
           variant="ghost"
           size="sm"
-          className="w-full justify-start gap-2 px-2 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+          className={cn(
+            "w-full justify-start gap-2 px-2 text-xs",
+            variant === "sidebar"
+              ? "text-white/70 hover:bg-white/10 hover:text-white"
+              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
+          )}
           data-testid="backend-switcher-trigger"
           title={`当前后端：${active.label} · ${active.baseUrl}`}
         >
@@ -57,7 +71,7 @@ export function BackendSwitcher() {
           <ChevronsUpDown className="ml-auto h-3 w-3 shrink-0 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="start" className="w-64">
+      <DropdownMenuContent side="right" align="start" className="w-80">
         <DropdownMenuLabel>后端（运行时切换）</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {backends.map((b) => (

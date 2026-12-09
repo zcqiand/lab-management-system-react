@@ -14,7 +14,6 @@ import React from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { SidebarNav, useBackendMenus } from "@/components/app/sidebar-nav";
 import { APP_CODE, APP_NAME } from "@/components/app/menus";
-import { BackendSwitcher } from "@/components/app/backend-switcher";
 import { TenantSwitcher } from "@/components/app/tenant-switcher";
 import { UserMenu } from "@/components/app/user-menu";
 import { useAuth } from "@/state/auth-context";
@@ -68,6 +67,7 @@ export function AppShell() {
 
   if (checking) return null; // guard effect 已触发跳转，渲染空避免闪烁
 
+  // 1.C-4（2026-12-09 人裁）：后端切换器只放登录界面，内页挂载已撤
   return (
     <div className="min-h-screen flex bg-slate-50">
       {menusLoading ? (
@@ -78,12 +78,7 @@ export function AppShell() {
           <span className="text-xs text-slate-500">菜单加载中…</span>
         </aside>
       ) : (
-        <SidebarNav
-          menus={backendMenus ?? []}
-          appCode={APP_CODE}
-          appName={APP_NAME}
-          footerExtras={<BackendSwitcher />}
-        />
+        <SidebarNav menus={backendMenus ?? []} appCode={APP_CODE} appName={APP_NAME} />
       )}
       <main className="flex-1 flex flex-col min-w-0">
         <header className="h-14 bg-white border-b flex items-center px-6 gap-4">

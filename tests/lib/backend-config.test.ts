@@ -5,9 +5,10 @@
 // env 权威缺省、未知 mode 防脏值 throw、无 storage 时写覆盖静默 no-op。
 // localStorage 覆盖的读写语义（jsdom 档）见 backend-switcher.dom.test.tsx。
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import {
   KNOWN_BACKENDS,
+  DEFAULT_BACKEND_KEY,
   knownBackendsFor,
   getActiveBackend,
   getApiBaseUrl,
@@ -72,5 +73,64 @@ describe("backend-config（七真后端注册表 + env 权威缺省）", () => {
 
   it("setBackendOverride 未知 mode 直接 throw（防脏值静默失效）", () => {
     expect(() => setBackendOverride("msw" as never)).toThrow(/unknown backend mode/);
+  });
+});
+
+// 1.C-4（2026-12-09 人裁）：真默认 nextjs——浏览器无覆盖/无效覆盖归一 DEFAULT；
+// SSR（无 window）保持 env 派生语义。本文件跑 node 档（无 window）：
+// 浏览器档用「装 window + 假 localStorage」模拟（lab-nextjs 同款手法）。
+describe("1.C-4 真默认 nextjs 归一", () => {
+  /** node 档模拟浏览器：装 globalThis.window（readOverride/browser 判定读它） */
+  function installBrowserWindow(): { storage: Map<string, string>; restore: () => void } {
+    const store = new Map<string, string>();
+    (globalThis as { window?: unknown }).window = {
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, String(v)),
+        removeItem: (k: string) => void store.delete(k),
+      },
+    };
+    return {
+      storage: store,
+      restore: () => {
+        delete (globalThis as { window?: unknown }).window;
+      },
+    };
+  }
+
+  afterEach(() => {
+    delete (globalThis as { window?: unknown }).window;
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  });
+
+  it("DEFAULT_BACKEND_KEY = nextjs（真默认，1.C-4）", () => {
+    expect(DEFAULT_BACKEND_KEY).toBe("nextjs");
+  });
+
+  it("浏览器无覆盖 → 归一 nextjs（dev 表 localhost:5201），env 派生不再兜底", () => {
+    const { restore } = installBrowserWindow();
+    try {
+      const active = getActiveBackend();
+      expect(active.mode).toBe("nextjs");
+      expect(active.baseUrl).toBe("http://localhost:5201");
+    } finally {
+      restore();
+    }
+  });
+
+  it("浏览器无效覆盖（跨构建遗留）→ 归一 nextjs", () => {
+    const { storage, restore } = installBrowserWindow();
+    try {
+      storage.set("lab.backend.override", "legacy-nginx");
+      expect(getActiveBackend().mode).toBe("nextjs");
+    } finally {
+      restore();
+    }
+  });
+
+  it("SSR（无 window）→ env 派生保持（.env.test: nextjs/:5201）——服务端语义不归一", () => {
+    // 本档本就无 window：直接断言 env 派生分支
+    expect(getActiveBackend().mode).toBe("nextjs");
+    expect(getApiBaseUrl()).toBe("http://localhost:5201");
   });
 });

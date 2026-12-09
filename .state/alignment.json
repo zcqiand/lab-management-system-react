@@ -1967,7 +1967,8 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/inspectionCapabilityPages.dom.test.tsx::F02 新建按钮存在 + 行内编辑/删除按钮",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/inspectionCapabilityPages.dom.test.tsx::F02 渲染标题 + 检测专项筛选下拉"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/inspectionCapabilityPages.dom.test.tsx::F02 渲染标题 + 检测专项筛选下拉",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specialtyTreeNav.dom.test.tsx::专项导航树渲染计数过滤与清除（真库种子穿透）"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityList.tsx"
@@ -2090,7 +2091,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/inspectionCapabilityPages.dom.test.tsx::F03 渲染标题 + 3 级筛选下拉（专项/项目/标准）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/inspectionCapabilityPages.dom.test.tsx::F03 渲染标题 + 3 级筛选下拉（专项/项目/标准）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/specialtyTreeNav.dom.test.tsx::两级树计数叶过滤专项两跳与未分类缺位（真库种子穿透）"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityList.tsx"
@@ -2272,6 +2274,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/calculationMethodRemarkColumn.dom.test.tsx::备注列改名说明且公式经 KaTeX 渲染非纯文本透传（真库种子穿透）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/inspectionCapabilityPages.dom.test.tsx::F05 新建按钮 + 行内编辑/删除按钮",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/inspectionCapabilityPages.dom.test.tsx::F05 渲染标题 + 列表行（复合主键种子穿透）"
       ],

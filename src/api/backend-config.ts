@@ -84,6 +84,10 @@ function isProdBuild(): boolean {
 
 const OVERRIDE_KEY = "lab.backend.override";
 
+/** 真默认后端（2026-12-09 人裁 1.C-4）：浏览器无覆盖/无效覆盖一律归一到它
+ *  （dev 表 localhost:5201 / prod 表 lab-nextjs.xiangru.uk）；SSR 保持 env 派生。 */
+export const DEFAULT_BACKEND_KEY: BackendMode = "nextjs";
+
 function readOverride(): BackendMode | null {
   try {
     if (typeof window === "undefined" || !window.localStorage) return null;
@@ -95,15 +99,21 @@ function readOverride(): BackendMode | null {
   }
 }
 
-/** 当前活动后端：localStorage 覆盖（运行时切后端）优先，否则 env 派生。
+/** 当前活动后端：localStorage 覆盖（运行时切后端）优先；浏览器无覆盖/无效覆盖
+ *  归一真默认 nextjs（1.C-4，2026-12-09 人裁，prod 跨源家族域名）；SSR（无
+ *  window）保持 env 派生——服务端取数语义不归一。
  *  2026-09-25 修复：删除 KNOWN_BACKENDS localhost 兜底 —— prod 命中会让 bundle
- *  永远指向 localhost，跨公网 fetch 必然失败。修正后：无 override → env.apiBaseUrl。
+ *  永远指向 localhost，跨公网 fetch 必然失败。修正后：SSR 档无 override → env.apiBaseUrl。
  *  2026-12-04 人裁扩容：override 命中按 prod/dev 构建选表（knownBackendsFor）——
  *  prod 构建下 override 也落家族域名，切换器不再把 prod 用户指回 localhost。 */
 export function getActiveBackend(): BackendEntry {
   const override = readOverride();
   if (override) {
     return knownBackendsFor(isProdBuild()).find((b) => b.mode === override)!;
+  }
+  // 1.C-4 浏览器档真默认：nextjs（无效覆盖 readOverride 已滤掉，同走此分支）
+  if (typeof window !== "undefined") {
+    return knownBackendsFor(isProdBuild()).find((b) => b.mode === DEFAULT_BACKEND_KEY)!;
   }
   return {
     mode: env.apiMode as BackendMode,

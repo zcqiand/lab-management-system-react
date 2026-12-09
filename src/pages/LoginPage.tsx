@@ -21,6 +21,7 @@ import { env } from "@/lib/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
 import { sanitizeRedirect } from "@/lib/sanitize-redirect";
 import { clearSsoBroken } from "@/components/app/bad-path-redirect";
+import { BackendSwitcher } from "@/components/app/backend-switcher";
 import type {
   LoginResponse,
   OAuthGrantType,
@@ -242,6 +243,10 @@ export function LoginPage() {
         <p className="text-muted-foreground/70 text-xs">
           demo 后端：{apiMode} · SaaS 多租户多应用身份平台：{env.saasBaseUrl}
         </p>
+        {/* 1.C-4（2026-12-09 人裁）：后端切换器只放登录界面（plain 变体贴浅色卡片） */}
+        <div className="mt-4">
+          <BackendSwitcher variant="plain" />
+        </div>
       </div>
     </div>
   );
