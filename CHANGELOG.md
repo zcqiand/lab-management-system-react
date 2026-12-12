@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- chore(gen-shared regen 镜像波浪·2026-12-12)：shared tsp/models 中文 @doc 补齐
+  （shared `8546aa6`+`d44bfed`）→ `npm run gen:shared` 再生 `src/api/endpoints/model/**`
+  76 文件（纯 description 注释增量 500+/12-，零运行时形状变化）；marker 对齐
+  `.state/last-gen-shared.json`。L4 全量 312/312 绿（此前一轮红定性=负载假红+lab_test
+  OBJ-PG-T 残留已清，非本波浪引入）。兄弟仓同步：vue/angular/nextjs 同批 regen。
+
 - refactor(1.C-4 切换器登录页收口·2026-12-09 人裁，镜像正典 lab-nextjs 1.B㉒)：
   - **nextjs 即真默认**：`backend-config.ts` 增 `DEFAULT_BACKEND_KEY = "nextjs"`，
     `getActiveBackend()` 浏览器档无覆盖/无效覆盖（跨构建遗留）归一 nextjs
