@@ -1,6 +1,6 @@
 # 建築エンジニアリング実験室管理システム · React フロントエンド
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | 日本語
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語
 
 建築エンジニアリング実験室管理システムの React フロントエンド —— nextjs リポジトリの 26 ページ UI をミラーリング（Vite + shadcn/ui）、フロントエンド専用です。
 

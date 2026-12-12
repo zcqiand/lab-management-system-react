@@ -1,6 +1,6 @@
 # 建築工程實驗室管理系統 · React 前端
 
-[简体中文](README.md) | 繁體中文 | [English](README.en.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文 | [日本語](README.ja.md)
 
 建築工程實驗室管理系統的 React 前端 —— 映象 nextjs 倉 26 頁 UI（Vite + shadcn/ui），前端 only。
 
