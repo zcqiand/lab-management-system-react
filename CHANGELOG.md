@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(shared): 同步契约镜像——四码表 tenantId 摘键 + models 中文 @doc 补齐（shared 8546aa6..4d42191 随批）：gen-shared 再生 `src/api/endpoints/model/{inspectionBrand,inspectionModel,inspectionSpec,inspectionGrade}.ts` 四件各 -2 行（tenantId 必填键摘除，@doc 波 4c173a7 已先行同步故本批无 docstring 增量）；手写 src 对四码表 tenantId 零引用，无手写修。
+
 - chore(gen-shared regen 镜像波浪·2026-12-12)：shared tsp/models 中文 @doc 补齐
   （shared `8546aa6`+`d44bfed`）→ `npm run gen:shared` 再生 `src/api/endpoints/model/**`
   76 文件（纯 description 注释增量 500+/12-，零运行时形状变化）；marker 对齐
