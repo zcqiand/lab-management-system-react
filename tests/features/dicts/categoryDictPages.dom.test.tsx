@@ -180,7 +180,11 @@ describe("M04.F06-F09 码表维护 4 页", () => {
         />,
       );
       await waitForTree();
-      fireEvent.click(screen.getByRole("button", { name: "新建" }));
+      // 数据源 rules 直连后主列表装载窗口可观测（PageLoading 挡交互）：
+      // findByRole 轮询吸收装载窗，锚不变（REQ-2026-044 批②）。
+      fireEvent.click(
+        await screen.findByRole("button", { name: "新建" }, { timeout: 30_000 }),
+      );
       await waitFor(() => {
         const h3 = document.querySelector("h3");
         expect(h3?.textContent).toBe("新建型号");
@@ -215,7 +219,11 @@ describe("M04.F06-F09 码表维护 4 页", () => {
       />,
     );
     await waitForTree();
-    fireEvent.click(screen.getByRole("button", { name: "新建" }));
+    // 数据源 rules 直连后主列表装载窗口可观测（PageLoading 挡交互）：
+    // findByRole 轮询吸收装载窗，锚不变（REQ-2026-044 批②）。
+    fireEvent.click(
+      await screen.findByRole("button", { name: "新建" }, { timeout: 30_000 }),
+    );
     await waitFor(() => {
       const h3 = document.querySelector("h3");
       expect(h3?.textContent).toBe("新建规格");
@@ -244,7 +252,11 @@ describe("M04.F06-F09 码表维护 4 页", () => {
       <CategoryDictList endpoint="/grades" title="等级维护" createDataFn="M04.F08.I02" />,
     );
     await waitForTree();
-    fireEvent.click(screen.getByRole("button", { name: "新建" }));
+    // 数据源 rules 直连后主列表装载窗口可观测（PageLoading 挡交互）：
+    // findByRole 轮询吸收装载窗，锚不变（REQ-2026-044 批②）。
+    fireEvent.click(
+      await screen.findByRole("button", { name: "新建" }, { timeout: 30_000 }),
+    );
     await waitFor(() => {
       const h3 = document.querySelector("h3");
       expect(h3?.textContent).toBe("新建等级");
@@ -273,7 +285,11 @@ describe("M04.F06-F09 码表维护 4 页", () => {
       <CategoryDictList endpoint="/brands" title="牌号维护" createDataFn="M04.F09.I02" />,
     );
     await waitForTree();
-    fireEvent.click(screen.getByRole("button", { name: "新建" }));
+    // 数据源 rules 直连后主列表装载窗口可观测（PageLoading 挡交互）：
+    // findByRole 轮询吸收装载窗，锚不变（REQ-2026-044 批②）。
+    fireEvent.click(
+      await screen.findByRole("button", { name: "新建" }, { timeout: 30_000 }),
+    );
     await waitFor(() => {
       const h3 = document.querySelector("h3");
       expect(h3?.textContent).toBe("新建牌号");

@@ -9,10 +9,9 @@
 // http-client（axios 拦截器）与 apiRequest（低阶 fetch）两 transport 接线统一
 // 经 resolveRulesDispatch 分流。
 //
-// 前缀清单是**具体路径**，禁用 /api/inspection 整段——inspection 域里 objects /
-// specialties / links/object-* 仍归 nextjs，只有 standards / parameters /
-// links/standard-parameter 三组搬去 rules。带尾斜杠的前缀（/api/catalog/ 等）
-// 锁死边界，防止 /api/calculator 这类相邻路由被前缀粘连误命中。
+// 前缀清单是**具体路径**，禁用 /api/inspection 整段——REQ-2026-044 批②（ADR-0061
+// 2026-12-13 人裁）后 inspection 域全部七组已归 rules（字典四组 + links 四组），
+// 但 B3 流程域仍留各栈，前缀保持具体路径锁边界，防止相邻路由前缀粘连误命中。
 import { env } from "@/lib/env";
 
 export const RULES_DOMAIN_PREFIXES: readonly string[] = [
@@ -26,6 +25,12 @@ export const RULES_DOMAIN_PREFIXES: readonly string[] = [
   "/api/inspection/standards",
   "/api/inspection/parameters",
   "/api/inspection/links/standard-parameter",
+  // REQ-2026-044 批②：M06 全域收敛 rules（字典专项/项目两组 + links 三组）
+  "/api/inspection/specialties",
+  "/api/inspection/objects",
+  "/api/inspection/links/object-parameter",
+  "/api/inspection/links/object-standard",
+  "/api/inspection/links/specialty-object",
 ];
 
 /** path 命中 rules 域返回 true（调用方把 baseURL 换成 env.rulesApiUrl）。 */

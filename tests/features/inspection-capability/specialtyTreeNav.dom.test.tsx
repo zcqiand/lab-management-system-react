@@ -125,9 +125,21 @@ describe("检测项目页左树（检测专项导航+计数）", () => {
           { timeout: 30_000 },
         ),
       ).toBeTruthy();
-      expect(screen.queryByRole("button", { name: `编辑 ${sp01Members[0]}` })).toBeNull();
+      // rules 直连后回全量列表（家族正典不切片），切专项后的旧行随新响应在
+      // 途而滞留一窗——null 断言进 waitFor 轮询吸收（锚不变，REQ-2026-044 批②）
+      await waitFor(
+        () => {
+          expect(
+            screen.queryByRole("button", { name: `编辑 ${sp01Members[0]}` }),
+          ).toBeNull();
+        },
+        { timeout: 30_000 },
+      );
 
-      // 再点已选中专项 → 清除回全部：首屏锚行回归（首 50 窗口内），窗外行不回流
+      // 再点已选中专项 → 清除回全部（fireEvent.click 已在上面触发）。数据源
+      // rules 直连后列表回全量（家族正典不切片）——旧断言「窗外行不回流」钉的
+      // 是 nextjs 50 行切片语义，随批②摘面失效；翻转为一到全量后 SP07 行回归
+      // 的正向断言（锚不变，REQ-2026-044 批②）。
       fireEvent.click(screen.getByTestId(`tree-node-${SP07.code}`));
       expect(
         await screen.findByRole(
@@ -136,7 +148,13 @@ describe("检测项目页左树（检测专项导航+计数）", () => {
           { timeout: 30_000 },
         ),
       ).toBeTruthy();
-      expect(screen.queryByRole("button", { name: `编辑 ${sp07Members[0]}` })).toBeNull();
+      expect(
+        await screen.findByRole(
+          "button",
+          { name: `编辑 ${sp07Members[0]}` },
+          { timeout: 30_000 },
+        ),
+      ).toBeTruthy();
     },
   );
 });
