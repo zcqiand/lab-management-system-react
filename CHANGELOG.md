@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- feat(auth): **1.C-5 接收端落地——OAuth 回跳 ?backend= 参数（2026-12-13 人裁，正典镜像 lab-nextjs 接收端）**——saas 登录页切换器选择随 OAuth 回跳以 `?backend=<key>` 传 RP；本仓 LoginPage 接收落地：阶段 2 authorize 体抽局部 `startAuthorize()`（定义在回调分支前避 TDZ；**调用时新鲜读** `getApiBaseUrl()`/`getApiMode()`——backend 回传落地要求对新后端发起 authorize，渲染期闭包会打回旧后端，lab-nextjs 同款纪律）；backend apply 块置于 state 校验通过之后（**防伪造 URL 翻用户后端偏好**）：`KNOWN_BACKENDS.some` 校验 + 与当前同值不写覆盖（无谓写入钉）→ 落地即清 code/state/backend（残留 reload 会二次触发落地链）→ replaceState → 重走 authorize（旧 code 只与旧后端 authorize 配对，cookie 按 host 共享不分端口，换 token 必 INVALID_GRANT）。**测试**：`tests/features/auth/loginPageBackendParam.dom.test.tsx` 4 例（axios vi.mock 可编程队列 + config.baseURL 面断言重走打到 :5204；state=evil 零请求钉）。**phase-lock**：写测试入红 → gate L4 真红落 red.json → `--to green` → 实现 → 全量门 L0-L5 exit 0（2026-12-13）。切换器面不挂功能 ID（1.A⑯ 人裁先例）。**兄弟仓同步清单**：lab-vue / lab-angular（lab-angular 随批补 interceptors withCredentials=true——react/vue http-client 已有）；正典=lab-nextjs 接收端 + saasp 发送端。
+
 - chore(shared): 同步契约镜像——四码表 tenantId 摘键 + models 中文 @doc 补齐（shared 8546aa6..4d42191 随批）：gen-shared 再生 `src/api/endpoints/model/{inspectionBrand,inspectionModel,inspectionSpec,inspectionGrade}.ts` 四件各 -2 行（tenantId 必填键摘除，@doc 波 4c173a7 已先行同步故本批无 docstring 增量）；手写 src 对四码表 tenantId 零引用，无手写修。
 
 - chore(gen-shared regen 镜像波浪·2026-12-12)：shared tsp/models 中文 @doc 补齐

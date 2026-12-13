@@ -16,7 +16,14 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { FlaskConical } from "lucide-react";
 import { AxiosError } from "axios";
 import { useAuth } from "@/state/auth-context";
-import { getApiBaseUrl, getApiMode } from "@/api/backend-config";
+import {
+  getApiBaseUrl,
+  getApiMode,
+  getActiveBackend,
+  setBackendOverride,
+  KNOWN_BACKENDS,
+  type BackendMode,
+} from "@/api/backend-config";
 import { env } from "@/lib/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
 import { sanitizeRedirect } from "@/lib/sanitize-redirect";
@@ -115,6 +122,46 @@ export function LoginPage() {
           ? sessionStorage.getItem(SSO_FROM_STORAGE_KEY)
           : null;
       const from = fromParam ?? fromStored;
+      // 阶段 2 的 authorize 抽成局部函数（定义在分支前，回调分支的重走入口与
+      // 流尾常规入口共用——1.C-5）：① 流尾无回调参数 ② backend 回传落地后重走。
+      const startAuthorize = async () => {
+        // 调用时新鲜读基址/模式（非渲染期闭包）：backend 回传落地要求对新后端
+        // 发起 authorize，闭包值是旧渲染快照会打回旧后端（lab-nextjs 同款纪律）。
+        const authorizeBaseUrl = getApiBaseUrl();
+        setStatus(`未登录，正在跳 SaaS 多租户多应用身份平台（backend=${getApiMode()}）…`);
+        // from 存 sessionStorage 随 state 走（redirect_uri 保持裸 /login 精确匹配白名单）
+        if (from) sessionStorage.setItem(SSO_FROM_STORAGE_KEY, from);
+        // 用绝对 URL 指向本仓裸 /login。saas 收到 redirect_uri 后会原样回跳到
+        // /login?code=...&state=...，让 LoginPage 进入阶段 1 验 state 后换 token。
+        // client_id 与 saas 注册的应用标识对应。
+        // 幂等：StrictMode 让 effect 多次跑时复用已存的 csrfState，避免用不同 state 覆盖
+        // sessionStorage 导致回跳时 state 校验失败。
+        let csrfState = sessionStorage.getItem(SSO_STATE_STORAGE_KEY);
+        if (!csrfState) {
+          csrfState = generateOauthState();
+          sessionStorage.setItem(SSO_STATE_STORAGE_KEY, csrfState);
+        }
+        try {
+          const resp = await authSsoAuthorize(
+            {
+              response_type: "code" satisfies OAuthResponseType,
+              client_id: OAUTH_CLIENT_ID,
+              redirect_uri: computeRedirectUri(),
+              state: csrfState,
+            },
+            { baseURL: authorizeBaseUrl },
+          );
+          const url = (resp.data as { authorizeUrl?: string }).authorizeUrl;
+          if (url) {
+            window.location.href = url;
+          } else {
+            setStatus("authorizeUrl 缺失，请检查 msw / saas 配置");
+          }
+        } catch (err) {
+          setStatus(`SSO 跳转失败（${(err as Error).message ?? "unknown"}）`);
+          sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
+        }
+      };
       if (code && stateParam) {
         // 验 state：sessionStorage 存的 vs URL 回跳的必须一致（防 CSRF 攻击）。
         // 失败说明 state 被偷换或 session 过期，拒换 token 并清掉 storage 让用户重试。
@@ -129,6 +176,36 @@ export function LoginPage() {
         }
         // state 验证通过，立即清掉（一次性）
         sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
+
+        // 跳板回传的后端选择（2026-12-13 人裁 1.C-5：回传 backend 参数接线）：
+        // saas 登录页切换器选择随 OAuth 回跳以 ?backend= 带回。state 校验通过后才
+        // 落地（防伪造 URL 翻用户后端偏好）；无效 key 忽略；与当前同值不落覆盖
+        // （无谓写入）。落地后基址变化：旧 code 只与旧后端的 authorize 配对
+        // （cookie 按 host 共享不分端口），换 token 必 INVALID_GRANT——清残留
+        // 并对新后端重走 authorize（正典镜像 lab-nextjs SSO_FLOW_BACKEND_KEY
+        // 记账链语义；startAuthorize 调用时新鲜读基址）。
+        const backendParam = params.get("backend");
+        if (
+          backendParam &&
+          KNOWN_BACKENDS.some((b) => b.mode === backendParam) &&
+          getActiveBackend().mode !== backendParam
+        ) {
+          setBackendOverride(backendParam as BackendMode);
+          // 清残留（backend 同批清——落地即消费，残留 reload 会二次触发落地链）
+          params.delete("code");
+          params.delete("state");
+          params.delete("backend");
+          const restartSearch = params.toString();
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + (restartSearch ? `?${restartSearch}` : ""),
+          );
+          setStatus(`检测到后端已切换（${backendParam}），正在对新后端重走 SSO…`);
+          await startAuthorize();
+          return;
+        }
+
         // 清掉 URL 上的 code/state 防止 reload 时重复触发阶段 1
         params.delete("code");
         params.delete("state");
@@ -178,40 +255,8 @@ export function LoginPage() {
         return;
       }
 
-      // 阶段 2：无回调参数 → 调 authorize 让 saas 跳过来
-      setStatus(`未登录，正在跳 SaaS 多租户多应用身份平台（backend=${apiMode}）…`);
-      // from 存 sessionStorage 随 state 走（redirect_uri 保持裸 /login 精确匹配白名单）
-      if (from) sessionStorage.setItem(SSO_FROM_STORAGE_KEY, from);
-      // 用绝对 URL 指向本仓裸 /login。saas 收到 redirect_uri 后会原样回跳到
-      // /login?code=...&state=...，让 LoginPage 进入阶段 1 验 state 后换 token。
-      // client_id 与 saas 注册的应用标识对应。
-      // 幂等：StrictMode 让 effect 多次跑时复用已存的 csrfState，避免用不同 state 覆盖
-      // sessionStorage 导致回跳时 state 校验失败。
-      let csrfState = sessionStorage.getItem(SSO_STATE_STORAGE_KEY);
-      if (!csrfState) {
-        csrfState = generateOauthState();
-        sessionStorage.setItem(SSO_STATE_STORAGE_KEY, csrfState);
-      }
-      try {
-        const resp = await authSsoAuthorize(
-          {
-            response_type: "code" satisfies OAuthResponseType,
-            client_id: OAUTH_CLIENT_ID,
-            redirect_uri: computeRedirectUri(),
-            state: csrfState,
-          },
-          { baseURL: baseUrl },
-        );
-        const url = (resp.data as { authorizeUrl?: string }).authorizeUrl;
-        if (url) {
-          window.location.href = url;
-        } else {
-          setStatus("authorizeUrl 缺失，请检查 msw / saas 配置");
-        }
-      } catch (err) {
-        setStatus(`SSO 跳转失败（${(err as Error).message ?? "unknown"}）`);
-        sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
-      }
+      // 阶段 2：无回调参数 → 常规入口（authorize 体已抽 startAuthorize，定义在分支前）
+      await startAuthorize();
     })();
   }, [ssoEnabled, state.kind, params, baseUrl, navigate, setSession, apiMode]);
 
