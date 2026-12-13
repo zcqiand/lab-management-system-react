@@ -8,15 +8,15 @@
   "ran": [
     "L1"
   ],
-  "checked_at": "2026-12-09T20:11:26+0800",
+  "checked_at": "2026-12-13T16:57:27+0800",
   "gates": [
     {
       "level": "L1",
       "name": "格式",
       "passed": false,
-      "returncode": 2,
-      "duration_s": 4.735,
-      "output": "Checking formatting...\nError occurred when checking code style in the above file.\n[\u001b[31merror\u001b[39m] src/components/app/app-shell.tsx: SyntaxError: ')' expected. (81:9)\n[\u001b[31merror\u001b[39m]   79 |       ) : (\n[\u001b[31merror\u001b[39m]   80 |         <SidebarNav menus={backendMenus ?? []} appCode={APP_CODE} appName={APP_NAME} />\n[\u001b[31merror\u001b[39m] > 81 |         {/* 1.C-4（2026-12-09 人裁）：后端切换器只放登录界面，内页挂载已撤 */}\n[\u001b[31merror\u001b[39m]      |         ^\n[\u001b[31merror\u001b[39m]   82 |       )}\n[\u001b[31merror\u001b[39m]   83 |       <main className=\"flex-1 flex flex-col min-w-0\">\n[\u001b[31merror\u001b[39m]   84 |         <header className=\"h-14 bg-white border-b flex items-center px-6 gap-4\">"
+      "returncode": 1,
+      "duration_s": 5.406,
+      "output": "Checking formatting...\n[\u001b[33mwarn\u001b[39m] src/pages/LoginPage.tsx\n[\u001b[33mwarn\u001b[39m] tests/features/auth/loginPageBackendParam.dom.test.tsx\n[\u001b[33mwarn\u001b[39m] Code style issues found in 2 files. Run Prettier with --write to fix."
     }
   ]
 }
