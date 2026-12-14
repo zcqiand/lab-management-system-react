@@ -12,19 +12,17 @@ RUN npm config set registry https://registry.npmmirror.com
 # alpine 默认无 git / ca-certificates,装上以 clone sibling (file: 依赖 + gen:shared)
 RUN apk add --no-cache git ca-certificates
 
-# 拉 sibling 仓（file: 依赖 + gen:shared 需要 sibling 存在）
-RUN git clone --depth 1 https://github.com/zcqiand/lab-management-system-msw.git ../lab-management-system-msw \
- && git clone --depth 1 https://github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared \
- && git clone --depth 1 https://github.com/zcqiand/lab-management-system-rules.git ../lab-management-system-rules
-# rules sibling（REQ-2026-044 批② labRules orval entry 读
-# ../lab-management-system-rules/generated/openapi/openapi.yaml——生成物已入库，
-# clone 即得。v0.3.35 首航实锤漏 clone=Docker build orval ENOENT deploy 红）
+# 拉 sibling 仓（gen:shared 需要 shared 存在）
+# msw clone 已退役：package.json 对 @lab/management-system-msw 零引用（lockfile 0 hit），
+# 仅剩 main.tsx/global-setup 两条注释提及——GitHub 仓仍在，本行原样能跑但纯死重。
+# rules sibling 已退役（REQ-2026-044 批④ ADR-0062：labRules orval entry 退役，
+# gen:shared 不再读 rules yaml——批② 的 clone 步骤随批④ 摘除；CI test job 的
+# rules sibling clone 保留，global-setup :5214 活体仍需兄弟仓在位）
+RUN git clone --depth 1 https://github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared
 
 COPY package.json package-lock.json ./
-# 用 npm install 不是 npm ci:package.json 引用 file:../lab-management-system-msw
-# (file path 版本),旧 lockfile 锁了 0.1.0 → npm ci 严格不匹配。
-# npm install 按 package.json + sibling 实际版本安装,自动重写 lockfile。
-# --legacy-peer-deps 兼容某些宽松 peer 依赖。
+# npm install 形状沿用（历史上因 file:../msw 依赖不能用 npm ci；该依赖已摘，
+# npm ci 理论上可用——锁行为面另批裁，不动）。--legacy-peer-deps 兼容宽松 peer 依赖。
 RUN npm install --legacy-peer-deps --no-audit --no-fund
 
 COPY . .
