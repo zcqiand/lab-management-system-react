@@ -14,7 +14,11 @@ RUN apk add --no-cache git ca-certificates
 
 # 拉 sibling 仓（file: 依赖 + gen:shared 需要 sibling 存在）
 RUN git clone --depth 1 https://github.com/zcqiand/lab-management-system-msw.git ../lab-management-system-msw \
- && git clone --depth 1 https://github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared
+ && git clone --depth 1 https://github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared \
+ && git clone --depth 1 https://github.com/zcqiand/lab-management-system-rules.git ../lab-management-system-rules
+# rules sibling（REQ-2026-044 批② labRules orval entry 读
+# ../lab-management-system-rules/generated/openapi/openapi.yaml——生成物已入库，
+# clone 即得。v0.3.35 首航实锤漏 clone=Docker build orval ENOENT deploy 红）
 
 COPY package.json package-lock.json ./
 # 用 npm install 不是 npm ci:package.json 引用 file:../lab-management-system-msw
