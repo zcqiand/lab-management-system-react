@@ -2,7 +2,7 @@
 //
 // UI 模式（对齐 REF nextjs ContractsPage）：
 //   - 顶部筛选条（status select / keyword input）
-//   - 表格：合同编号 / 项目名称 / 委托单位 / 见证人 / 状态 / 委托日期
+//   - 表格：合同编号 / 项目名称 / 委托单位 / 见证人 / 状态 / 签订日期
 //   - 「新建」按钮 → Dialog 弹窗（覆盖在表格之上）
 //   - 编辑按钮 → Dialog 弹窗（预填该行）
 //   - 删除按钮 → confirm + 调 DELETE
@@ -201,7 +201,7 @@ export function ContractsList() {
                 <th className="px-4 py-2 text-left">委托单位</th>
                 <th className="px-4 py-2 text-left">见证人</th>
                 <th className="px-4 py-2 text-left">状态</th>
-                <th className="px-4 py-2 text-left">委托日期</th>
+                <th className="px-4 py-2 text-left">签订日期</th>
                 <th className="px-4 py-2 text-right">操作</th>
               </tr>
             </thead>
@@ -448,7 +448,8 @@ function ContractFormBody({
           onChange={(v) => patch("contactPhone", v)}
         />
         <Field
-          label="委托日期 (YYYY-MM-DD)"
+          // 2026-12-12 用户裁定（nextjs/vue 同款）：签订日期紧跟合同编号；字段线名 entrustedDate 不变
+          label="签订日期 (YYYY-MM-DD)"
           value={body.entrustedDate ?? ""}
           onChange={(v) => patch("entrustedDate", v)}
         />

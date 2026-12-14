@@ -1,4 +1,4 @@
-import { describe, expect, beforeEach } from "vitest";
+import { describe, expect, beforeEach, it } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { fnTest } from "../../fn";
 import { installRealChain, SEED } from "../../helpers/real-chain";
@@ -67,4 +67,13 @@ describe("M02.F01 合同管理", () => {
       });
     },
   );
+
+  // 2026-12-12 用户裁定（nextjs/vue 已落地，ui-parity e2e 同源）：表头日期列
+  // 文案=签订日期（字段线名 entrustedDate 不变）。文案检查不入树锚。
+  it("合同表头日期列=签订日期", { timeout: 45_000 }, async () => {
+    render(<ContractsList />);
+    await waitFor(() => {
+      expect(screen.getByText("签订日期")).toBeTruthy();
+    });
+  });
 });
