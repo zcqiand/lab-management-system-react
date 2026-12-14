@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- docs(tree): **树镜像 descope——M06 F01-F10 + M04 F06-F09 81 镜像行翻已废弃（REQ-2026-044 批② sibling 同步批，ADR-0061 人裁凭证，2026-12-14）**——确定性变换脚本产 candidate+patch 文摘（suite _work/descope-transform.py），模型只做转录式小步 Edit（每段提案→--approve→单次 Edit，禁整文件单发 Write），byte-equal 终验；本仓措辞：orval 生成源切 rules yaml，前端直连 rules。
+
 - fix(deploy): **Dockerfile 补 clone rules sibling——批② labRules orval entry 的 Docker build 前置件（REQ-2026-044）**——orval.config.ts 批② 起 labRules entry 读 `../lab-management-system-rules/generated/openapi/openapi.yaml`（生成物已入库 clone 即得），而 Dockerfile builder 段此前只 clone msw+shared 两个 sibling → deploy job 的 `npx vite build`（prebuild gen:shared）orval ENOENT。vue v0.3.59（run 49200243627）/nextjs v0.3.98（run 49200222659）首航实锤同款，本仓 v0.3.35 deploy 未走到（CI test job 先红）但形状必然命中，随批预防性补齐：clone 链追加 rules sibling。**同批定性**：本 tag CI test job L4「牌号维护：新建按钮开弹窗」30s waitFor 超时（run 49200233329）=负载假红——本地复跑 21/21 全绿（弹窗 354ms，超时上限 30s 为批② findByRole 显式值），三 tag 并行 deploy + 本地 live 栈重负载窗口命中。**兄弟仓同步清单**：lab-vue / lab-nextjs 同款 clone 补齐（同 commit 各自落地）。
 
 - fix(contracts): **表头/表单日期列文案 委托日期→签订日期（2026-12-12 用户裁定三端对齐收尾，本仓为漂移端补齐）**——ContractsList.tsx 三处：列表表头、新建/编辑表单 label（线名 entrustedDate 不变，纯文案面）。nextjs/vue 已随裁定落地，e2e ui-parity AC-1 三端表头全等断言（签订日期）本仓唯一红实证。**测试**：contractsList.dom.test.tsx 新增 `it("合同表头日期列=签订日期")`（无 fn 锚——纯文案检查不占树 ID；getByText("签订日期") 钉）。**phase-lock**：写测试入红 → gate L4 真红落证（07:09:17 levels=[L4]）→ 正门 `--to green` → 实现 → 4/4 绿。**兄弟仓同步清单**：无（本仓为最后落地端，收尾即闭环）。

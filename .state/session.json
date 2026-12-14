@@ -1,20 +1,20 @@
 {
-  "current_task": "1.C-5 接收端落地收官（2026-12-13 人裁：OAuth 回跳带 backend 参数）",
+  "schema": 1,
+  "project": "lab-management-system-react",
+  "updated_at": "2026-12-14",
+  "current_task": "REQ-2026-044 批② 树镜像 descope 落盘收口",
   "done": [
-    "??→|| 人员列回退（1123c51/5b3a36f 两仓）+ 取消后「待安排」回归断言",
-    "UX catch+toast：取消/保存/删除失败反馈 + fetchContracts catch + App.tsx Toaster（af6f6c5/6994bd6）",
-    "顶栏 UserMenu 追平 nextjs（79ffc95，登出收进菜单 M01.F05.I05）",
-    "树：M03.F01.I11 新增 + M03.F02.I03 废弃→回活，shared 人批+两仓镜像，令牌全焚，REQ-2026-043 立案（shared 7afd286 / react c95521e / nextjs 830d284）",
-    "接样页锚位重排：新建 I03/编辑 I04/删除 I05/过滤器 I11（react f29ea8d / nextjs c916174），红先证据双仓，TRACE_MAP 再生死引用 0，双仓全门 L0-L5 exit 0",
-    "终审 fable QUALITY PASS + SPEC PASS；F1/F3 补正（react 6aa1159 / shared a13c54d），F2/F4 deferred 入账；suite gitlink 4ae0a92",
-    "1.C-5 接收端落地（2026-12-13 人裁，正典镜像 lab-nextjs 接收端）：LoginPage.tsx 阶段 2 authorize 抽 startAuthorize 局部函数（定义在回调分支前避 TDZ，调用时新鲜读基址/getApiMode）；backend apply 块在 state 校验通过后（KNOWN_BACKENDS.some 校验 + 同值不写覆盖；落地即清 code/state/backend → replaceState → 重走 authorize，旧 code 不换 token）；tests/features/auth/loginPageBackendParam.dom.test.tsx 4 例（axios vi.mock 队列 + config.baseURL 面 :5204 重走断言 + state=evil 零请求钉）；红证 L4 gate 在案 → phase --to green → 实现 → 全量门 L0-L5 exit 0（2026-12-13）"
+    "批② 树镜像 descope 81 行落盘（byte-equal 验讫）",
+    "REQ-2026-044 批③ rules 直连(e625725)",
+    "v0.3.35 CI L4 牌号弹窗 30s 超时定性=负载假红(本地 21/21 绿)",
+    "Dockerfile 补 clone rules sibling(4516f25)",
+    "v0.3.36-20261214 复航 tag 已推，盯守中"
   ],
-  "next": "vue 回放本批全量（??→||、UX toast、锚位重排树镜像+页面锚、UserMenu）随段⑤整页对齐批；若动 FlowStagePage 组件测试先看 F2 deferred（自传 props 仍挂 I06/I02 旧锚两仓）",
+  "next": [
+    "v0.3.36 CI+deploy 绿→prod 探活(Mozilla UA)",
+    "全绿后 REQ §6 补探活注记"
+  ],
   "open_questions": [],
-  "dont": [
-    "树变更禁私改——走 tree_change 提案；mirror 免批 reason 必须引 REQ-YYYY-NNN（本批锚=REQ-2026-043）",
-    "axios 自定义 adapter 失败注入必须 throw isAxiosError 形——返回 500 response=success（本批新指纹）",
-    "sonner 2 Toaster jsdom 不渲染——断言走 vi.mock toast spy",
-    "phase 出红必须 gate L4 真红落 red.json，无红证时用 checkout 旧实现/旧测试取证的诚实通道，零 --force"
-  ]
+  "dont": "负载假红禁改断言；orval input sibling 扩面必须随 Dockerfile clone 链同批",
+  "last_gate_passed_at": "2026-12-14"
 }
