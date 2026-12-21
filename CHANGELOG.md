@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- docs(screenshots): **截图审核批①正式件入库（27 张，2026-12-21）**——按功能子项编号+序号命名（M03.F01.I01-01.png 形；dashboard/inspection-calculation-rules 树未挂编号回退 slug），来源=lab-management-system-e2e ui-review 截图 tour 分发（teardown copyShotsToRepos，白名单=manifest 桩）；再生=跑 e2e 仓截图 tour。书/课件天然素材。
+
 - chore(docker): **Dockerfile rules sibling clone 退役 + msw 死重 clone 摘除（REQ-2026-044 批④ ADR-0062 挂账收口，2026-12-14）**——builder 段 RUN clone 链摘除两条：①rules sibling（批② labRules orval entry 前置件；批④ labRules entry 退役后 gen:shared 不再读 rules yaml，build 期 clone 随批④ 摘除——**CI test job 的 rules sibling clone 保留**，rules 域直连镜像批 bc68603 起 global-setup 以 rules :5214 活体为测试前置，兄弟仓在位仍是硬依赖，撤了=spawn ENOENT 连红前科）；②msw sibling（`git ls-remote` 实证 GitHub 仓仍存在（HEAD c91ba01），但 package.json 对 `@lab/management-system-msw` 零引用（lockfile 0 hit），仅 main.tsx/global-setup 两条注释提及——原样能跑但纯死重）。同批修陈旧注释：npm install 形状沿用理由（file:../msw 依赖已摘，npm ci 理论上可用，锁行为面另批裁不动）。纯 build 期 dead-weight 摘除，零运行时影响；gate L0-L5 全绿。**兄弟仓同步清单**：lab-vue / lab-nextjs 同款同批（msw 项仅 react——nextjs msw 走 vendor/、vue 无 msw 引用）。
 
 - chore(orval): **labRules entry 退役——M06/M04 SSOT 回归 shared 全量 spec（REQ-2026-044 批④ ADR-0062，2026-12-14）**——shared `6b5b6a4` 全量 spec 复活 M06/M04 面，主 lab entry 直吃全量 spec 重新覆盖 8 个 M06/M04 tag 目录（形状≡批② 前；endpoints 零 diff 实证，与批② 双 entry regen 零 diff 先例同构）；`orval.config.ts` 摘 labRules entry（其源 rules 仓 generated/openapi/openapi.yaml 随批④ SSOT 回归已物理删除）。**M06→rules 调用地址分流不变**：transport 层 rules-dispatch（axios 拦截器按路径前缀分流，`src/api/rules-dispatch.ts` SSOT）对生成面无感知——生成物从哪份 yaml 来与运行时打到哪个后端是两层。`.state/last-gen-shared.json` marker 推进 `6b5b6a4`；`.state/alignment.json` 随批② 树镜像 descope 收账（241→82 告警）。gate L0-L5 全绿（53 文件/324 测试）。**兄弟仓同步清单**：lab-vue / lab-angular / lab-react-native / lab-nextjs 同形状同批；swift/android/harmonyos 消费全量 spec 零 diff 不进本波。
