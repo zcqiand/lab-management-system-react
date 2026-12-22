@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- chore(gen-shared): marker 刷至 shared ec07ab2（2026-12-22 CT SSOT §3 staleness 零 diff 收账批）——落后 1 commit（ec07ab2=门禁状态落账非契约），gen 复跑生成物零 diff，仅补 marker 同步账。本仓门 2026-12-22 收工复跑 rc=0（树字节不变）。
 - docs(screenshots): **截图审核批①正式件入库（27 张，2026-12-21）**——按功能子项编号+序号命名（M03.F01.I01-01.png 形；dashboard/inspection-calculation-rules 树未挂编号回退 slug），来源=lab-management-system-e2e ui-review 截图 tour 分发（teardown copyShotsToRepos，白名单=manifest 桩）；再生=跑 e2e 仓截图 tour。书/课件天然素材。
 
 - chore(docker): **Dockerfile rules sibling clone 退役 + msw 死重 clone 摘除（REQ-2026-044 批④ ADR-0062 挂账收口，2026-12-14）**——builder 段 RUN clone 链摘除两条：①rules sibling（批② labRules orval entry 前置件；批④ labRules entry 退役后 gen:shared 不再读 rules yaml，build 期 clone 随批④ 摘除——**CI test job 的 rules sibling clone 保留**，rules 域直连镜像批 bc68603 起 global-setup 以 rules :5214 活体为测试前置，兄弟仓在位仍是硬依赖，撤了=spawn ENOENT 连红前科）；②msw sibling（`git ls-remote` 实证 GitHub 仓仍存在（HEAD c91ba01），但 package.json 对 `@lab/management-system-msw` 零引用（lockfile 0 hit），仅 main.tsx/global-setup 两条注释提及——原样能跑但纯死重）。同批修陈旧注释：npm install 形状沿用理由（file:../msw 依赖已摘，npm ci 理论上可用，锁行为面另批裁不动）。纯 build 期 dead-weight 摘除，零运行时影响；gate L0-L5 全绿。**兄弟仓同步清单**：lab-vue / lab-nextjs 同款同批（msw 项仅 react——nextjs msw 走 vendor/、vue 无 msw 引用）。
