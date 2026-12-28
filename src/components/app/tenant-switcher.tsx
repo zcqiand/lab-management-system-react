@@ -21,6 +21,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { isErrorResponse, sessionTenantsList, useAuth } from "@/state/auth-context";
+import { useI18n } from "@/i18n/use-i18n";
+
+type TenantError =
+  | { key: "tenant.notFound" }
+  | { key: "tenant.switchFailed"; params: { message: string } }
+  | null;
 
 function defaultReload(): void {
   window.location.reload();
@@ -32,8 +38,9 @@ export function TenantSwitcher({
   /** 切换成功回调（AppShell 传整页刷新；测试注桩） */
   onSwitched?: () => void;
 }) {
+  const { t } = useI18n();
   const { state, switchTenant } = useAuth();
-  const [error, setError] = useState("");
+  const [error, setError] = useState<TenantError>(null);
   const [pending, setPending] = useState(false);
   const current = state.kind === "authenticated" ? state.value.tenant : null;
   const tenants = sessionTenantsList();
@@ -42,7 +49,7 @@ export function TenantSwitcher({
     if (pending) return;
     if (current && tenantId === current.tenantId) return;
     setPending(true);
-    setError("");
+    setError(null);
     const resp = await switchTenant({ tenantId });
     setPending(false);
     if (isErrorResponse(resp)) {
@@ -50,8 +57,8 @@ export function TenantSwitcher({
       // status code 404"），404=目标租户不存在或非成员
       setError(
         resp.message.includes("404")
-          ? "该租户不存在或你不是其成员"
-          : `切换失败：${resp.message}`,
+          ? { key: "tenant.notFound" }
+          : { key: "tenant.switchFailed", params: { message: resp.message } },
       );
       return;
     }
@@ -68,30 +75,30 @@ export function TenantSwitcher({
             className="gap-2"
             data-testid="tenant-switcher"
             data-fn="M00.F02.I01"
-            title={current ? current.name : "选择租户"}
+            title={current ? current.name : t("tenant.select")}
           >
             <Building2 className="h-4 w-4 text-slate-500" />
             <span className="max-w-40 truncate font-medium">
-              {current ? current.name : "选择租户"}
+              {current ? current.name : t("tenant.select")}
             </span>
             <ChevronsUpDown className="h-3.5 w-3.5 text-slate-400" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
-          <DropdownMenuLabel>切换租户</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("tenant.switch")}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {tenants.map((t) => (
+          {tenants.map((tenant) => (
             <DropdownMenuItem
-              key={t.tenantId}
-              data-testid={`tenant-option-${t.tenantId}`}
+              key={tenant.tenantId}
+              data-testid={`tenant-option-${tenant.tenantId}`}
               className="cursor-pointer"
-              onSelect={() => void onSwitch(t.tenantId)}
+              onSelect={() => void onSwitch(tenant.tenantId)}
             >
               <Building2 className="mr-2 h-4 w-4 shrink-0 text-slate-500" />
               <span className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">{t.name}</span>
+                <span className="truncate font-medium">{tenant.name}</span>
                 <span className="truncate font-mono text-xs text-slate-500">
-                  {t.code}
+                  {tenant.code}
                 </span>
               </span>
             </DropdownMenuItem>
@@ -100,7 +107,7 @@ export function TenantSwitcher({
       </DropdownMenu>
       {error && (
         <p className="text-xs text-destructive" data-testid="tenant-switcher-error">
-          {error}
+          {t(error.key, error.key === "tenant.switchFailed" ? error.params : undefined)}
         </p>
       )}
     </div>

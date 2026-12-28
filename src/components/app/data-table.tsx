@@ -10,6 +10,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/app/empty-state";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n/use-i18n";
 
 export interface Column<T> {
   /** 表头文案 */
@@ -41,6 +42,7 @@ function DataTable<T>({
   onRowClick?: (row: T) => void;
   className?: string;
 }) {
+  const { t } = useI18n();
   if (loading) {
     return (
       <div className="rounded-lg border">
@@ -71,7 +73,7 @@ function DataTable<T>({
   }
 
   if (data.length === 0) {
-    return <>{empty ?? <EmptyState title="暂无数据" />}</>;
+    return <>{empty ?? <EmptyState title={t("common.noData")} />}</>;
   }
 
   return (

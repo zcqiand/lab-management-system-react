@@ -1,20 +1,29 @@
 {
   "schema": 1,
   "project": "lab-management-system-react",
-  "updated_at": "2026-12-14",
-  "current_task": "REQ-2026-044 批② 树镜像 descope 落盘收口",
+  "updated_at": "2026-12-27",
+  "current_task": "六语内页波（lab-react）：R-A/R-B/R-C/R-D1 已完成，下一步 R-D2 收样表单/样品域",
   "done": [
-    "批② 树镜像 descope 81 行落盘（byte-equal 验讫）",
-    "REQ-2026-044 批③ rules 直连(e625725)",
-    "v0.3.35 CI L4 牌号弹窗 30s 超时定性=负载假红(本地 21/21 绿)",
-    "Dockerfile 补 clone rules sibling(4516f25)",
-    "v0.3.36-20261214 复航 tag 已推，盯守中"
+    "零依赖 i18n 内核 src/i18n/{messages,core,index,use-i18n}.ts（zh-CN 默认 + zh-TW/en/ja/de/es；lab.locale localStorage + lab_locale cookie 回退 + <html lang>；zh-CN 键集类型基 + 占位符替换与回退 + withLocaleParam）",
+    "LoginPage 文案全量 t() 化、状态改 key+params 即时重译、挂载 LanguageSwitcher；BackendSwitcher title/菜单标签本地化；标题/说明/状态/流程 break-words、切换器 min-w-0+truncate 防长德语/西语撑破布局",
+    "SSO locale 收发：callback 仅在 state 校验通过后落地 ?locale=（非法忽略；state 不匹配不落地），清 URL locale 参数；authorize 发起端 withLocaleParam 仅非默认语言追加 ?locale= 且保留原参数；重走 authorize 分支同批清 locale",
+    "TDD：tests/lib/i18n.dom.test.ts 9 例 + tests/features/auth/loginI18n.dom.test.tsx 7 例 + tests/features/auth/loginLocaleParam.dom.test.tsx 5 例；phase lock 合规（L4 红证 → 出红区 → 实现）；全量门 L0-L5 exit 0（2026-12-26）",
+    "CHANGELOG [Unreleased] 增记六语登录镜像波 + 兄弟仓同步清单（lab-nextjs 试点；lab-vue/angular、saas-react/vue/angular 本轮同批回归）",
+    "内页波 R-A（2026-12-27）：inner-common-messages.ts（33 键 common.*）+ inner-shell-messages.ts（shell/sidebar/tenant/console/catchall）+ inner-messages.ts 合并并 spread 进 messages.ts 六语对象；接线 app-shell/sidebar-nav/tenant-switcher/user-menu/dialog-header-actions/pagination-bar/data-table/confirm-dialog/ConfirmModal/page-loading/inline-loading/bad-path-redirect；tests/lib/innerI18nShell.dom.test.tsx 3 例；phase lock L4 红证 → 出红区 → 实现 → 全门 L0-L5 exit 0",
+    "内页波 R-B（2026-12-27）：inner-dict-messages.ts + inner-contracts-messages.ts，inner-messages.ts 合并；接线 Models/Specifications/Grades/Brands 四页 + CategoryDictList + ContractsList；tests/lib/innerI18nDictContracts.dom.test.tsx 3 例；phase lock L4 红证 → 出红区 → 实现 → 全门 L0-L5 exit 0",
+    "内页波 R-C（2026-12-27）：inner-flow-messages.ts + inner-task-report-messages.ts + inner-dashboard-messages.ts（含汇总页扩展 33 键×6 语），inner-messages.ts 合并；flowStageLabel 六语 helper；接线 FlowStagePage + 4 报告页 + TaskAssignmentList + SummaryList；tests/lib/innerI18nFlowSummary.dom.test.tsx 6 例；phase lock L4 红证 → 出红区 → 实现 → 全门 L0-L5 exit 0",
+    "内页波 R-D1（2026-12-27）：inner-receipt-list-messages.ts + inner-receipt-detail-messages.ts（含本仓补键与 en/de/es 内联尾空格），inner-messages.ts 合并；接线 ReceiptsList + ReceiptDetail（flowStageLabel/flow.result.*）；tests/lib/innerI18nReceipts.dom.test.tsx 4 例；phase lock L4 红证 → 出红区 → 实现（中段补 fixture flowStatus 过滤再红取证）→ 全门 L0-L5 exit 0"
   ],
   "next": [
-    "v0.3.36 CI+deploy 绿→prod 探活(Mozilla UA)",
-    "全绿后 REQ §6 补探活注记"
+    "lab-react 内页波后续域：R-D2 收样表单/样品域（ReceiptFormModal/SampleManagerModal/retestMode 等）、R-E 检测能力域、R-F 数据录入域（词条正典参考 lab-nextjs 对应 inner-*-messages.ts）",
+    "lab-vue / lab-angular 内页镜像；移动栈内页镜像",
+    "跨仓共享 i18n SSOT 升格 shared 需人批（禁消费仓单方面修改 shared 契约）",
+    "Phase 2 参考数据 code→label 翻译（方案 A 后置；Phase 1 不改 DB/种子/契约，CT 无需同步）",
+    "提交/推送待人裁"
   ],
-  "open_questions": [],
-  "dont": "负载假红禁改断言；orval input sibling 扩面必须随 Dockerfile clone 链同批",
-  "last_gate_passed_at": "2026-12-14"
+  "open_questions": [
+    "六仓 i18n 内核为同构复制（各仓零依赖），是否升格为 shared 生成物需人裁"
+  ],
+  "dont": "负载假红禁改断言；orval input sibling 扩面必须随 Dockerfile clone 链同批；i18n 默认语言不追加 ?locale= 保持既有 URL 形状，?locale= 非法值忽略不 throw；Phase 1 只译 UI chrome，禁把测试/演示数据或后端契约字面量硬翻；新增 UI 文案必须走 t() 且六语目录键集合对齐（单测守着）；写测试文件会自动入 red 区",
+  "last_gate_passed_at": "2026-12-27 (L0-L5 全绿)"
 }

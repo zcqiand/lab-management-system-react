@@ -16,6 +16,7 @@
 
 import { Navigate, useLocation } from "react-router-dom";
 import { EmptyState } from "@/components/app/empty-state";
+import { useI18n } from "@/i18n/use-i18n";
 
 const BAD_PATH_PREFIXES = new Set(["undefined", "null", "NaN", "false", "true"]);
 
@@ -38,6 +39,7 @@ export function clearSsoBroken(): void {
 }
 
 export function BadPathRedirect() {
+  const { t } = useI18n();
   const location = useLocation();
   const firstSegment = location.pathname.split("/").filter(Boolean)[0] ?? "";
 
@@ -49,7 +51,7 @@ export function BadPathRedirect() {
   }
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <EmptyState title="404" description="页面不存在" />
+      <EmptyState title="404" description={t("common.pageNotFound")} />
     </div>
   );
 }

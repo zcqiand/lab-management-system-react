@@ -19,7 +19,7 @@ import { receiptsActFlowIssuance } from "@/api/endpoints/receipts/receipts";
 import { receiptsActFlowReceiving } from "@/api/endpoints/receipts/receipts";
 import { receiptsActFlowReview } from "@/api/endpoints/receipts/receipts";
 
-export { FLOW_STAGE_LABELS } from "@/lib/flow-labels";
+export { FLOW_STAGE_LABELS, flowStageLabel } from "@/lib/flow-labels";
 
 /** 流程阶段顺序（前进 = 提交，后退 = 退回/撤回） */
 export const FLOW_STAGE_ORDER: FlowStatus[] = [

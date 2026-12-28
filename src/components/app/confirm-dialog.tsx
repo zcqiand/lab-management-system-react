@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/i18n/use-i18n";
 
 /**
  * 危险操作二次确认。删除、批量作废等统一走这里，禁止用 window.confirm。
@@ -20,8 +21,8 @@ function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmText = "确认",
-  cancelText = "取消",
+  confirmText,
+  cancelText,
   destructive = false,
   loading = false,
   onConfirm,
@@ -36,6 +37,7 @@ function ConfirmDialog({
   loading?: boolean;
   onConfirm: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -44,7 +46,9 @@ function ConfirmDialog({
           {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>{cancelText}</AlertDialogCancel>
+          <AlertDialogCancel disabled={loading}>
+            {cancelText ?? t("common.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             disabled={loading}
             onClick={(e) => {
@@ -53,7 +57,7 @@ function ConfirmDialog({
             }}
             className={cn(destructive && buttonVariants({ variant: "destructive" }))}
           >
-            {confirmText}
+            {confirmText ?? t("common.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

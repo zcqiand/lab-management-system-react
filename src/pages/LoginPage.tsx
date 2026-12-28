@@ -29,6 +29,9 @@ import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
 import { sanitizeRedirect } from "@/lib/sanitize-redirect";
 import { clearSsoBroken } from "@/components/app/bad-path-redirect";
 import { BackendSwitcher } from "@/components/app/backend-switcher";
+import { LanguageSwitcher } from "@/components/app/language-switcher";
+import { isLocale, setLocale, withLocaleParam } from "@/i18n";
+import { useI18n } from "@/i18n/use-i18n";
 import type {
   LoginResponse,
   OAuthGrantType,
@@ -79,13 +82,21 @@ function computeRedirectUri(): string {
   return `${window.location.origin}/login`;
 }
 
+type LoginStatus = {
+  key: string;
+  params?: Record<string, string | number>;
+};
+
 export function LoginPage() {
   const { state, setSession } = useAuth();
   const baseUrl = getApiBaseUrl();
   const apiMode = getApiMode();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [status, setStatus] = useState<string>("检查登录态…");
+  const { t } = useI18n();
+  const [status, setStatus] = useState<LoginStatus>({
+    key: "login.status.checking",
+  });
 
   // ADR-0014：后端塌缩到单 URL 后，"当前 backend 是否启用 SSO" 简化为
   // "是否配了后端"（baseUrl 非空 = 同源走 Route Handler 或跨源走真后端，SSO 都可达）。
@@ -95,7 +106,7 @@ export function LoginPage() {
   useEffect(() => {
     void (async () => {
       if (!ssoEnabled) {
-        setStatus(`当前 backend（${apiMode}）未启用 SSO，请检查 VITE_API_BASE_URL`);
+        setStatus({ key: "login.status.ssoDisabled", params: { backend: apiMode } });
         return;
       }
       // 等 hydrate 完成（state.kind: idle → anonymous）后再触发 SSO。
@@ -105,7 +116,7 @@ export function LoginPage() {
 
       // SSO loop break：saas 端返回 /undefined 字面量时跳过 SSO，显示提示不再跳。
       if (typeof window !== "undefined" && sessionStorage.getItem("lab.sso.broken")) {
-        setStatus("检测到 SSO 重定向环（saas 端返回 /undefined 字面量），已停止自动跳转");
+        setStatus({ key: "login.status.ssoBroken" });
         return;
       }
 
@@ -128,7 +139,10 @@ export function LoginPage() {
         // 调用时新鲜读基址/模式（非渲染期闭包）：backend 回传落地要求对新后端
         // 发起 authorize，闭包值是旧渲染快照会打回旧后端（lab-nextjs 同款纪律）。
         const authorizeBaseUrl = getApiBaseUrl();
-        setStatus(`未登录，正在跳 SaaS 多租户多应用身份平台（backend=${getApiMode()}）…`);
+        setStatus({
+          key: "login.status.redirecting",
+          params: { backend: getApiMode() },
+        });
         // from 存 sessionStorage 随 state 走（redirect_uri 保持裸 /login 精确匹配白名单）
         if (from) sessionStorage.setItem(SSO_FROM_STORAGE_KEY, from);
         // 用绝对 URL 指向本仓裸 /login。saas 收到 redirect_uri 后会原样回跳到
@@ -153,12 +167,15 @@ export function LoginPage() {
           );
           const url = (resp.data as { authorizeUrl?: string }).authorizeUrl;
           if (url) {
-            window.location.href = url;
+            window.location.href = withLocaleParam(url);
           } else {
-            setStatus("authorizeUrl 缺失，请检查 msw / saas 配置");
+            setStatus({ key: "login.status.authorizeUrlMissing" });
           }
         } catch (err) {
-          setStatus(`SSO 跳转失败（${(err as Error).message ?? "unknown"}）`);
+          setStatus({
+            key: "login.status.authorizeFailed",
+            params: { message: (err as Error).message ?? "unknown" },
+          });
           sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
         }
       };
@@ -170,12 +187,20 @@ export function LoginPage() {
             ? sessionStorage.getItem(SSO_STATE_STORAGE_KEY)
             : null;
         if (!expectedState || expectedState !== stateParam) {
-          setStatus("state 校验失败（可能 session 过期或被攻击），请重新登录");
+          setStatus({ key: "login.status.stateInvalid" });
           sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
           return;
         }
         // state 验证通过，立即清掉（一次性）
         sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
+
+        // 跳板回传的语言选择（2026-12-26 六语镜像波）：saas 登录页切换器选择随
+        // OAuth 回跳以 ?locale=<code> 带回；state 校验通过后才落地（防伪造 URL
+        // 翻语言偏好）；无效值忽略。
+        const localeParam = params.get("locale");
+        if (isLocale(localeParam)) {
+          setLocale(localeParam);
+        }
 
         // 跳板回传的后端选择（2026-12-13 人裁 1.C-5：回传 backend 参数接线）：
         // saas 登录页切换器选择随 OAuth 回跳以 ?backend= 带回。state 校验通过后才
@@ -195,13 +220,17 @@ export function LoginPage() {
           params.delete("code");
           params.delete("state");
           params.delete("backend");
+          params.delete("locale");
           const restartSearch = params.toString();
           window.history.replaceState(
             null,
             "",
             window.location.pathname + (restartSearch ? `?${restartSearch}` : ""),
           );
-          setStatus(`检测到后端已切换（${backendParam}），正在对新后端重走 SSO…`);
+          setStatus({
+            key: "login.status.backendChanged",
+            params: { backend: backendParam },
+          });
           await startAuthorize();
           return;
         }
@@ -209,11 +238,12 @@ export function LoginPage() {
         // 清掉 URL 上的 code/state 防止 reload 时重复触发阶段 1
         params.delete("code");
         params.delete("state");
+        params.delete("locale");
         const cleanSearch = params.toString();
         const cleanUrl =
           window.location.pathname + (cleanSearch ? `?${cleanSearch}` : "");
 
-        setStatus("拿到 saas code，正在换 token…");
+        setStatus({ key: "login.status.exchangingToken" });
         try {
           const resp = await authSsoCallback(
             {
@@ -239,7 +269,7 @@ export function LoginPage() {
             sessionStorage.removeItem(SSO_FROM_STORAGE_KEY);
             navigate(sanitizeRedirect(from), { replace: true });
           } else {
-            setStatus("code 换 token 失败：响应无 token");
+            setStatus({ key: "login.status.noToken" });
           }
         } catch (err) {
           // 把 MSW 响应体打到 console，下次触发就能直接看到 INVALID_GRANT 的 message
@@ -250,7 +280,10 @@ export function LoginPage() {
           // 进程内的 oauthCodes Map，导致同一个 code 第二次 callback 必返 INVALID_GRANT。
           // 不清 URL 的话，用户每次刷新都会重跑这条失败路径；清掉后用户能直接点登录按钮走密码流程。
           window.history.replaceState(null, "", cleanUrl);
-          setStatus(`code 换 token 失败（${(err as Error).message ?? "unknown"}）`);
+          setStatus({
+            key: "login.status.exchangeFailed",
+            params: { message: (err as Error).message ?? "unknown" },
+          });
         }
         return;
       }
@@ -273,20 +306,30 @@ export function LoginPage() {
       <div className="bg-background w-full max-w-sm rounded-lg border p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center gap-2">
           <FlaskConical className="text-primary size-8" />
-          <h1 className="text-xl font-semibold">建筑工程实验室管理系统</h1>
-          <p className="text-muted-foreground text-sm">
-            SSO 登录（OAuth 2.0 授权码模式）
+          <h1 className="text-center text-xl font-semibold break-words">
+            {t("app.title")}
+          </h1>
+          <p className="text-muted-foreground text-center text-sm break-words">
+            {t("login.subtitle")}
           </p>
+          {/* 2026-12-26 多语言镜像波：登录页选语言（六语，默认 zh-CN） */}
+          <div className="mt-1 w-full">
+            <LanguageSwitcher />
+          </div>
         </div>
-        <p className="text-muted-foreground mb-4 text-sm" data-testid="login-status">
-          {status}
+        <p
+          className="text-muted-foreground mb-4 text-sm break-words"
+          data-testid="login-status"
+        >
+          {t(status.key, status.params)}
         </p>
-        <p className="text-muted-foreground/70 text-xs">
-          流程：lab /login → saas /authorize → saas 登录 → 带 code 回 lab /login → lab
-          后端 换 token
+        <p className="text-muted-foreground/70 text-xs break-words">
+          {t("login.flowHint")}
         </p>
-        <p className="text-muted-foreground/70 text-xs">
-          demo 后端：{apiMode} · SaaS 多租户多应用身份平台：{env.saasBaseUrl}
+        <p className="text-muted-foreground/70 text-xs break-words">
+          {t("login.demoBackend")}
+          {apiMode}
+          {t("login.platformSuffix", { saasBaseUrl: env.saasBaseUrl })}
         </p>
         {/* 1.C-4（2026-12-09 人裁）：后端切换器只放登录界面（plain 变体贴浅色卡片） */}
         <div className="mt-4">

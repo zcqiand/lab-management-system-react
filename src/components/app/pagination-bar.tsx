@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useI18n } from "@/i18n/use-i18n";
 
 /**
  * 分页条。列表页底部统一走这里。受控：page 由调用方持有。
@@ -15,10 +16,12 @@ function PaginationBar({
   total?: number;
   onPageChange: (page: number) => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center justify-between">
       <p className="text-muted-foreground text-sm">
-        {total != null ? `共 ${total} 条 · ` : ""}第 {page} / {totalPages} 页
+        {total != null ? t("common.totalCountSep", { total }) : ""}
+        {t("common.pageOf", { page, totalPages })}
       </p>
       <div className="flex items-center gap-2">
         <Button
@@ -28,7 +31,7 @@ function PaginationBar({
           onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeftIcon />
-          上一页
+          {t("common.previousPage")}
         </Button>
         <Button
           variant="outline"
@@ -36,7 +39,7 @@ function PaginationBar({
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >
-          下一页
+          {t("common.nextPage")}
           <ChevronRightIcon />
         </Button>
       </div>

@@ -31,6 +31,7 @@ import {
   type BackendMode,
 } from "@/api/backend-config";
 import { clearPersistedSession } from "@/state/auth-context";
+import { t } from "@/i18n";
 
 export function BackendSwitcher({
   variant = "sidebar",
@@ -64,7 +65,10 @@ export function BackendSwitcher({
               : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
           )}
           data-testid="backend-switcher-trigger"
-          title={`当前后端：${active.label} · ${active.baseUrl}`}
+          title={t("backend.currentTitle", {
+            label: active.label,
+            baseUrl: active.baseUrl,
+          })}
         >
           <Server className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate font-mono">{active.mode}</span>
@@ -72,7 +76,7 @@ export function BackendSwitcher({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="right" align="start" className="w-80">
-        <DropdownMenuLabel>后端（运行时切换）</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("backend.switch")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {backends.map((b) => (
           <DropdownMenuItem

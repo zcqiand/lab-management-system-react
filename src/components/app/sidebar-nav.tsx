@@ -36,6 +36,7 @@ import { APP_VERSION } from "@/lib/app-meta";
 import { Separator } from "@/components/ui/separator";
 import { authGetMenus } from "@/api/endpoints/auth/auth";
 import type { MenuNode as ContractMenuNode } from "@/api/endpoints/model";
+import { useI18n } from "@/i18n/use-i18n";
 
 // 与 saas 的 EffectiveMenuNode 对齐（手写，避免跨仓依赖）
 interface MenuNode {
@@ -95,6 +96,7 @@ export function SidebarNav({
   footerAction,
   footerExtras,
 }: SidebarNavProps) {
+  const { t } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
   const pathname = location.pathname;
@@ -191,7 +193,7 @@ export function SidebarNav({
       data-collapsed={effectiveCollapsed}
       data-fn="M01.F04.I01"
       data-testid="sidebar-nav"
-      aria-label="主导航"
+      aria-label={t("sidebar.mainNav")}
     >
       <div
         className={cn(
@@ -230,8 +232,10 @@ export function SidebarNav({
         <button
           type="button"
           onClick={toggleCollapsed}
-          title={effectiveCollapsed ? "展开菜单" : "收起菜单"}
-          aria-label={effectiveCollapsed ? "展开菜单" : "收起菜单"}
+          title={effectiveCollapsed ? t("sidebar.expandMenu") : t("sidebar.collapseMenu")}
+          aria-label={
+            effectiveCollapsed ? t("sidebar.expandMenu") : t("sidebar.collapseMenu")
+          }
           aria-expanded={!effectiveCollapsed}
           className={cn(
             "shrink-0 ml-auto h-7 w-7 rounded inline-flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10",
@@ -246,7 +250,10 @@ export function SidebarNav({
           )}
         </button>
       </div>
-      <nav className="flex-1 px-2 py-3 overflow-y-auto" aria-label="菜单树">
+      <nav
+        className="flex-1 px-2 py-3 overflow-y-auto"
+        aria-label={t("sidebar.menuTree")}
+      >
         {!menus ? (
           <p
             className={cn(
@@ -255,7 +262,7 @@ export function SidebarNav({
             )}
             data-testid="sidebar-menus-loading"
           >
-            {effectiveCollapsed ? "…" : "（菜单加载中）"}
+            {effectiveCollapsed ? "…" : t("sidebar.menuLoading")}
           </p>
         ) : menus.length === 0 ? (
           <p
@@ -264,7 +271,7 @@ export function SidebarNav({
               effectiveCollapsed ? "text-center" : "px-3",
             )}
           >
-            {effectiveCollapsed ? "—" : "（无菜单）"}
+            {effectiveCollapsed ? "—" : t("sidebar.noMenus")}
           </p>
         ) : (
           menus.map((node) => (
@@ -319,6 +326,7 @@ function NavLeaf({
   onSelect: (path: string | undefined) => void;
 }) {
   void pathname; // 镜像保留参数（nextjs 版有），react 选中态已上提到 SidebarNav 计算
+  const { t } = useI18n();
   const isLeaf = node.children.length === 0;
   const isSelected = selected === node.code;
 
@@ -341,16 +349,27 @@ function NavLeaf({
         >
           {!showHeaderButton ? (
             // icon-only 模式：只有图标，hover title 提示整组（连子项）
-            <span title={`${node.name} · ${childCount} 项`}>
+            <span
+              title={t("sidebar.groupTitle", {
+                name: node.name,
+                count: childCount,
+              })}
+            >
               <Icon name={node.icon} />
             </span>
           ) : (
             <button
               type="button"
               onClick={() => onToggleGroup(node.code)}
-              title={isGroupCollapsed ? `展开「${node.name}」` : `收起「${node.name}」`}
+              title={
+                isGroupCollapsed
+                  ? t("sidebar.expandGroup", { name: node.name })
+                  : t("sidebar.collapseGroup", { name: node.name })
+              }
               aria-label={
-                isGroupCollapsed ? `展开「${node.name}」` : `收起「${node.name}」`
+                isGroupCollapsed
+                  ? t("sidebar.expandGroup", { name: node.name })
+                  : t("sidebar.collapseGroup", { name: node.name })
               }
               aria-expanded={!isGroupCollapsed}
               className="flex items-center gap-1.5 hover:text-white/80 transition-colors text-left flex-1 min-w-0"

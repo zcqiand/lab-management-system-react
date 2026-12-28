@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useI18n } from "@/i18n/use-i18n";
 
 interface ConfirmModalProps {
   /** 是否打开 */
@@ -36,13 +37,14 @@ export function ConfirmModal({
   message,
   onConfirm,
   onCancel,
-  confirmText = "确认",
-  cancelText = "取消",
+  confirmText,
+  cancelText,
   loading = false,
-  loadingText = "处理中...",
+  loadingText,
   danger = true,
   widthClass = "w-96",
 }: ConfirmModalProps) {
+  const { t } = useI18n();
   if (!open) return null;
 
   return (
@@ -67,7 +69,7 @@ export function ConfirmModal({
             disabled={loading}
             className="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            {cancelText}
+            {cancelText ?? t("common.cancel")}
           </button>
           <button
             type="button"
@@ -77,7 +79,9 @@ export function ConfirmModal({
               danger ? "bg-red-600 hover:bg-red-700" : "bg-blue-600 hover:bg-blue-700"
             }`}
           >
-            {loading ? loadingText : confirmText}
+            {loading
+              ? (loadingText ?? t("common.processing"))
+              : (confirmText ?? t("common.confirm"))}
           </button>
         </div>
       </div>

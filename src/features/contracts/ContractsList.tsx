@@ -37,6 +37,7 @@ import type { Contract } from "@/api/endpoints/model/contract";
 import type { ContractStatus } from "@/api/endpoints/model/contractStatus";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
+import { useI18n } from "@/i18n/use-i18n";
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
 
@@ -53,6 +54,7 @@ const EMPTY_BODY: ContractBody = {
 };
 
 export function ContractsList() {
+  const { t } = useI18n();
   const [items, setItems] = useState<Contract[]>([]);
   const [total, setTotal] = useState(0);
   const [status, setStatus] = useState("");
@@ -115,14 +117,14 @@ export function ContractsList() {
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>新建合同</DialogTitle>
-            <DialogDescription>创建一条合同记录（带 * 字段必填）。</DialogDescription>
+            <DialogTitle>{t("contracts.createTitle")}</DialogTitle>
+            <DialogDescription>{t("contracts.createDesc")}</DialogDescription>
           </DialogHeader>
           <ContractFormBody
             onSubmit={async (body) => {
               try {
                 await contractsCreateContract(body);
-                toast.success("合同已创建");
+                toast.success(t("contracts.toastCreated"));
                 setMode({ kind: "idle" });
                 await load();
               } catch (err) {
@@ -142,9 +144,13 @@ export function ContractsList() {
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {editing ? `编辑合同 ${editing.contractCode}` : "编辑合同"}
+              {editing
+                ? t("contracts.editTitleWithCode", {
+                    code: editing.contractCode,
+                  })
+                : t("contracts.editTitle")}
             </DialogTitle>
-            <DialogDescription>修改合同字段后保存。</DialogDescription>
+            <DialogDescription>{t("contracts.editDesc")}</DialogDescription>
           </DialogHeader>
           {editing && (
             <ContractFormBody
@@ -152,7 +158,7 @@ export function ContractsList() {
               onSubmit={async (body) => {
                 try {
                   await contractsUpdateContract(editing.id, body);
-                  toast.success("合同已更新");
+                  toast.success(t("contracts.toastUpdated"));
                   setMode({ kind: "idle" });
                   await load();
                 } catch (err) {
@@ -166,10 +172,10 @@ export function ContractsList() {
 
       <ConfirmModal
         open={deleteTarget !== null}
-        title="删除合同"
+        title={t("contracts.deleteTitle")}
         message={
           deleteTarget
-            ? `确认删除合同 ${deleteTarget.contractCode}？此操作不可撤销。`
+            ? t("contracts.deleteConfirm", { code: deleteTarget.contractCode })
             : ""
         }
         onConfirm={async () => {
@@ -178,7 +184,7 @@ export function ContractsList() {
           setDeleteTarget(null);
           try {
             await contractsDeleteContract(target.id);
-            toast.success("合同已删除");
+            toast.success(t("contracts.toastDeleted"));
             await load();
           } catch (err) {
             toast.error((err as Error).message);
@@ -189,27 +195,31 @@ export function ContractsList() {
 
       <Card className="mt-4">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-base">合同列表（{total || "…"}）</CardTitle>
-          {loading && <span className="text-xs text-slate-400">加载中…</span>}
+          <CardTitle className="text-base">
+            {t("contracts.listTitle", { total: total || "…" })}
+          </CardTitle>
+          {loading && (
+            <span className="text-xs text-slate-400">{t("common.loading")}</span>
+          )}
         </CardHeader>
         <CardContent className="p-0">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="px-4 py-2 text-left">合同编号</th>
-                <th className="px-4 py-2 text-left">项目名称</th>
-                <th className="px-4 py-2 text-left">委托单位</th>
-                <th className="px-4 py-2 text-left">见证人</th>
-                <th className="px-4 py-2 text-left">状态</th>
-                <th className="px-4 py-2 text-left">签订日期</th>
-                <th className="px-4 py-2 text-right">操作</th>
+                <th className="px-4 py-2 text-left">{t("contracts.col.code")}</th>
+                <th className="px-4 py-2 text-left">{t("contracts.col.projectName")}</th>
+                <th className="px-4 py-2 text-left">{t("contracts.col.clientUnit")}</th>
+                <th className="px-4 py-2 text-left">{t("contracts.col.witness")}</th>
+                <th className="px-4 py-2 text-left">{t("common.status")}</th>
+                <th className="px-4 py-2 text-left">{t("contracts.col.signedDate")}</th>
+                <th className="px-4 py-2 text-right">{t("common.actions")}</th>
               </tr>
             </thead>
             <tbody>
               {items.length === 0 && !loading && (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                    （无数据）
+                    {t("contracts.noData")}
                   </td>
                 </tr>
               )}
@@ -238,7 +248,7 @@ export function ContractsList() {
                         setMode({ kind: "edit", id: c.id });
                       }}
                     >
-                      编辑
+                      {t("common.edit")}
                     </Button>
                     <Button
                       variant="outline"
@@ -250,7 +260,7 @@ export function ContractsList() {
                       }}
                       data-fn="M02.F01.I03"
                     >
-                      删除
+                      {t("common.delete")}
                     </Button>
                   </td>
                 </tr>
@@ -265,15 +275,16 @@ export function ContractsList() {
 
 // 首次挂载触发 load 的 LoadTrigger 已上移为主组件顶层 useEffect（B6 加载态门控）。
 function ContractsHeader({ onNew }: { onNew: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="mb-4 flex items-center justify-between">
       <div>
-        <h1 className="text-2xl font-semibold">合同管理</h1>
-        <p className="text-sm text-slate-500">M02.F01 合同 CRUD 与工程信息维护</p>
+        <h1 className="text-2xl font-semibold">{t("contracts.title")}</h1>
+        <p className="text-sm text-slate-500">{t("contracts.subtitle")}</p>
       </div>
       {/* @entry M02.F01.I02 新建合同按钮 */}
       <Button onClick={onNew} data-fn="M02.F01.I02">
-        新建合同
+        {t("contracts.new")}
       </Button>
     </div>
   );
@@ -292,6 +303,7 @@ function ContractsFilters({
   onKeywordChange: (v: string) => void;
   onSearch: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="mb-4 flex gap-2">
       <select
@@ -299,13 +311,13 @@ function ContractsFilters({
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
       >
-        <option value="">全部状态</option>
-        <option value="active">在用</option>
-        <option value="archived">已归档</option>
+        <option value="">{t("contracts.filters.allStatuses")}</option>
+        <option value="active">{t("contracts.filters.active")}</option>
+        <option value="archived">{t("contracts.filters.archived")}</option>
       </select>
       <Input
         className="max-w-sm"
-        placeholder="按合同编号 / 项目名称搜索"
+        placeholder={t("contracts.filters.searchPlaceholder")}
         value={keyword}
         onChange={(e) => onKeywordChange(e.target.value)}
         onKeyDown={(e) => {
@@ -313,23 +325,24 @@ function ContractsFilters({
         }}
       />
       <Button variant="outline" onClick={onSearch}>
-        搜索
+        {t("common.search")}
       </Button>
     </div>
   );
 }
 
 function StatusBadge({ status }: { status: ContractStatus }) {
+  const { t } = useI18n();
   if (status === "active") {
     return (
       <span className="inline-block rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">
-        在用
+        {t("contracts.status.active")}
       </span>
     );
   }
   return (
     <span className="inline-block rounded bg-slate-200 px-2 py-0.5 text-xs text-slate-600">
-      已归档
+      {t("contracts.status.archived")}
     </span>
   );
 }
@@ -341,6 +354,7 @@ function ContractFormBody({
   initial?: Contract;
   onSubmit: (body: ContractBody) => Promise<void> | void;
 }) {
+  const { t } = useI18n();
   const [body, setBody] = useState<ContractBody>(
     initial
       ? {
@@ -373,102 +387,102 @@ function ContractFormBody({
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto">
         <Field
-          label="合同编号 *"
+          label={t("contracts.field.code")}
           value={body.contractCode}
           onChange={(v) => patch("contractCode", v)}
         />
         <Field
-          label="委托单位 *"
+          label={t("contracts.field.clientUnit")}
           value={body.clientUnit}
           onChange={(v) => patch("clientUnit", v)}
         />
         <Field
-          label="项目名称 *"
+          label={t("contracts.field.projectName")}
           value={body.projectName}
           onChange={(v) => patch("projectName", v)}
         />
         <Field
-          label="项目地点"
+          label={t("contracts.field.projectLocation")}
           value={body.projectLocation ?? ""}
           onChange={(v) => patch("projectLocation", v)}
         />
         <Field
-          label="施工单位 *"
+          label={t("contracts.field.constructionUnit")}
           value={body.constructionUnit}
           onChange={(v) => patch("constructionUnit", v)}
         />
         <Field
-          label="检测专项"
+          label={t("contracts.field.specialty")}
           value={body.inspectionSpecialtyCode ?? ""}
           onChange={(v) => patch("inspectionSpecialtyCode", v)}
         />
         <Field
-          label="建设单位"
+          label={t("contracts.field.buildingUnit")}
           value={body.buildingUnit ?? ""}
           onChange={(v) => patch("buildingUnit", v)}
         />
         <Field
-          label="监理单位"
+          label={t("contracts.field.supervisorUnit")}
           value={body.supervisorUnit ?? ""}
           onChange={(v) => patch("supervisorUnit", v)}
         />
         <Field
-          label="检测人"
+          label={t("contracts.field.inspectionPerson")}
           value={body.inspectionPerson ?? ""}
           onChange={(v) => patch("inspectionPerson", v)}
         />
         <Field
-          label="检测人电话"
+          label={t("contracts.field.inspectionPhone")}
           value={body.inspectionPhone ?? ""}
           onChange={(v) => patch("inspectionPhone", v)}
         />
         <Field
-          label="见证单位 *"
+          label={t("contracts.field.witnessUnit")}
           value={body.witnessUnit}
           onChange={(v) => patch("witnessUnit", v)}
         />
         <Field
-          label="见证人 *"
+          label={t("contracts.field.witness")}
           value={body.witness}
           onChange={(v) => patch("witness", v)}
         />
         <Field
-          label="见证人电话"
+          label={t("contracts.field.witnessPhone")}
           value={body.witnessPhone ?? ""}
           onChange={(v) => patch("witnessPhone", v)}
         />
         <Field
-          label="联系人"
+          label={t("contracts.field.contactPerson")}
           value={body.contactPerson ?? ""}
           onChange={(v) => patch("contactPerson", v)}
         />
         <Field
-          label="联系人电话"
+          label={t("contracts.field.contactPhone")}
           value={body.contactPhone ?? ""}
           onChange={(v) => patch("contactPhone", v)}
         />
         <Field
           // 2026-12-12 用户裁定（nextjs/vue 同款）：签订日期紧跟合同编号；字段线名 entrustedDate 不变
-          label="签订日期 (YYYY-MM-DD)"
+          label={t("contracts.field.entrustedDate")}
           value={body.entrustedDate ?? ""}
           onChange={(v) => patch("entrustedDate", v)}
         />
         <div>
-          <Label>状态</Label>
+          <Label>{t("common.status")}</Label>
           <select
             className="border rounded h-9 px-2 text-sm bg-white w-full"
             value={body.status}
             onChange={(e) => patch("status", e.target.value as ContractStatus)}
           >
-            <option value="active">在用</option>
-            <option value="archived">已归档</option>
+            <option value="active">{t("contracts.status.active")}</option>
+            <option value="archived">{t("contracts.status.archived")}</option>
           </select>
         </div>
       </div>
       <DialogFooter>
         {/* @entry M02.F01.I02 表单内保存（新建/编辑共用同一按钮） */}
         <Button type="button" onClick={() => void onSubmit(body)} data-fn="M02.F01.I02">
-          {initial ? "保存" : "创建"}
+          {initial ? t("common.save") : t("common.create")}
         </Button>
       </DialogFooter>
     </>

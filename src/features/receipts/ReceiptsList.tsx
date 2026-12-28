@@ -21,6 +21,7 @@ import {
   receiptsDeleteReceipt,
   receiptsUpdateReceipt,
 } from "@/api/endpoints/receipts/receipts";
+import { useI18n } from "@/i18n/use-i18n";
 
 /** axios 错误取人话（toast 文案面）：Error 优先，其余 String 化兜底。 */
 function errMsg(e: unknown): string {
@@ -39,6 +40,7 @@ function ReceiptRowActions({
   onEdit: (r: SampleReceipt) => void;
   onDelete: (r: SampleReceipt) => void;
 }) {
+  const { t } = useI18n();
   return (
     <>
       <button
@@ -46,20 +48,21 @@ function ReceiptRowActions({
         data-fn="M03.F01.I04"
         className="px-2 py-1 text-blue-600 hover:underline"
       >
-        编辑
+        {t("common.edit")}
       </button>
       <button
         onClick={() => onDelete(receipt)}
         data-fn="M03.F01.I05"
         className="px-2 py-1 text-red-600 hover:underline"
       >
-        删除
+        {t("common.delete")}
       </button>
     </>
   );
 }
 
 export function ReceiptsList() {
+  const { t } = useI18n();
   // react 适配点：nextjs 走 useContractStore()，本仓无 zustand store——
   // 本地拉取，保持 list/loading/fetchContracts 同名语义。
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -80,11 +83,11 @@ export function ReceiptsList() {
     } catch (e) {
       // 2026-12-05 人裁 UX 缺口修复：合同拉取失败须有反馈（基线无 catch 静默）；
       // 失败不置错误态，下拉留空可经新建弹窗重开重拉。
-      toast.error(`合同列表加载失败：${errMsg(e)}`);
+      toast.error(t("receipts.contractsLoadFailed", { message: errMsg(e) }));
     } finally {
       setContractsLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (contracts.length === 0) {
@@ -133,7 +136,7 @@ export function ReceiptsList() {
     } catch (e) {
       // 2026-12-05 人裁 UX 缺口修复：保存失败须有反馈（基线 try/finally 无
       // catch → 静默）；弹窗不关留原态，用户可改后重试。
-      toast.error(`保存失败：${errMsg(e)}`);
+      toast.error(t("receipts.saveFailed", { message: errMsg(e) }));
     } finally {
       setSubmitting(false);
     }
@@ -148,54 +151,60 @@ export function ReceiptsList() {
       await refreshRef.current?.();
     } catch (e) {
       // 同上：删除失败 toast 反馈，确认弹窗留原态可重试。
-      toast.error(`删除失败：${errMsg(e)}`);
+      toast.error(t("receipts.deleteFailed", { message: errMsg(e) }));
     } finally {
       setDeleting(false);
     }
   };
 
-  const toolbarAction = useCallback((refresh: () => Promise<void>) => {
-    refreshRef.current = refresh;
-    return (
-      <button
-        onClick={() => {
-          setFormMode("create");
-          setEditing(null);
-          setFormOpen(true);
-        }}
-        data-fn="M03.F01.I03"
-        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
-      >
-        新建接样
-      </button>
-    );
-  }, []);
-
-  const rowActions = useCallback((r: SampleReceipt) => {
-    if (r.flowStatus === "receiving") {
+  const toolbarAction = useCallback(
+    (refresh: () => Promise<void>) => {
+      refreshRef.current = refresh;
       return (
-        <ReceiptRowActions
-          receipt={r}
-          onEdit={(r) => {
-            setFormMode("edit");
-            setEditing(r);
+        <button
+          onClick={() => {
+            setFormMode("create");
+            setEditing(null);
             setFormOpen(true);
           }}
-          onDelete={setDeleteTarget}
-        />
+          data-fn="M03.F01.I03"
+          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
+        >
+          {t("receipts.new")}
+        </button>
       );
-    }
-    return <span className="text-gray-400 text-xs">已提交</span>;
-  }, []);
+    },
+    [t],
+  );
+
+  const rowActions = useCallback(
+    (r: SampleReceipt) => {
+      if (r.flowStatus === "receiving") {
+        return (
+          <ReceiptRowActions
+            receipt={r}
+            onEdit={(r) => {
+              setFormMode("edit");
+              setEditing(r);
+              setFormOpen(true);
+            }}
+            onDelete={setDeleteTarget}
+          />
+        );
+      }
+      return <span className="text-gray-400 text-xs">{t("receipts.submitted")}</span>;
+    },
+    [t],
+  );
 
   return (
     // @entry M03.F01.I01
     // @entry M03.F01.I11
     <>
       <FlowStagePage
-        title="接样管理"
+        title={t("receipts.title")}
         stage="receiving"
-        submitLabel="提交"
+        submitLabel={t("common.submit")}
         dataFn="M03.F01.I01"
         filterDataFn="M03.F01.I11"
         toolbar={toolbarAction}
@@ -215,9 +224,11 @@ export function ReceiptsList() {
 
       <ConfirmModal
         open={deleteTarget !== null}
-        title="删除确认"
-        message={`确定删除接样「${deleteTarget?.commissionCode ?? ""}」？其下样品与检测记录将一并删除。`}
-        confirmText="确认"
+        title={t("receipts.deleteTitle")}
+        message={t("receipts.deleteConfirm", {
+          code: deleteTarget?.commissionCode ?? "",
+        })}
+        confirmText={t("common.confirm")}
         loading={deleting}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}

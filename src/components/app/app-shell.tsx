@@ -18,25 +18,26 @@ import { TenantSwitcher } from "@/components/app/tenant-switcher";
 import { UserMenu } from "@/components/app/user-menu";
 import { useAuth } from "@/state/auth-context";
 import { useRequireAuth } from "@/state/require-auth";
+import { useI18n } from "@/i18n/use-i18n";
 
 // 菜单加载错误态（demo 兜底删除后，菜单拉不到 → 错误而非静态回退）。
 function MenuLoadError({ error }: { error: Error }) {
+  const { t } = useI18n();
   return (
     <aside
       className="w-64 shrink-0 border-r bg-white flex flex-col items-center justify-center p-6 text-center"
       data-testid="appshell-menu-error"
     >
-      <h2 className="text-base font-semibold text-rose-700 mb-2">菜单加载失败</h2>
+      <h2 className="text-base font-semibold text-rose-700 mb-2">
+        {t("shell.menuLoadError.title")}
+      </h2>
       <p
         className="text-xs text-slate-600 mb-4 break-all"
         data-testid="appshell-menu-error-msg"
       >
         {error.message}
       </p>
-      <p className="text-xs text-slate-500">
-        后端 /api/auth/menus miss（503 MENUS_UNAVAILABLE）；demo
-        兜底已删除，请重登或联系管理员。
-      </p>
+      <p className="text-xs text-slate-500">{t("shell.menuLoadError.desc")}</p>
     </aside>
   );
 }
@@ -58,6 +59,7 @@ export class AppShellErrorBoundary extends React.Component<
 }
 
 export function AppShell() {
+  const { t } = useI18n();
   const { state, logout } = useAuth();
   const { checking } = useRequireAuth();
   const navigate = useNavigate();
@@ -75,7 +77,7 @@ export function AppShell() {
           className="w-64 shrink-0 border-r bg-white flex items-center justify-center"
           data-testid="appshell-menu-loading"
         >
-          <span className="text-xs text-slate-500">菜单加载中…</span>
+          <span className="text-xs text-slate-500">{t("shell.menuLoading")}</span>
         </aside>
       ) : (
         <SidebarNav menus={backendMenus ?? []} appCode={APP_CODE} appName={APP_NAME} />

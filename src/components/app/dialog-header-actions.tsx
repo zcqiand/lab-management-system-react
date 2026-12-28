@@ -6,6 +6,7 @@
 // 照搬 nextjs src/components/app/dialog-header-actions.tsx（2026-12-03 前端功能面对齐批
 // Task 3，路径镜像 nextjs import 图谱，同 inline-loading.tsx 先例；"use client" 退役）。
 import { Maximize2, Minimize2, Printer, RefreshCw, X } from "lucide-react";
+import { useI18n } from "@/i18n/use-i18n";
 
 const BTN =
   "inline-flex h-6 w-6 items-center justify-center text-gray-400 hover:text-gray-700";
@@ -31,6 +32,7 @@ export function DialogHeaderActions({
    *  打印走标题栏——与关闭钮并排，maximize 之后 close 之前） */
   onPrint?: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="flex items-center gap-1">
       {onRefresh && (
@@ -38,8 +40,8 @@ export function DialogHeaderActions({
           type="button"
           onClick={onRefresh}
           disabled={refreshDisabled}
-          aria-label="刷新数据"
-          title="刷新数据"
+          aria-label={t("common.refreshData")}
+          title={t("common.refreshData")}
           data-fn={refreshFnId}
           className={`${BTN} disabled:opacity-40 disabled:hover:text-gray-400`}
         >
@@ -49,8 +51,8 @@ export function DialogHeaderActions({
       <button
         type="button"
         onClick={onToggleMaximize}
-        aria-label={maximized ? "恢复" : "最大化"}
-        title={maximized ? "恢复" : "最大化"}
+        aria-label={maximized ? t("common.restore") : t("common.maximize")}
+        title={maximized ? t("common.restore") : t("common.maximize")}
         className={BTN}
       >
         {maximized ? (
@@ -63,8 +65,8 @@ export function DialogHeaderActions({
         <button
           type="button"
           onClick={onPrint}
-          aria-label="打印"
-          title="打印"
+          aria-label={t("common.print")}
+          title={t("common.print")}
           className={BTN}
         >
           <Printer size={14} aria-hidden="true" />
@@ -73,8 +75,8 @@ export function DialogHeaderActions({
       <button
         type="button"
         onClick={onClose}
-        aria-label="关闭"
-        title="关闭"
+        aria-label={t("common.close")}
+        title={t("common.close")}
         className={BTN}
       >
         <X size={18} aria-hidden="true" />

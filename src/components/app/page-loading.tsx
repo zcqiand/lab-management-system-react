@@ -5,8 +5,10 @@
 // 已有 per-widget「加载中…」保留（refetch 时仍有意义）。
 
 import { Loader2 } from "lucide-react";
+import { useI18n } from "@/i18n/use-i18n";
 
 export function PageLoading() {
+  const { t } = useI18n();
   return (
     <div
       className="flex flex-col items-center justify-center py-24 text-slate-500"
@@ -14,7 +16,7 @@ export function PageLoading() {
       role="status"
     >
       <Loader2 className="h-6 w-6 animate-spin mb-3" aria-hidden="true" />
-      <span className="text-sm">加载中…</span>
+      <span className="text-sm">{t("common.loading")}</span>
     </div>
   );
 }

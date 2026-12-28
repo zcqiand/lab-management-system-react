@@ -19,7 +19,8 @@ import { receiptsGetReceipt } from "@/api/endpoints/receipts/receipts";
 import { samplesListSamples } from "@/api/endpoints/samples/samples";
 import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-records";
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
-import { FLOW_STAGE_LABELS } from "@/lib/flow-labels";
+import { flowStageLabel } from "@/lib/flow-labels";
+import { useI18n } from "@/i18n/use-i18n";
 import { ReportPreviewModal } from "@/features/data-entry/ReportPreviewModal";
 import { CalcReproductionCard } from "@/features/calc/CalcReproductionCard";
 import { InlineLoading } from "@/components/app/inline-loading";
@@ -32,6 +33,7 @@ interface RecordRow {
 }
 
 export function ReceiptDetail() {
+  const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [receipt, setReceipt] = useState<SampleReceipt | null>(null);
@@ -59,7 +61,7 @@ export function ReceiptDetail() {
         const res = await receiptsGetReceipt(id);
         setReceipt(res.data ?? null);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "加载失败");
+        setError(e instanceof Error ? e.message : t("receiptDetail.loadFailed"));
       } finally {
         setLoading(false);
       }
@@ -83,7 +85,7 @@ export function ReceiptDetail() {
         setRecordsLoading(false);
       }
     })();
-  }, [id]);
+  }, [id, t]);
 
   if (loading) return <PageLoading />;
   if (error) return <div className="p-8 text-red-600">{error}</div>;
@@ -99,7 +101,7 @@ export function ReceiptDetail() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base">
-            接样单详情 — {receipt.commissionCode}
+            {t("receiptDetail.pageTitle", { code: receipt.commissionCode })}
           </CardTitle>
           <div className="flex items-center gap-2">
             <Button
@@ -108,106 +110,112 @@ export function ReceiptDetail() {
               onClick={() => setPreviewOpen(true)}
               data-fn="M03.F09.I03"
             >
-              报告预览
+              {t("receiptDetail.preview")}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-              返回
+              {t("receiptDetail.back")}
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-x-4 gap-y-2 text-sm">
             <div>
-              <span className="text-slate-500">委托书编号：</span>
+              <span className="text-slate-500">{t("receiptDetail.commissionCode")}</span>
               {receipt.commissionCode}
             </div>
             <div>
-              <span className="text-slate-500">委托日期：</span>
+              <span className="text-slate-500">{t("receiptDetail.commissionDate")}</span>
               {receipt.commissionDate}
             </div>
             <div>
-              <span className="text-slate-500">工程名称：</span>
+              <span className="text-slate-500">{t("receiptDetail.projectName")}</span>
               {receipt.projectName ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">委托单位：</span>
+              <span className="text-slate-500">{t("receiptDetail.clientUnit")}</span>
               {receipt.clientUnit ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">建设单位：</span>
+              <span className="text-slate-500">{t("receiptDetail.buildingUnit")}</span>
               {receipt.buildingUnit ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">监理单位：</span>
+              <span className="text-slate-500">{t("receiptDetail.supervisorUnit")}</span>
               {receipt.supervisorUnit ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">施工单位：</span>
+              <span className="text-slate-500">
+                {t("receiptDetail.constructionUnit")}
+              </span>
               {receipt.constructionUnit ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">见证单位：</span>
+              <span className="text-slate-500">{t("receiptDetail.witnessUnit")}</span>
               {receipt.witnessUnit ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">见证人：</span>
+              <span className="text-slate-500">{t("receiptDetail.witness")}</span>
               {receipt.witness ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">送检人：</span>
+              <span className="text-slate-500">{t("receiptDetail.inspector")}</span>
               {receipt.inspector ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">取样地点：</span>
+              <span className="text-slate-500">
+                {t("receiptDetail.samplingLocation")}
+              </span>
               {receipt.samplingLocation ?? "—"}
             </div>
             <div>
-              <span className="text-slate-500">接样人：</span>
+              <span className="text-slate-500">{t("receiptDetail.receivedBy")}</span>
               {receipt.receivedBy}
             </div>
             <div>
-              <span className="text-slate-500">报告类别：</span>
+              <span className="text-slate-500">{t("receiptDetail.reportCategory")}</span>
               {receipt.categoryCode}
             </div>
             <div>
-              <span className="text-slate-500">检测类别：</span>
+              <span className="text-slate-500">{t("receiptDetail.testCategory")}</span>
               {receipt.testCategory}
             </div>
             <div>
-              <span className="text-slate-500">样品来源：</span>
+              <span className="text-slate-500">{t("receiptDetail.sampleSource")}</span>
               {receipt.sampleSource}
             </div>
             <div>
-              <span className="text-slate-500">合同 ID：</span>
+              <span className="text-slate-500">{t("receiptDetail.contractId")}</span>
               {receipt.contractId}
             </div>
             <div>
-              <span className="text-slate-500">流程状态：</span>
-              {FLOW_STAGE_LABELS[receipt.flowStatus] ?? receipt.flowStatus}
+              <span className="text-slate-500">{t("receiptDetail.flowStatus")}</span>
+              {flowStageLabel(receipt.flowStatus, t)}
             </div>
             <div>
-              <span className="text-slate-500">检测结果：</span>
+              <span className="text-slate-500">{t("receiptDetail.result")}</span>
               {receipt.result === "pass"
-                ? "合格"
+                ? t("flow.result.pass")
                 : receipt.result === "fail"
-                  ? "不合格"
+                  ? t("flow.result.fail")
                   : "—"}
             </div>
             {receipt.assigneeName && (
               <div>
-                <span className="text-slate-500">检测负责人：</span>
+                <span className="text-slate-500">{t("receiptDetail.assignee")}</span>
                 {receipt.assigneeName}
               </div>
             )}
             {receipt.plannedTestDate && (
               <div>
-                <span className="text-slate-500">计划检测日期：</span>
+                <span className="text-slate-500">
+                  {t("receiptDetail.plannedTestDate")}
+                </span>
                 {receipt.plannedTestDate}
               </div>
             )}
             {receipt.reportCode && (
               <div>
-                <span className="text-slate-500">报告编号：</span>
+                <span className="text-slate-500">{t("receiptDetail.reportCode")}</span>
                 {receipt.reportCode}
               </div>
             )}
@@ -218,22 +226,22 @@ export function ReceiptDetail() {
       {/* @entry M03.F09.I02 流程历史时间线（按 at 倒序） */}
       <Card data-fn="M03.F09.I02">
         <CardHeader>
-          <CardTitle className="text-base">流程历史</CardTitle>
+          <CardTitle className="text-base">{t("receiptDetail.flowHistory")}</CardTitle>
         </CardHeader>
         <CardContent>
           {history.length === 0 ? (
             <div className="py-4 text-center text-sm text-slate-400">
-              （暂无流程操作记录）
+              {t("receiptDetail.flowHistoryEmpty")}
             </div>
           ) : (
             <ol className="space-y-2">
               {history.map((h, i) => {
                 const actionLabel =
                   h.action === "submit"
-                    ? "提交"
+                    ? t("flow.action.submit")
                     : h.action === "return"
-                      ? "退回"
-                      : "撤回";
+                      ? t("flow.action.return")
+                      : t("flow.action.withdraw");
                 return (
                   <li
                     key={i}
@@ -242,11 +250,17 @@ export function ReceiptDetail() {
                     <span className="text-xs text-slate-400">{h.at}</span>
                     <span className="font-medium">{actionLabel}</span>
                     <span className="text-sm text-slate-600">
-                      {FLOW_STAGE_LABELS[h.from]} → {FLOW_STAGE_LABELS[h.to]}
+                      {flowStageLabel(h.from, t)} → {flowStageLabel(h.to, t)}
                     </span>
-                    <span className="text-xs text-slate-500">操作人：{h.operator}</span>
+                    <span className="text-xs text-slate-500">
+                      {t("receiptDetail.operator")}
+                      {h.operator}
+                    </span>
                     {h.reason && (
-                      <span className="text-xs text-slate-500">备注：{h.reason}</span>
+                      <span className="text-xs text-slate-500">
+                        {t("receiptDetail.reason")}
+                        {h.reason}
+                      </span>
                     )}
                   </li>
                 );
@@ -261,7 +275,7 @@ export function ReceiptDetail() {
           列表（只有接样信息+流程历史），此处补最小记录行区块作为挂载面。 */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">检测数据</CardTitle>
+          <CardTitle className="text-base">{t("receiptDetail.testData")}</CardTitle>
         </CardHeader>
         <CardContent>
           {recordsLoading ? (
@@ -270,7 +284,7 @@ export function ReceiptDetail() {
             </div>
           ) : records.length === 0 ? (
             <div className="py-4 text-center text-sm text-slate-400">
-              （暂无检测记录）
+              {t("receiptDetail.noTestRecords")}
             </div>
           ) : (
             <div className="space-y-3">
@@ -278,7 +292,10 @@ export function ReceiptDetail() {
                 <div key={rec.id} className="border-t pt-2 first:border-t-0 first:pt-0">
                   <div className="text-sm">
                     <span className="font-mono text-xs">{rec.id}</span>
-                    <span className="ml-3 text-slate-500">参数：{rec.parameterCode}</span>
+                    <span className="ml-3 text-slate-500">
+                      {t("receiptDetail.param")}
+                      {rec.parameterCode}
+                    </span>
                   </div>
                   <CalcReproductionCard recordId={rec.id} />
                 </div>

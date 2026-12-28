@@ -41,38 +41,33 @@ import {
 } from "@/api/endpoints/summary/summary";
 import type { SummaryData } from "@/api/endpoints/model/summaryData";
 import type { DashboardStats } from "@/api/endpoints/model/dashboardStats";
+import { useI18n } from "@/i18n/use-i18n";
 
-const STATUS_LABEL: Record<string, string> = {
-  receiving: "接样",
-  task_assignment: "任务分配",
-  data_entry: "数据录入",
-  review: "审核",
-  approval: "批准",
-  issuance: "发放",
-  archived: "归档",
-  completed: "已完成",
-};
+const STATUS_CODES = new Set([
+  "receiving",
+  "task_assignment",
+  "data_entry",
+  "review",
+  "approval",
+  "issuance",
+  "archived",
+  "completed",
+]);
 
 // REQ-2026-017 I03/I04：与 nextjs SummaryPage 同款常量（key 顺序即漏斗段序）
-const FUNNEL_LABELS: Array<{
-  key: keyof DashboardStats["funnelByStage"];
-  label: string;
-}> = [
-  { key: "pending_collect", label: "待取样" },
-  { key: "received", label: "已收样" },
-  { key: "testing", label: "试验中" },
-  { key: "reporting", label: "报告编制" },
-  { key: "reviewing", label: "待审核" },
-  { key: "issued", label: "已签发" },
+const FUNNEL_KEYS: Array<keyof DashboardStats["funnelByStage"]> = [
+  "pending_collect",
+  "received",
+  "testing",
+  "reporting",
+  "reviewing",
+  "issued",
 ];
 
-const MATERIAL_LABELS: Array<{
-  key: keyof DashboardStats["qualifiedRateByMaterial"];
-  label: string;
-}> = [
-  { key: "concrete", label: "混凝土" },
-  { key: "rebar", label: "钢筋" },
-  { key: "sand", label: "砂石" },
+const MATERIAL_KEYS: Array<keyof DashboardStats["qualifiedRateByMaterial"]> = [
+  "concrete",
+  "rebar",
+  "sand",
 ];
 
 function pct(n: number): string {
@@ -85,6 +80,7 @@ function pct(n: number): string {
 // @entry M05.F01.I04 — 任务状态漏斗（REQ-2026-017，镜像 nextjs SummaryPage）
 // @entry M05.F01.I06 — 仪表盘统计基础端点 （ADR-0033 阶段二自后端仓 M05.F02.I01 改挂 F01）
 export function SummaryList() {
+  const { t } = useI18n();
   const [data, setData] = useState<SummaryData | null>(null);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -100,13 +96,13 @@ export function SummaryList() {
       summaryGetReportSummary({ categoryCode: categoryParam })
         .then((res) => setData(res.data ?? null))
         .catch((e: unknown) => {
-          setError(e instanceof Error ? e.message : "汇总加载失败");
+          setError(e instanceof Error ? e.message : t("dash.summaryLoadFailed"));
         }),
       summaryGetDashboardStats()
         .then((res) => setStats(res.data ?? null))
         .catch(() => undefined),
     ]).finally(() => setLoading(false));
-  }, [categoryCode]);
+  }, [categoryCode, t]);
 
   // B6 加载态：聚合 flag —— 汇总表 + 统计两个源任一未到且首载未出错时整页加载
   if (loading && !data && !error) return <PageLoading />;
@@ -115,26 +111,24 @@ export function SummaryList() {
     <div className="space-y-4" data-fn="M05.F01.I01">
       <Card>
         <CardHeader>
-          <CardTitle>报告汇总</CardTitle>
-          <CardDescription>
-            M05.F01 报告汇总表（按报告类别 categoryCode 过滤）
-          </CardDescription>
+          <CardTitle>{t("dash.summaryTitle")}</CardTitle>
+          <CardDescription>{t("dash.summaryDesc")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-end gap-3">
             <div>
-              <Label htmlFor="categoryCode">报告类别</Label>
+              <Label htmlFor="categoryCode">{t("dash.categoryLabel")}</Label>
               <Select value={categoryCode} onValueChange={setCategoryCode}>
                 <SelectTrigger id="categoryCode" className="w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ALL">全部</SelectItem>
-                  <SelectItem value="RC">建材检测（RC）</SelectItem>
-                  <SelectItem value="ST">主体结构（ST）</SelectItem>
-                  <SelectItem value="MT">钢结构（MT）</SelectItem>
-                  <SelectItem value="AD">建筑节能（AD）</SelectItem>
-                  <SelectItem value="ID">室内环境（ID）</SelectItem>
+                  <SelectItem value="ALL">{t("dash.category.all")}</SelectItem>
+                  <SelectItem value="RC">{t("dash.category.rc")}</SelectItem>
+                  <SelectItem value="ST">{t("dash.category.st")}</SelectItem>
+                  <SelectItem value="MT">{t("dash.category.mt")}</SelectItem>
+                  <SelectItem value="AD">{t("dash.category.ad")}</SelectItem>
+                  <SelectItem value="ID">{t("dash.category.id")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -147,7 +141,10 @@ export function SummaryList() {
           )}
 
           {!loading && data && data.rows.length === 0 ? (
-            <EmptyState title="暂无报告" description="该类别下还没有接样单" />
+            <EmptyState
+              title={t("dash.noReports")}
+              description={t("dash.noReportsDesc")}
+            />
           ) : data && data.rows.length > 0 ? (
             <Table>
               <TableHeader>
@@ -164,14 +161,15 @@ export function SummaryList() {
                       <TableCell key={c.key}>
                         {c.key === "flowStatus" ? (
                           <Badge variant="outline">
-                            {STATUS_LABEL[String(row[c.key] ?? "")] ??
-                              (String(row[c.key] ?? "") || "-")}
+                            {STATUS_CODES.has(String(row[c.key] ?? ""))
+                              ? t(`dash.status.${String(row[c.key])}`)
+                              : String(row[c.key] ?? "") || "-"}
                           </Badge>
                         ) : c.key === "result" ? (
                           row[c.key] === "qualified" ? (
-                            <Badge>合格</Badge>
+                            <Badge>{t("flow.result.pass")}</Badge>
                           ) : row[c.key] === "unqualified" ? (
-                            <Badge variant="destructive">不合格</Badge>
+                            <Badge variant="destructive">{t("flow.result.fail")}</Badge>
                           ) : (
                             "-"
                           )
@@ -187,7 +185,12 @@ export function SummaryList() {
           ) : null}
 
           <div className="text-sm text-muted-foreground">
-            {data ? `共 ${data.rows.length} 条 — ${data.summaryName}` : ""}
+            {data
+              ? t("dash.totalLine", {
+                  count: data.rows.length,
+                  name: data.summaryName,
+                })
+              : ""}
           </div>
         </CardContent>
       </Card>
@@ -196,25 +199,25 @@ export function SummaryList() {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3" data-fn="M05.F01.I02">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>合同数</CardDescription>
+            <CardDescription>{t("dash.contractCount")}</CardDescription>
             <CardTitle className="text-3xl">{stats?.contractCount ?? "-"}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>接样数</CardDescription>
+            <CardDescription>{t("dash.receiptCount")}</CardDescription>
             <CardTitle className="text-3xl">{stats?.receiptCount ?? "-"}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>样品数</CardDescription>
+            <CardDescription>{t("dash.sampleCount")}</CardDescription>
             <CardTitle className="text-3xl">{stats?.sampleCount ?? "-"}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>待办任务</CardDescription>
+            <CardDescription>{t("dash.pendingTaskCount")}</CardDescription>
             <CardTitle className="text-3xl text-amber-600">
               {stats?.pendingTaskCount ?? "-"}
             </CardTitle>
@@ -222,11 +225,21 @@ export function SummaryList() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>按状态分布</CardDescription>
+            <CardDescription>{t("dash.byStatus")}</CardDescription>
             <div className="text-sm space-y-1 pt-1">
-              <div>草稿：{stats?.reportCountByStatus.draft ?? 0}</div>
-              <div>审核中：{stats?.reportCountByStatus.reviewing ?? 0}</div>
-              <div>已发：{stats?.reportCountByStatus.issued ?? 0}</div>
+              <div>
+                {t("dash.draftCount", { count: stats?.reportCountByStatus.draft ?? 0 })}
+              </div>
+              <div>
+                {t("dash.reviewingCount", {
+                  count: stats?.reportCountByStatus.reviewing ?? 0,
+                })}
+              </div>
+              <div>
+                {t("dash.issuedCount", {
+                  count: stats?.reportCountByStatus.issued ?? 0,
+                })}
+              </div>
             </div>
           </CardHeader>
         </Card>
@@ -238,28 +251,31 @@ export function SummaryList() {
         data-testid="dashboard-metrics"
         className="space-y-3"
       >
-        <h2 className="text-base font-semibold">核心指标</h2>
+        <h2 className="text-base font-semibold">{t("dash.metricsTitle")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <MetricCard
             testid="metric-today-tests"
-            label="今日试验总数"
+            label={t("dash.todayTests")}
             value={stats?.todayTestCount ?? "—"}
-            unit="项"
+            unit={t("dash.unit")}
           />
           <MetricCard
             testid="metric-output"
-            label="报告产出量"
+            label={t("dash.reportOutput")}
             customValue={
               stats ? (
                 <div className="text-sm space-y-1" data-testid="metric-output-detail">
                   <div>
-                    已生成：<b>{stats.reportOutputByStatus.generated}</b>
+                    {t("dash.generated")}
+                    <b>{stats.reportOutputByStatus.generated}</b>
                   </div>
                   <div>
-                    待审核：<b>{stats.reportOutputByStatus.pending}</b>
+                    {t("dash.pendingReview")}
+                    <b>{stats.reportOutputByStatus.pending}</b>
                   </div>
                   <div>
-                    已签发：<b>{stats.reportOutputByStatus.issued}</b>
+                    {t("dash.issued")}
+                    <b>{stats.reportOutputByStatus.issued}</b>
                   </div>
                 </div>
               ) : (
@@ -269,15 +285,15 @@ export function SummaryList() {
           />
           <MetricCard
             testid="metric-qualified-rate"
-            label="检测合格率"
+            label={t("dash.qualifiedRate")}
             customValue={
               stats ? (
                 <ul className="text-sm space-y-1" data-testid="metric-qualified-detail">
-                  {MATERIAL_LABELS.map((m) => {
-                    const e = stats.qualifiedRateByMaterial[m.key];
+                  {MATERIAL_KEYS.map((key) => {
+                    const e = stats.qualifiedRateByMaterial[key];
                     return (
-                      <li key={m.key}>
-                        {m.label}：<b>{pct(e.rate)}</b>
+                      <li key={key}>
+                        {t(`dash.material.${key}`)}：<b>{pct(e.rate)}</b>
                         <span className="text-xs text-muted-foreground ml-1">
                           ({e.pass}/{e.total})
                         </span>
@@ -295,11 +311,11 @@ export function SummaryList() {
 
       {/* —— @entry M05.F01.I04 任务状态漏斗（REQ-2026-017，镜像 nextjs SummaryPage）—— */}
       <section data-fn="M05.F01.I04" data-testid="dashboard-funnel" className="space-y-3">
-        <h2 className="text-base font-semibold">试验任务状态</h2>
+        <h2 className="text-base font-semibold">{t("dash.funnelTitle")}</h2>
         {stats ? (
           <FunnelChart counts={stats.funnelByStage} />
         ) : (
-          <div className="text-sm text-muted-foreground">载入中…</div>
+          <div className="text-sm text-muted-foreground">{t("dash.loading")}</div>
         )}
       </section>
     </div>
@@ -341,46 +357,51 @@ function MetricCard({
 
 // ——— FunnelChart 子组件（REQ-2026-017 I04，水平条形 + 段计数 + 合计）———
 function FunnelChart({ counts }: { counts: DashboardStats["funnelByStage"] }) {
-  const total = FUNNEL_LABELS.reduce((acc, s) => acc + counts[s.key], 0);
+  const { t } = useI18n();
+  const total = FUNNEL_KEYS.reduce((acc, key) => acc + counts[key], 0);
   if (total === 0) {
     return (
       <Card>
         <CardContent className="text-sm text-muted-foreground" data-testid="funnel-empty">
-          当前无任务
+          {t("dash.noTasks")}
         </CardContent>
       </Card>
     );
   }
   // 漏斗视觉：按段比例画水平条，宽度逐段递减（与 nextjs 同款）
-  const stageCount = FUNNEL_LABELS.length;
+  const stageCount = FUNNEL_KEYS.length;
   return (
     <Card>
       <CardContent className="space-y-2" data-testid="funnel-bars">
-        {FUNNEL_LABELS.map((s, i) => {
-          const count = counts[s.key];
+        {FUNNEL_KEYS.map((key, i) => {
+          const count = counts[key];
           // 漏斗宽度：从 100% 线性递减到 50%（视觉漏斗感）
           const widthPct = 100 - (i * 50) / (stageCount - 1);
           const ratio = count / total;
           return (
             <div
-              key={s.key}
-              data-testid={`funnel-stage-${s.key}`}
+              key={key}
+              data-testid={`funnel-stage-${key}`}
               className="flex items-center gap-3"
             >
-              <div className="w-20 text-xs text-muted-foreground shrink-0">{s.label}</div>
+              <div className="w-20 text-xs text-muted-foreground shrink-0">
+                {t(`dash.stage.${key}`)}
+              </div>
               <div className="flex-1 h-7 bg-muted rounded relative overflow-hidden">
                 <div
                   className="h-full bg-blue-500 transition-all"
                   style={{ width: `${(ratio * widthPct).toFixed(2)}%` }}
                 />
                 <div className="absolute inset-0 flex items-center justify-end pr-2 text-xs tabular-nums">
-                  {count} 项
+                  {t("common.itemsCount", { count })}
                 </div>
               </div>
             </div>
           );
         })}
-        <div className="text-xs text-muted-foreground pt-1">合计 {total} 项</div>
+        <div className="text-xs text-muted-foreground pt-1">
+          {t("dash.total", { count: total })}
+        </div>
       </CardContent>
     </Card>
   );
