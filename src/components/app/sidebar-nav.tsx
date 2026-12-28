@@ -36,6 +36,8 @@ import { APP_VERSION } from "@/lib/app-meta";
 import { Separator } from "@/components/ui/separator";
 import { authGetMenus } from "@/api/endpoints/auth/auth";
 import type { MenuNode as ContractMenuNode } from "@/api/endpoints/model";
+import { DEFAULT_LOCALE } from "@/i18n/messages";
+import { getLocale } from "@/i18n/core";
 import { useI18n } from "@/i18n/use-i18n";
 
 // 与 saas 的 EffectiveMenuNode 对齐（手写，避免跨仓依赖）
@@ -473,7 +475,11 @@ const SAAS_APP_CODE = "lab-management";
  * 与 demo 兜底删除的家族语义一致）。
  *
  * 契约 MenuNode{id,label,path?,icon?,children?} 在此适配成本地渲染 MenuNode
- * （name/code/type/sortOrder），menus.ts 静态树与渲染层零改动。 */
+ * （name/code/type/sortOrder），menus.ts 静态树与渲染层零改动。
+ *
+ * B 案镜像波（2026-12-29，正典=lab-nextjs menus route Accept-Language 选键）：
+ * 非 default locale 透传 Accept-Language 头，后端按首主子标签选 en 孪生树；
+ * 默认 zh-CN 不带头（请求形状不变，与 withLocaleParam 非默认才带同口径）。 */
 export function useBackendMenus(): {
   data: MenuNode[] | null;
   loading: boolean;
@@ -485,7 +491,10 @@ export function useBackendMenus(): {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    authGetMenus()
+    const locale = getLocale();
+    authGetMenus(
+      locale === DEFAULT_LOCALE ? undefined : { headers: { "Accept-Language": locale } },
+    )
       .then((resp) => {
         if (cancelled) return;
         setData(resp.data.map(adaptContractMenu));
