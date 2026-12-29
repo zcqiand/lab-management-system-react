@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(gen-shared): **参考数据五语孪生契约扩面 regen（2026-12-29，refdata-i18n ①数据孪生 Task 7）**——shared 契约 66 处 `*I18n?: Record<string,string>` 孪生出参（inspection-dictionary/catalog/report-name/param-interface/calculation-method/technical-requirement/contract/sample/sample-receipt/test-record 十域），gen-shared regen 生成模型 +27 文件（I18n 孪生 DTO）改 27 文件，零意外 diff（只多 i18n）。marker 刷至 shared 0776e35。UI 接线（pickI18n）挂 Task 9 另批。兄弟仓同步清单：vue/angular/react-native 生成面同批、nextjs marker 同批、kotlin/android/harmonyos/swift/flutter/aspnetcore/springboot codegen 已先行同批。
+
 - feat(i18n): **菜单 i18n B 案镜像波——useBackendMenus Accept-Language 透传（2026-12-29，正典=lab-nextjs menus route）**——非 default locale 时 menus 请求透传 `Accept-Language: <locale>` 头，后端按首主子标签选 en 孪生树（`lab-management-en` 快照）；默认 zh-CN 不带头（请求形状不变，与 withLocaleParam 非默认才带同口径）。接线在 `useBackendMenus`（sidebar-nav.tsx）：`getLocale()` === DEFAULT_LOCALE ? 无 options : `{ headers: { "Accept-Language": locale } }`。TDD 红两例（en 头携带/默认无头，axios mock 捕获 config.headers），红证 L4 2026-12-29T02:27 → 出红区 → 实现。**plan 偏差注记**：静态回退树 en 化跳过——MENU_TREE 已无运行时消费方（demo 兜底删除后仅 sidebar-nav.dom.test 作渲染 fixture），en 化属死件工作。契约零改动。门 L0-L5 exit 0。兄弟仓同步清单：lab-vue（同批）/lab-angular（待办），后端七栈已先行同批。
 
 - chore(gen-shared): marker 刷至 shared 16d9ee3（2026-12-28 CT SSOT §3 staleness 收账）——本批 shared i18n 种子 B 案推进的机械连带，gen 复跑生成物零 diff，仅补 marker 同步账。
