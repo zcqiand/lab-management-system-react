@@ -1,7 +1,7 @@
 {
-  "api_synced_sha": "0776e358dce8a1d42aa5f9f4ba44e5a6735ae656",
-  "api_synced_at": "2026-12-29T11:15:25.730Z",
+  "api_synced_sha": "144f24d84f60662b141d19f378de54b66b9b4ffd",
+  "api_synced_at": "2026-12-29T16:53:18.195Z",
   "api_synced_cmd": "gen-shared.ts",
-  "shared_sha": "0776e358dce8a1d42aa5f9f4ba44e5a6735ae656",
+  "shared_sha": "144f24d84f60662b141d19f378de54b66b9b4ffd",
   "consumer_repo": "lab-management-system-react"
 }
