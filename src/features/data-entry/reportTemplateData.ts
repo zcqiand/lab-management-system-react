@@ -16,12 +16,24 @@ import {
   requirementsByGrade,
   type ReportTemplateSeedInput,
 } from "./reportTemplateSeed";
+import { getLocale } from "@/i18n/core";
+import { pickI18n } from "@/i18n/pick-i18n";
+
+// refdata-i18n ①数据孪生取值（Task 9 Step 3b）：locale 走 ambient getLocale()
+// （i18n core 单源，模态框不传参——台账 Ruling），组装时同步读取。
+function pickRnFullName(categoryCode: string): string {
+  const e = REPORT_FULL_NAME.get(categoryCode);
+  return e ? pickI18n(e.value, e.i18n, getLocale()) : "";
+}
 
 // B1 Phase3 Task 11：数据源 = bundle JSON → orval SDK 异步取数（initReportTemplateData）。
 // 未 init 时缓存为空 = 显式空态（模板路径 null → 「暂无报告模板」分支），不再吃 bundle 快照。
 
-/** RN → fullName 映射（报告标题占位符 {bgmc} 替换来源）。 */
-let REPORT_FULL_NAME = new Map<string, string>();
+/** RN → fullName 映射（报告标题占位符 {bgmc} 替换来源）。i18n=五语孪生（可空）。 */
+let REPORT_FULL_NAME = new Map<
+  string,
+  { value: string; i18n?: Record<string, string> }
+>();
 
 /**
  * 机构信息（M01.F01）——报告模板表头的检测单位信息。
@@ -244,7 +256,8 @@ export function assembleConcreteReport(input: AssembleInput): ConcreteReportData
 
   return {
     jgmc: org?.orgName ?? "",
-    bgmc: REPORT_FULL_NAME.get(receipt.categoryCode) ?? "",
+    // refdata-i18n ①数据孪生消费点：bgmc 经 pickI18n 按 locale 取值（缺键回退基列）
+    bgmc: pickRnFullName(receipt.categoryCode),
     // 两字段行：第一值补到 FIRST_VALUE_WIDTH（使第二标签列对齐），第二值补到 SECOND_VALUE_WIDTH（填满表格行宽）
     wtdw: padLine(receipt.clientUnit ?? "", FIRST_VALUE_WIDTH),
     bgbh: padLine(receipt.reportCode ?? "", SECOND_VALUE_WIDTH),
@@ -287,7 +300,13 @@ let RN_PARAMS: Array<{
   reportNameCode: string;
   inspectionParameterCode: string;
 }> = [];
-let PARAM_NAME = new Map<string, string>();
+let PARAM_NAME = new Map<string, { value: string; i18n?: Record<string, string> }>();
+
+/** 参数名 i18n 取值（报告 {mc} 填充与 mock 兜底共用；Task 9 Step 3b）。 */
+function pickParamName(code: string): string {
+  const e = PARAM_NAME.get(code);
+  return e ? pickI18n(e.value, e.i18n, getLocale()) : code;
+}
 let TEMPLATE_PATH_BY_CODE = new Map<string, string>();
 /** RN 原始行（extFields 补录判定用；契约已退役 ext_fields，live 后端不返回 → 恒空数组）。 */
 let REPORT_NAMES_RAW: Array<{
@@ -332,6 +351,8 @@ export interface ReportTemplateDataInput {
   reportNames?: ReadonlyArray<{
     code: string;
     fullName?: string | null;
+    /** refdata-i18n ①数据孪生：RN 全称五语译文（可空=未灌） */
+    fullNameI18n?: Record<string, string> | null;
     templatePath?: string | null;
     extFields?: ExtFieldDefLike[];
   }>;
@@ -354,7 +375,10 @@ export async function initReportTemplateData(
     REPORT_FULL_NAME = new Map(
       (input.reportNames ?? [])
         .filter((r) => r.fullName)
-        .map((r) => [r.code, r.fullName as string]),
+        .map((r) => [
+          r.code,
+          { value: r.fullName as string, i18n: r.fullNameI18n ?? undefined },
+        ]),
     );
     RN_PARAMS = [...(input.reportNameParameterLinks ?? [])];
     REPORT_NAMES_RAW = [...(input.reportNames ?? [])];
@@ -369,7 +393,12 @@ export async function initReportTemplateData(
       reportNamesListReportNameParameterLinks().then((r) => r.data.items ?? []),
     ]);
     REPORT_FULL_NAME = new Map(
-      names.filter((r) => !!r.fullName).map((r) => [r.code, r.fullName as string]),
+      names
+        .filter((r) => !!r.fullName)
+        .map((r) => [
+          r.code,
+          { value: r.fullName as string, i18n: r.fullNameI18n ?? undefined },
+        ]),
     );
     RN_PARAMS = links.map((l) => ({
       reportNameCode: l.reportNameCode,
@@ -382,7 +411,12 @@ export async function initReportTemplateData(
         .map((r) => [r.code, r.templatePath as string]),
     );
   }
-  PARAM_NAME = new Map(parametersList().map((p) => [p.code, p.name]));
+  PARAM_NAME = new Map(
+    parametersList().map((p) => [
+      p.code,
+      { value: p.name, i18n: p.nameI18n ?? undefined },
+    ]),
+  );
 }
 
 /** 参数轴结果表一行。 */
@@ -477,7 +511,7 @@ export function assembleReport(
     const req = requirementFor(pc);
     return {
       xh: String(i + 1),
-      mc: PARAM_NAME.get(pc) ?? pc,
+      mc: pickParamName(pc),
       jz: rec?.requirement ?? req.jz,
       jzByGrade: requirementsByGrade(pc),
       jcz: pickResultDisplay(rec?.result) ?? m.jcz,
@@ -563,7 +597,7 @@ function mockField(code: string, field: string): string {
       // 检测依据非技术要求：mock 无 per-param 检测标准 → 留空（—）。
       return "";
     case "mc":
-      return PARAM_NAME.get(code) ?? code;
+      return pickParamName(code);
     default:
       return "";
   }

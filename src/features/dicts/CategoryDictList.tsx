@@ -48,6 +48,7 @@ import type { UpdateCatalogEntryRequest } from "@/api/endpoints/model/updateCata
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
 import { useI18n } from "@/i18n/use-i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 
 const ENTITY_KEY: Record<
   CatalogEndpoint,
@@ -700,7 +701,7 @@ function SortableRow({
   onEdit: (item: CatalogRow) => void;
   onDelete: (item: CatalogRow) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({
       id: item.code,
@@ -735,8 +736,13 @@ function SortableRow({
       >
         {item.sortOrder ?? "-"}
       </span>
-      <span className="flex-1 truncate">{item.name}</span>
-      <span className="flex-1 text-gray-500 truncate text-xs">{item.remark ?? ""}</span>
+      <span className="flex-1 truncate">
+        {/* refdata-i18n ①数据孪生消费点：name/remark 经 pickI18n 按当前 locale 取值 */}
+        {pickI18n(item.name, item.nameI18n, locale)}
+      </span>
+      <span className="flex-1 text-gray-500 truncate text-xs">
+        {item.remark ? pickI18n(item.remark, item.remarkI18n, locale) : ""}
+      </span>
       <div className="space-x-2">
         <button
           onClick={() => onEdit(item)}

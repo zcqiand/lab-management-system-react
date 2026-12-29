@@ -84,6 +84,8 @@ import { ParameterStandardLinkDialog } from "@/features/inspection-capability/Pa
 import { SpecialtyObjectTree } from "@/features/inspection-capability/SpecialtyObjectTree";
 import type { TreeGroup } from "@/features/inspection-capability/SpecialtyObjectTree";
 import { PageLoading } from "@/components/app/page-loading";
+import { useI18n } from "@/i18n/use-i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 
 export type CapabilityResource = "specialties" | "objects" | "parameters" | "standards";
 
@@ -95,6 +97,7 @@ interface Props {
 interface ListItem {
   code: string;
   name: string;
+  nameI18n?: Record<string, string>;
   officialNo?: string;
   sortOrder?: number;
   enabled?: boolean;
@@ -102,6 +105,7 @@ interface ListItem {
   sourceType?: string;
   status?: string;
   unit?: string;
+  unitI18n?: Record<string, string>;
   version?: string;
 }
 
@@ -182,6 +186,7 @@ function toRow(
 // M06.F04.I02 标准 CRUD（行内 编辑/删除 按钮）
 // M06.F03.I02 参数↔标准关联（parameters 行内「关联标准」→ ParameterStandardLinkDialog）
 export function InspectionCapabilityList({ resource }: Props) {
+  const { locale } = useI18n();
   const [items, setItems] = useState<ListItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -643,7 +648,8 @@ export function InspectionCapabilityList({ resource }: Props) {
       <span key="code" className="font-mono text-xs">
         {item.code}
       </span>,
-      <span key="name">{item.name}</span>,
+      // refdata-i18n ①数据孪生消费点：name 列经 pickI18n 按当前 locale 取值
+      <span key="name">{pickI18n(item.name, item.nameI18n, locale)}</span>,
     ];
     if (resource === "specialties") {
       cells.push(<span key="officialNo">{item.officialNo ?? "-"}</span>);
@@ -676,7 +682,11 @@ export function InspectionCapabilityList({ resource }: Props) {
         ),
       );
     } else if (resource === "parameters") {
-      cells.push(<span key="unit">{item.unit ?? "-"}</span>);
+      cells.push(
+        <span key="unit">
+          {item.unit ? pickI18n(item.unit, item.unitI18n, locale) : "-"}
+        </span>,
+      );
       cells.push(
         <Badge key="src" variant={item.sourceType === "official" ? "default" : "outline"}>
           {item.sourceType === "official" ? "官方" : "自定义"}

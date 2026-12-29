@@ -40,6 +40,8 @@ import type { CreateParamInterfaceRequest } from "@/api/endpoints/model/createPa
 import type { UpdateParamInterfaceRequest } from "@/api/endpoints/model/updateParamInterfaceRequest";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
+import { useI18n } from "@/i18n/use-i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
 
@@ -70,6 +72,7 @@ function parseConfig(text: string): Record<string, unknown> | null | undefined {
 }
 
 export function ParamInterfaceList() {
+  const { locale } = useI18n();
   const [items, setItems] = useState<ParamInterface[]>([]);
   const [total, setTotal] = useState(0);
   const [keyword, setKeyword] = useState("");
@@ -248,7 +251,10 @@ export function ParamInterfaceList() {
                   className="border-t hover:bg-slate-50"
                 >
                   <td className="px-4 py-2 font-mono text-xs">{r.code}</td>
-                  <td className="px-4 py-2 text-xs">{r.name ?? "—"}</td>
+                  {/* refdata-i18n ①数据孪生消费点：name 经 pickI18n 按 locale 取值 */}
+                  <td className="px-4 py-2 text-xs">
+                    {r.name ? pickI18n(r.name, r.nameI18n, locale) : "—"}
+                  </td>
                   <td className="px-4 py-2 text-xs text-slate-500">{r.version}</td>
                   <td className="px-4 py-2 text-right">
                     <Button

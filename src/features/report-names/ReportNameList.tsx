@@ -40,6 +40,8 @@ import { ReportNamePreviewModal } from "@/features/inspection-capability/ReportN
 import type { InspectionReportName } from "@/api/endpoints/model/inspectionReportName";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
+import { useI18n } from "@/i18n/use-i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; code: string };
 
@@ -62,6 +64,7 @@ const EMPTY_BODY: ReportNameBody = {
 };
 
 export function ReportNameList() {
+  const { locale } = useI18n();
   const [items, setItems] = useState<InspectionReportName[]>([]);
   const [total, setTotal] = useState(0);
   const [keyword, setKeyword] = useState("");
@@ -225,8 +228,11 @@ export function ReportNameList() {
                   className="border-t hover:bg-slate-50"
                 >
                   <td className="px-4 py-2 font-mono text-xs">{r.code}</td>
-                  <td className="px-4 py-2">{r.name}</td>
-                  <td className="px-4 py-2">{r.fullName ?? "—"}</td>
+                  {/* refdata-i18n ①数据孪生消费点：name/fullName 经 pickI18n 按 locale 取值 */}
+                  <td className="px-4 py-2">{pickI18n(r.name, r.nameI18n, locale)}</td>
+                  <td className="px-4 py-2">
+                    {r.fullName ? pickI18n(r.fullName, r.fullNameI18n, locale) : "—"}
+                  </td>
                   <td className="px-4 py-2 font-mono text-xs">{r.templatePath ?? "—"}</td>
                   <td className="px-4 py-2 text-xs text-slate-500">{r.sortOrder}</td>
                   <td className="px-4 py-2 text-right">

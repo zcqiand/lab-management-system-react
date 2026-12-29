@@ -28,6 +28,8 @@ export const REQUIREMENT_GRADES = ["Ⅰ类", "Ⅱ类", "Ⅲ类"] as const;
 interface Parameter {
   code: string;
   name: string;
+  /** refdata-i18n ①数据孪生：五语译文（键=locale），可空=未灌译文（报告组装 pickI18n 消费） */
+  nameI18n?: Record<string, string>;
 }
 
 /** 9b per-test 注入形状：测试直接供数，不经 SDK/网络。 */

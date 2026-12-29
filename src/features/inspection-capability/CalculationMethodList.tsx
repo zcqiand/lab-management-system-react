@@ -58,6 +58,8 @@ import type { CalculationMethod } from "@/api/endpoints/model/calculationMethod"
 import type { CalculationAlgorithmType } from "@/api/endpoints/model/calculationAlgorithmType";
 import { PageLoading } from "@/components/app/page-loading";
 import { MarkdownRemark } from "@/components/app/markdown-remark";
+import { useI18n } from "@/i18n/use-i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 
 /** 行结构 = 契约 CalculationMethod（复合键寻址，无 id）。 */
 type CalcRule = CalculationMethod;
@@ -89,6 +91,7 @@ const EMPTY_FORM: Record<string, string> = {
 
 // @entry M06.F05.I01
 export function CalculationMethodList() {
+  const { locale } = useI18n();
   const [items, setItems] = useState<CalcRule[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -302,7 +305,13 @@ export function CalculationMethodList() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm">
-                      <MarkdownRemark text={row.remark ?? ""} className="text-sm" />
+                      {/* refdata-i18n ①数据孪生消费点：remark 经 pickI18n 按 locale 取值 */}
+                      <MarkdownRemark
+                        text={
+                          row.remark ? pickI18n(row.remark, row.remarkI18n, locale) : ""
+                        }
+                        className="text-sm"
+                      />
                     </TableCell>
                     <TableCell className="text-xs whitespace-nowrap">
                       <Button
