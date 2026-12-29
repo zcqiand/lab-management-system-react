@@ -18,3 +18,4 @@ export {
   t,
   withLocaleParam,
 } from "./core";
+export { dictVerdict } from "./dict-verdict";

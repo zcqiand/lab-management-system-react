@@ -7,6 +7,8 @@
 // 本地注册表同键算法仅保留给纯 node 测试路径；formulaInput 缺位（无 calc 行）
 // 时回退本地算法（数据面降级，不静默）。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { dictVerdict } from "@/i18n/dict-verdict";
+import { useI18n } from "@/i18n/use-i18n";
 import type { TestRecord } from "@/api/endpoints/model";
 import type {
   TechnicalRequirementRow as InspectionTechnicalRequirement,
@@ -97,12 +99,15 @@ function GenericParamCard({
   const reqOptions = techReqs.filter((r) => r.inspectionParameterCode === p.code);
   const inputVal = rec?.result ?? "";
   const reqVal = rec?.requirement ?? "";
+  const { locale } = useI18n();
   const passLabel = () => {
+    // verdict 闭集枚举走 ②UI 字典（refdata-i18n Task 12）；未知值回退原文
     if (!rec) return <span className="text-gray-400">未录入</span>;
+    const v = dictVerdict(rec.verdict ?? "", locale);
     if (rec.verdict === "合格" || rec.verdict === "符合")
-      return <span className="text-green-600">{rec.verdict}</span>;
+      return <span className="text-green-600">{v}</span>;
     if (rec.verdict === "不合格" || rec.verdict === "不符合")
-      return <span className="text-red-600">{rec.verdict}</span>;
+      return <span className="text-red-600">{v}</span>;
     return <span className="text-gray-400">未评定</span>;
   };
   return (

@@ -10,11 +10,14 @@ import { useState } from "react";
 import { calcGetCalcRecord } from "@/api/endpoints/calc/calc";
 import type { CalcEvaluationResult } from "@/api/endpoints/model";
 import { toApiError } from "@/api/http-client";
+import { dictVerdict } from "@/i18n/dict-verdict";
+import { useI18n } from "@/i18n/use-i18n";
 
 const NOT_FOUND_MSG = "该记录无适用计算方法";
 const UNREACHABLE = "计算服务不可达";
 
 export function CalcReproductionCard({ recordId }: { recordId: string }) {
+  const { locale } = useI18n();
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<CalcEvaluationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,7 +85,9 @@ export function CalcReproductionCard({ recordId }: { recordId: string }) {
               </div>
               <div>
                 判定：
-                <span className="font-medium text-gray-900">{data.verdict || "—"}</span>
+                <span className="font-medium text-gray-900">
+                  {dictVerdict(data.verdict ?? "", locale) || "—"}
+                </span>
               </div>
             </>
           )}
