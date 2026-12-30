@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- docs(i18n): **refdata-i18n 五语验收截图入正式区（2026-12-30，Task 14 Step 3 收尾补落，镜像 nextjs 同批）**——`docs/screenshots/i18n-<locale>-<page>.png` 30 张（五语 × 六页；slug 回退命名，工程设施无 fn ID）。来源=lab e2e `_work/refdata-i18n-tour/`。兄弟仓同步清单：vue/angular/nextjs 同批同形。
+
 - feat(i18n): **②UI 字典 dictVerdict——verdict 闭集枚举映射与组件接线（2026-12-30，refdata-i18n Task 12，react 正典仓）**——`src/i18n/inner-verdict-messages.ts`（verdict.pass/verdict.fail 六语：en Pass/Fail、de Bestanden/Nicht bestanden、es Conforme/No conforme、ja/zh 合格/不合格）+ `src/i18n/dict-verdict.ts`（`dictVerdict(value, locale)`：合格/符合→pass、不合格/不符合→fail 闭集映射，未知值——/空串/自由文本/未知 locale 原样回退不抛错，spec ② 已知边界）+ inner-messages 合并 + index 导出。接线：`DynamicFormRenderer` 结果徽章、`CalcReproductionCard` verdict 展示经 dictVerdict；flow_status 映射复用既有 `flowStageLabel`（flow.stage.* 六语目录，台账 Ruling：不另建重复键族）；未录入/未评定 zh 字面为 scope 外保持。TDD：`tests/lib/dict-verdict.test.ts` 3 例（红证 → 出红区 → 实现 3/3 绿）。门 L0-L5 exit 0。兄弟仓同步清单：vue/nextjs/angular/react-native 同结构镜像（本批另批）。
 
 - feat(i18n): **参考数据五语取值 P1b——pickI18n 内核件与业务面组件接线（2026-12-29，refdata-i18n ①数据孪生 Task 9 react 段补账）**——`src/i18n/pick-i18n.ts`（`pickI18n(value, i18n, locale)`：locale=zh-CN 取基列、非默认取 `i18n[locale]` 回退基列）+ 接线六组件：`CategoryDictList`/`CalculationMethodList`/`InspectionCapabilityList`/`ParamInterfaceList`/`ReportNameList` 列表列 label 取值、`reportTemplateData`（pickRnFullName，locale 走 ambient getLocale()，台账 Ruling 模态框不传参）。测试：`tests/lib/i18n/pick-i18n.test.ts` + `tests/features/data-entry/reportTemplateDataI18n.test.ts` + `tests/features/inspection-capability/refdataI18n.dom.test.tsx`。本段工作随 Task 9 批完成但当时未落仓 commit（suite gitlink d92d216 只入 angular/RN/nextjs），本 commit 补账。
