@@ -98,6 +98,9 @@ const receiptRow = {
   testCategoryI18n: { en: "Witness sampling" },
   sampleSource: "施工现场",
   sampleSourceI18n: { en: "Job site" },
+  // 收口收尾补钉：处理人展示面（bdf5216 同期漏点，sweep 补接）
+  assigneeName: "处理人丙",
+  assigneeNameI18n: { en: "Assignee C" },
   categoryCode: "RN01",
   contractId: "c-3",
   result: null,
@@ -147,10 +150,11 @@ describe("接样单详情 12 字段孪生接线（refdata-i18n en 残留收口�
       "Receiver C",
       "Witness sampling",
       "Job site",
+      "Assignee C",
     ]) {
       expect(screen.getByText(en)).toBeTruthy();
     }
-    for (const zh of ["工程项目丙", "委托单位丙", "见证人丙", "施工现场"]) {
+    for (const zh of ["工程项目丙", "委托单位丙", "见证人丙", "施工现场", "处理人丙"]) {
       expect(screen.queryByText(zh)).toBeNull();
     }
   });
@@ -176,6 +180,7 @@ describe("接样单详情 12 字段孪生接线（refdata-i18n en 残留收口�
       "收样员丙",
       "见证取样",
       "施工现场",
+      "处理人丙",
     ]) {
       expect(screen.getByText(zh)).toBeTruthy();
     }

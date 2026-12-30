@@ -89,6 +89,8 @@ const sampleRows = [
     structuralPart: "结构部位甲",
     structuralPartI18n: { en: "Structural part A" },
     representQuantity: "100",
+    // 收口收尾补钉：代表数量列（bdf5216 同期漏点，sweep 补接）
+    representQuantityI18n: { en: "Rep 100 t" },
   },
   {
     id: "sp-i18n-2",
@@ -136,6 +138,8 @@ describe("样品表孪生列接线（refdata-i18n en 残留收口⑤）", () => 
     expect(screen.getByText("Standard spec A")).toBeTruthy();
     expect(screen.getByText("Manufacturer A")).toBeTruthy();
     expect(screen.getByText("Structural part A")).toBeTruthy();
+    expect(screen.getByText("Rep 100 t")).toBeTruthy();
+    expect(screen.queryByText("100")).toBeNull();
     // 缺 en 键样品：回退基列（不跨语言）
     expect(screen.getByText("未灌译文规格")).toBeTruthy();
     expect(screen.getByText("生产厂家乙")).toBeTruthy();
@@ -155,6 +159,7 @@ describe("样品表孪生列接线（refdata-i18n en 残留收口⑤）", () => 
     expect(screen.getByText("标准规格甲")).toBeTruthy();
     expect(screen.getByText("生产厂家甲")).toBeTruthy();
     expect(screen.getByText("结构部位甲")).toBeTruthy();
+    expect(screen.getByText("100")).toBeTruthy();
     expect(screen.queryByText("Standard spec A")).toBeNull();
     expect(screen.queryByText("Manufacturer A")).toBeNull();
   });

@@ -207,7 +207,7 @@ export function ReceiptDetail() {
             {receipt.assigneeName && (
               <div>
                 <span className="text-slate-500">{t("receiptDetail.assignee")}</span>
-                {receipt.assigneeName}
+                {pickI18n(receipt.assigneeName, receipt.assigneeNameI18n, locale)}
               </div>
             )}
             {receipt.plannedTestDate && (

@@ -402,7 +402,10 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                     <td className="px-3 py-2">
                       {pickI18n(s.structuralPart, s.structuralPartI18n, locale) || "—"}
                     </td>
-                    <td className="px-3 py-2">{s.representQuantity ?? "—"}</td>
+                    <td className="px-3 py-2">
+                      {pickI18n(s.representQuantity, s.representQuantityI18n, locale) ||
+                        "—"}
+                    </td>
                     {!readOnly && (
                       <td className="px-3 py-2 text-right whitespace-nowrap">
                         <button

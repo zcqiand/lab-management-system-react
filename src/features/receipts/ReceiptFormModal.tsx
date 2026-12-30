@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { InlineLoading } from "@/components/app/inline-loading";
 import { useAuth } from "@/state/auth-context";
 import { SampleManagerModal } from "@/features/samples/SampleManagerModal";
+import { pickI18n } from "@/i18n/pick-i18n";
+import { useI18n } from "@/i18n/use-i18n";
 import type {
   Contract,
   InspectionParameter,
@@ -90,6 +92,9 @@ export function ReceiptFormModal({
     state.kind === "authenticated" || state.kind === "awaiting_tenant"
       ? state.value.user
       : null;
+  // refdata-i18n 孪生消费点（bdf5216 镜像批收尾）：合同下拉/预览行与字典
+  // 复选框展示面经 pickI18n 按 locale 取孪生值（表单预填值=数据面不接）
+  const { locale } = useI18n();
   // REQ-2026-040 T5：弹窗体数据区来源（报告名称/标准/参数）加载中——初始 true，
   // 三源落定（含各自 catch→空数组）才 false；标题与关闭/取消按钮不受门控。
   const [sourcesLoading, setSourcesLoading] = useState(true);
@@ -336,7 +341,7 @@ export function ReceiptFormModal({
             onChange={(e) => setter(toggleInList(list, e.target.value))}
           />
           <span>
-            {s.code} {s.name}
+            {s.code} {pickI18n(s.name, s.nameI18n, locale)}
           </span>
         </label>
       ))}
@@ -402,7 +407,8 @@ export function ReceiptFormModal({
                         <option value="">请选择合同</option>
                         {contracts.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.contractCode}　{c.projectName}
+                            {c.contractCode}
+                            {pickI18n(c.projectName, c.projectNameI18n, locale)}
                           </option>
                         ))}
                       </select>
@@ -429,7 +435,7 @@ export function ReceiptFormModal({
                       <option value="">请选择报告名称</option>
                       {reportNames.map((r) => (
                         <option key={r.code} value={r.code}>
-                          {r.name}
+                          {pickI18n(r.name, r.nameI18n, locale)}
                         </option>
                       ))}
                     </select>
@@ -441,12 +447,44 @@ export function ReceiptFormModal({
 
                 {contract && (
                   <div className="grid grid-cols-2 gap-3 text-xs text-gray-600 bg-gray-50 border rounded p-3">
-                    <div>工程名称：{contract.projectName}</div>
-                    <div>委托单位：{contract.clientUnit ?? "—"}</div>
-                    <div>建设单位：{contract.buildingUnit ?? "—"}</div>
-                    <div>监理单位：{contract.supervisorUnit ?? "—"}</div>
-                    <div>施工单位：{contract.constructionUnit ?? "—"}</div>
-                    <div>见证单位：{contract.witnessUnit ?? "—"}</div>
+                    <div>
+                      工程名称：
+                      {pickI18n(contract.projectName, contract.projectNameI18n, locale)}
+                    </div>
+                    <div>
+                      委托单位：
+                      {pickI18n(contract.clientUnit, contract.clientUnitI18n, locale) ||
+                        "—"}
+                    </div>
+                    <div>
+                      建设单位：
+                      {pickI18n(
+                        contract.buildingUnit,
+                        contract.buildingUnitI18n,
+                        locale,
+                      ) || "—"}
+                    </div>
+                    <div>
+                      监理单位：
+                      {pickI18n(
+                        contract.supervisorUnit,
+                        contract.supervisorUnitI18n,
+                        locale,
+                      ) || "—"}
+                    </div>
+                    <div>
+                      施工单位：
+                      {pickI18n(
+                        contract.constructionUnit,
+                        contract.constructionUnitI18n,
+                        locale,
+                      ) || "—"}
+                    </div>
+                    <div>
+                      见证单位：
+                      {pickI18n(contract.witnessUnit, contract.witnessUnitI18n, locale) ||
+                        "—"}
+                    </div>
                   </div>
                 )}
 
@@ -630,8 +668,8 @@ export function ReceiptFormModal({
                           }
                         />
                         <span>
-                          {p.name}
-                          {p.unit ? `（${p.unit}）` : ""}
+                          {pickI18n(p.name, p.nameI18n, locale)}
+                          {p.unit ? `（${pickI18n(p.unit, p.unitI18n, locale)}）` : ""}
                         </span>
                       </label>
                     ))}

@@ -9,7 +9,7 @@
 //   全部按 URL 路由到 fabricated 响应，零库写、与种子漂移解耦。
 //
 // 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
-import { describe, expect, beforeEach, afterEach } from "vitest";
+import { describe, expect, beforeEach, afterEach, it } from "vitest";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import axios from "axios";
 import { AxiosError } from "axios";
@@ -18,6 +18,7 @@ import { fnTest } from "../../fn";
 import { EntryModal } from "@/features/data-entry/DataEntryPage";
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 import type { Sample } from "@/api/endpoints/model/sample";
+import { DEFAULT_LOCALE, setLocale } from "@/i18n";
 
 const MOCK_RECEIPT: SampleReceipt = {
   id: "r-test",
@@ -433,4 +434,79 @@ describe("EntryModal 数据录入工作台锚点（统一保存/样品删除/刷
       expect(JSON.stringify(postBodies)).not.toContain("350");
     },
   );
+});
+
+// —— refdata-i18n en 残留收口收尾（bdf5216 镜像批补笔）：「当前样品」信息条
+// 孪生接线 sweep 补钉。信息条=展示面（样品名称/规格/厂家/部位/代表数量/
+// 样品数量/供销），经 pickI18n 按 locale 取孪生值；remark 无孪生字段不接。
+// 工程设施测试不挂 fn ID；密封 adapter 承接本文件全局 beforeEach。 ——
+describe("EntryModal 当前样品信息条孪生接线（bdf5216 镜像批补笔）", () => {
+  const SAMPLE_I18N: Sample = {
+    ...MOCK_SAMPLE,
+    sampleName: "钢筋样品",
+    sampleNameI18n: { en: "Steel sample A" },
+    specification: "规格甲",
+    specificationI18n: { en: "Spec A" },
+    manufacturer: "厂家甲",
+    manufacturerI18n: { en: "Maker A" },
+    structuralPart: "部位甲",
+    structuralPartI18n: { en: "Part A" },
+    representQuantity: "100",
+    representQuantityI18n: { en: "Rep 100 t" },
+    sampleQuantity: "3组",
+    sampleQuantityI18n: { en: "3 groups" },
+    supplyUnit: "供销甲",
+    supplyUnitI18n: { en: "Supplier A" },
+  };
+
+  afterEach(() => {
+    setLocale(DEFAULT_LOCALE);
+  });
+
+  it("locale=en：当前样品信息条渲染英文孪生，zh 基列不出现", async () => {
+    setLocale("en");
+    routes.push({
+      method: "get",
+      pattern: /\/api\/samples$/,
+      body: { items: [SAMPLE_I18N], total: 1 },
+    });
+    const { container } = render(
+      <EntryModal receipt={MOCK_RECEIPT} onClose={() => {}} />,
+    );
+    await waitFor(() => expect(screen.getAllByText("S-001").length).toBeGreaterThan(0));
+    const text = container.textContent ?? "";
+    expect(text).toContain("当前样品：");
+    for (const en of [
+      "Steel sample A",
+      "Spec A",
+      "Maker A",
+      "Part A",
+      "Rep 100 t",
+      "3 groups",
+      "Supplier A",
+    ]) {
+      expect(text, `en 孪生缺失: ${en}`).toContain(en);
+    }
+    for (const zh of ["钢筋样品", "规格甲", "厂家甲", "部位甲", "供销甲"]) {
+      expect(text, `zh 基列不应出现: ${zh}`).not.toContain(zh);
+    }
+  });
+
+  it("zh-CN：基列直出（孪生无 zh-CN 键天然回落）", async () => {
+    routes.push({
+      method: "get",
+      pattern: /\/api\/samples$/,
+      body: { items: [SAMPLE_I18N], total: 1 },
+    });
+    const { container } = render(
+      <EntryModal receipt={MOCK_RECEIPT} onClose={() => {}} />,
+    );
+    await waitFor(() => expect(screen.getAllByText("S-001").length).toBeGreaterThan(0));
+    const text = container.textContent ?? "";
+    for (const zh of ["钢筋样品", "规格甲", "厂家甲", "部位甲", "100", "3组", "供销甲"]) {
+      expect(text, `zh 基列缺失: ${zh}`).toContain(zh);
+    }
+    expect(text).not.toContain("Steel sample A");
+    expect(text).not.toContain("Spec A");
+  });
 });

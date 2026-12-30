@@ -38,6 +38,8 @@ import { resolveInterfaceByParam } from "./models/resolveInterfaceByParam";
 // models/rebar-mechanics.ts，react 仓该文件随 11 卡退役并入 algorithms）
 import { strengthsFromRecordResult } from "./models/algorithms";
 import { paramLabel, standardLabels } from "../receipts/detailLabels";
+import { pickI18n } from "@/i18n/pick-i18n";
+import { useI18n } from "@/i18n/use-i18n";
 import { useReportNameInterfaces } from "./models/reportNameInterface";
 import { parseFormSchema } from "./models/schema";
 import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calculation-methods/calculation-methods";
@@ -83,6 +85,11 @@ export function EntryModal({
   const [deleteTarget, setDeleteTarget] = useState<Sample | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [selectedId, setSelectedId] = useState<string>("");
+  // refdata-i18n 孪生消费点（bdf5216 镜像批收尾 sweep）：「当前样品」信息条
+  // 展示面经 pickI18n 按 locale 取孪生值（remark 无孪生字段不接）
+  const { locale } = useI18n();
+  const pi18n = (v?: string | null, tw?: Record<string, string> | null) =>
+    pickI18n(v, tw, locale);
   // dirty 缓冲必须按 (sampleId, parameterCode) 联合键存——否则切换样品时
   // 前一样品的输入会被错误归到当前样品的 saveAll，导致跨样品数据串台。
   const [inputs, setInputs] = useState<Record<string, string>>({}); // key=`${sid}#${code}` -> 输入
@@ -594,25 +601,46 @@ export function EntryModal({
                       </div>
                       <div className="text-xs text-gray-500 leading-relaxed">
                         当前样品：<b>{selectedSample.sampleCode ?? "—"}</b>
-                        {selectedSample.sampleName &&
-                          ` / 样品名称：${selectedSample.sampleName}`}
+                        {pi18n(
+                          selectedSample.sampleName,
+                          selectedSample.sampleNameI18n,
+                        ) &&
+                          ` / 样品名称：${pi18n(selectedSample.sampleName, selectedSample.sampleNameI18n)}`}
                         {selectedSample.brand && ` / 牌号：${selectedSample.brand}`}
                         {selectedSample.model && ` / 型号：${selectedSample.model}`}
-                        {selectedSample.specification &&
-                          ` / 规格：${selectedSample.specification}`}
+                        {pi18n(
+                          selectedSample.specification,
+                          selectedSample.specificationI18n,
+                        ) &&
+                          ` / 规格：${pi18n(selectedSample.specification, selectedSample.specificationI18n)}`}
                         {selectedSample.grade && ` / 等级：${selectedSample.grade}`}
-                        {selectedSample.manufacturer &&
-                          ` / 厂家：${selectedSample.manufacturer}`}
-                        {selectedSample.structuralPart &&
-                          ` / 部位：${selectedSample.structuralPart}`}
-                        {selectedSample.representQuantity &&
-                          ` / 代表数量：${selectedSample.representQuantity}`}
-                        {selectedSample.sampleQuantity &&
-                          ` / 样品数量：${selectedSample.sampleQuantity}`}
+                        {pi18n(
+                          selectedSample.manufacturer,
+                          selectedSample.manufacturerI18n,
+                        ) &&
+                          ` / 厂家：${pi18n(selectedSample.manufacturer, selectedSample.manufacturerI18n)}`}
+                        {pi18n(
+                          selectedSample.structuralPart,
+                          selectedSample.structuralPartI18n,
+                        ) &&
+                          ` / 部位：${pi18n(selectedSample.structuralPart, selectedSample.structuralPartI18n)}`}
+                        {pi18n(
+                          selectedSample.representQuantity,
+                          selectedSample.representQuantityI18n,
+                        ) &&
+                          ` / 代表数量：${pi18n(selectedSample.representQuantity, selectedSample.representQuantityI18n)}`}
+                        {pi18n(
+                          selectedSample.sampleQuantity,
+                          selectedSample.sampleQuantityI18n,
+                        ) &&
+                          ` / 样品数量：${pi18n(selectedSample.sampleQuantity, selectedSample.sampleQuantityI18n)}`}
                         {selectedSample.batchNumber &&
                           ` / 批号：${selectedSample.batchNumber}`}
-                        {selectedSample.supplyUnit &&
-                          ` / 供销：${selectedSample.supplyUnit}`}
+                        {pi18n(
+                          selectedSample.supplyUnit,
+                          selectedSample.supplyUnitI18n,
+                        ) &&
+                          ` / 供销：${pi18n(selectedSample.supplyUnit, selectedSample.supplyUnitI18n)}`}
                         {selectedSample.arrivalDate &&
                           ` / 进场：${selectedSample.arrivalDate}`}
                         {selectedSample.samplingDate &&
