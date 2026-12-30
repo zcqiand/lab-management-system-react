@@ -37,6 +37,7 @@ import type { Contract } from "@/api/endpoints/model/contract";
 import type { ContractStatus } from "@/api/endpoints/model/contractStatus";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { useI18n } from "@/i18n/use-i18n";
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
@@ -54,7 +55,7 @@ const EMPTY_BODY: ContractBody = {
 };
 
 export function ContractsList() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [items, setItems] = useState<Contract[]>([]);
   const [total, setTotal] = useState(0);
   const [status, setStatus] = useState("");
@@ -230,9 +231,16 @@ export function ContractsList() {
                   className="border-t hover:bg-slate-50"
                 >
                   <td className="px-4 py-2 font-mono text-xs">{c.contractCode}</td>
-                  <td className="px-4 py-2">{c.projectName}</td>
-                  <td className="px-4 py-2">{c.clientUnit}</td>
-                  <td className="px-4 py-2">{c.witness}</td>
+                  {/* refdata-i18n 孪生消费点：三列经 pickI18n 按 locale 取值 */}
+                  <td className="px-4 py-2">
+                    {pickI18n(c.projectName, c.projectNameI18n, locale)}
+                  </td>
+                  <td className="px-4 py-2">
+                    {pickI18n(c.clientUnit, c.clientUnitI18n, locale)}
+                  </td>
+                  <td className="px-4 py-2">
+                    {pickI18n(c.witness, c.witnessI18n, locale)}
+                  </td>
                   <td className="px-4 py-2">
                     <StatusBadge status={c.status} />
                   </td>

@@ -26,6 +26,7 @@ import type {
   SampleReceipt,
 } from "@/api/endpoints/model";
 import { ACT_BY_STAGE, FLOW_STAGE_ORDER, flowStageLabel } from "./flow-stages";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { useI18n } from "@/i18n/use-i18n";
 
 const PAGE_SIZE = 10;
@@ -123,7 +124,7 @@ export function FlowStagePage({
   viewDataFn,
   actionDataFn,
 }: FlowStagePageProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { state } = useAuth();
   // react 适配②：operator 取登录态（authenticated / awaiting_tenant 两态带
   // user；id/username 二选一）；缺失不兜底字面量（ADR-0019）——
@@ -460,9 +461,12 @@ export function FlowStagePage({
                     <td className="px-4 py-2 whitespace-nowrap">{r.commissionCode}</td>
                     <td className="px-4 py-2 whitespace-nowrap">{r.reportCode ?? "—"}</td>
                     <td className="px-4 py-2 whitespace-nowrap">
-                      {r.testCategory ?? "—"}
+                      {/* refdata-i18n 孪生消费点：两列经 pickI18n 按 locale 取值 */}
+                      {pickI18n(r.testCategory, r.testCategoryI18n, locale) || "—"}
                     </td>
-                    <td className="px-4 py-2 whitespace-nowrap">{r.receivedBy}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      {pickI18n(r.receivedBy, r.receivedByI18n, locale)}
+                    </td>
                     {extraColumns.map((c) => (
                       <td key={c.header} className="px-4 py-2">
                         {c.render(r)}

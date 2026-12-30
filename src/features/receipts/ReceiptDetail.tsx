@@ -20,6 +20,7 @@ import { samplesListSamples } from "@/api/endpoints/samples/samples";
 import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-records";
 import type { SampleReceipt } from "@/api/endpoints/model/sampleReceipt";
 import { flowStageLabel } from "@/lib/flow-labels";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { useI18n } from "@/i18n/use-i18n";
 import { ReportPreviewModal } from "@/features/data-entry/ReportPreviewModal";
 import { CalcReproductionCard } from "@/features/calc/CalcReproductionCard";
@@ -33,7 +34,7 @@ interface RecordRow {
 }
 
 export function ReceiptDetail() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [receipt, setReceipt] = useState<SampleReceipt | null>(null);
@@ -129,47 +130,51 @@ export function ReceiptDetail() {
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.projectName")}</span>
-              {receipt.projectName ?? "—"}
+              {/* refdata-i18n 孪生消费点：详情 12 字段经 pickI18n 按 locale 取值 */}
+              {pickI18n(receipt.projectName, receipt.projectNameI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.clientUnit")}</span>
-              {receipt.clientUnit ?? "—"}
+              {pickI18n(receipt.clientUnit, receipt.clientUnitI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.buildingUnit")}</span>
-              {receipt.buildingUnit ?? "—"}
+              {pickI18n(receipt.buildingUnit, receipt.buildingUnitI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.supervisorUnit")}</span>
-              {receipt.supervisorUnit ?? "—"}
+              {pickI18n(receipt.supervisorUnit, receipt.supervisorUnitI18n, locale) ||
+                "—"}
             </div>
             <div>
               <span className="text-slate-500">
                 {t("receiptDetail.constructionUnit")}
               </span>
-              {receipt.constructionUnit ?? "—"}
+              {pickI18n(receipt.constructionUnit, receipt.constructionUnitI18n, locale) ||
+                "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.witnessUnit")}</span>
-              {receipt.witnessUnit ?? "—"}
+              {pickI18n(receipt.witnessUnit, receipt.witnessUnitI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.witness")}</span>
-              {receipt.witness ?? "—"}
+              {pickI18n(receipt.witness, receipt.witnessI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.inspector")}</span>
-              {receipt.inspector ?? "—"}
+              {pickI18n(receipt.inspector, receipt.inspectorI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">
                 {t("receiptDetail.samplingLocation")}
               </span>
-              {receipt.samplingLocation ?? "—"}
+              {pickI18n(receipt.samplingLocation, receipt.samplingLocationI18n, locale) ||
+                "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.receivedBy")}</span>
-              {receipt.receivedBy}
+              {pickI18n(receipt.receivedBy, receipt.receivedByI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.reportCategory")}</span>
@@ -177,11 +182,11 @@ export function ReceiptDetail() {
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.testCategory")}</span>
-              {receipt.testCategory}
+              {pickI18n(receipt.testCategory, receipt.testCategoryI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.sampleSource")}</span>
-              {receipt.sampleSource}
+              {pickI18n(receipt.sampleSource, receipt.sampleSourceI18n, locale) || "—"}
             </div>
             <div>
               <span className="text-slate-500">{t("receiptDetail.contractId")}</span>

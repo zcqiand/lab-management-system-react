@@ -760,19 +760,22 @@ export function InspectionCapabilityList({ resource }: Props) {
       if (resource === "objects") {
         treeGroups.push({
           code: s.code,
-          name: s.name,
+          // refdata-i18n 孪生消费点：树分组名经 pickI18n 按 locale 取值
+          name: pickI18n(s.name, s.nameI18n, locale),
           total: members.length,
           leaves: [],
         });
       } else {
         const leaves = members.map((o) => ({
           code: o.code,
-          name: o.name,
+          // refdata-i18n 孪生消费点：树叶名经 pickI18n（缺键回基列）
+          name: pickI18n(o.name, o.nameI18n, locale),
           count: paramCounts[o.code] ?? 0,
         }));
         treeGroups.push({
           code: s.code,
-          name: s.name,
+          // refdata-i18n 孪生消费点：树分组名经 pickI18n 按 locale 取值
+          name: pickI18n(s.name, s.nameI18n, locale),
           total: leaves.reduce((sum, l) => sum + l.count, 0),
           leaves,
         });
@@ -781,7 +784,8 @@ export function InspectionCapabilityList({ resource }: Props) {
     if (resource === "parameters" && unlinked.length > 0) {
       const leaves = unlinked.map((o) => ({
         code: o.code,
-        name: o.name,
+        // refdata-i18n 孪生消费点：「未分类」叶名同接（缺键回基列）
+        name: pickI18n(o.name, o.nameI18n, locale),
         count: paramCounts[o.code] ?? 0,
       }));
       treeGroups.push({
@@ -842,7 +846,8 @@ export function InspectionCapabilityList({ resource }: Props) {
                     <SelectItem value="_all">全部专项</SelectItem>
                     {specialtyOptions.map((s) => (
                       <SelectItem key={s.code} value={s.code}>
-                        {s.name}
+                        {/* refdata-i18n 孪生消费点：筛选下拉经 pickI18n */}
+                        {pickI18n(s.name, s.nameI18n, locale)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -863,7 +868,8 @@ export function InspectionCapabilityList({ resource }: Props) {
                     <SelectItem value="_all">全部项目</SelectItem>
                     {objectOptions.map((o) => (
                       <SelectItem key={o.code} value={o.code}>
-                        {o.name}
+                        {/* refdata-i18n 孪生消费点：筛选下拉经 pickI18n */}
+                        {pickI18n(o.name, o.nameI18n, locale)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1062,7 +1068,8 @@ export function InspectionCapabilityList({ resource }: Props) {
                       <SelectItem value="_none">未选择</SelectItem>
                       {specialtyOptions.map((s) => (
                         <SelectItem key={s.code} value={s.code}>
-                          {s.code} {s.name}
+                          {/* refdata-i18n 孪生消费点：表单下拉经 pickI18n */}
+                          {s.code} {pickI18n(s.name, s.nameI18n, locale)}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -20,6 +20,8 @@ import { parseFormSchema } from "@/features/data-entry/models/schema";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { pickI18n } from "@/i18n/pick-i18n";
+import { useI18n } from "@/i18n/use-i18n";
 
 interface Props {
   receipt: SampleReceipt;
@@ -105,6 +107,7 @@ const emptyForm = {
  * 返回 AxiosResponse 包装，取 .data.items。
  */
 export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props) {
+  const { locale } = useI18n();
   const [category, setCategory] = useState<InspectionReportName | null>(null);
   // 标题栏拖拽（2026-11-18 用户需求）——外层主弹窗 + 内层新建/编辑样品弹窗各一份；
   // inline 嵌入形态不参与拖拽。最大化/恢复（2026-11-27 用户需求）两弹窗独立状态。
@@ -382,13 +385,23 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                     <td className="px-3 py-2">{s.sampleCode}</td>
                     <td className="px-3 py-2">
                       <div>
-                        {[s.specification, s.model, s.grade, s.brand]
+                        {/* refdata-i18n 孪生消费点：规格列经 pickI18n 按 locale 取值 */}
+                        {[
+                          pickI18n(s.specification, s.specificationI18n, locale),
+                          s.model,
+                          s.grade,
+                          s.brand,
+                        ]
                           .filter(Boolean)
                           .join(" / ") || "—"}
                       </div>
                     </td>
-                    <td className="px-3 py-2">{s.manufacturer ?? "—"}</td>
-                    <td className="px-3 py-2">{s.structuralPart ?? "—"}</td>
+                    <td className="px-3 py-2">
+                      {pickI18n(s.manufacturer, s.manufacturerI18n, locale) || "—"}
+                    </td>
+                    <td className="px-3 py-2">
+                      {pickI18n(s.structuralPart, s.structuralPartI18n, locale) || "—"}
+                    </td>
                     <td className="px-3 py-2">{s.representQuantity ?? "—"}</td>
                     {!readOnly && (
                       <td className="px-3 py-2 text-right whitespace-nowrap">
