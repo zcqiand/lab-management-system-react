@@ -135,7 +135,7 @@
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:1977 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:1253 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:6133 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:4031 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:5215 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:1037 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:2104 (annot)"
       ],
@@ -167,8 +167,10 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/components/backend-menus.dom.test.tsx::en locale：请求携带 Accept-Language: en（后端选 en 孪生树）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/components/backend-menus.dom.test.tsx::失败：抛错上抛，不静默回退静态 MENU_TREE（demo 兜底已删）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/components/backend-menus.dom.test.tsx::成功：/api/auth/menus 契约树适配为本地渲染树（有子节点=group）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/components/backend-menus.dom.test.tsx::默认 zh-CN：不带 Accept-Language 头（请求形状不变，默认无头全兼容）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/components/sidebar-nav.dom.test.tsx::侧边栏按菜单树下发渲染：锚点 + 分组 + 页面项",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/components/sidebar-nav.dom.test.tsx::菜单项是可点按钮，点击触发导航回调",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:2081 (annot)",
@@ -264,7 +266,7 @@
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:1343 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:1784 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:2687 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:2790 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:2807 (annot)",
         "output\\lab-management-system-contract-test\\tests\\param-interfaces.test.ts:1339 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1488 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:1611 (annot)",
@@ -294,7 +296,7 @@
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:3989 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:8707 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3413 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3215 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5868 (annot)",
         "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:2599 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2346 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:4508 (annot)",
@@ -1443,7 +1445,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/dicts/categoryDictPages.dom.test.tsx::规格维护：新建按钮开弹窗",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:4138 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3631 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:7564 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:5199 (annot)"
       ],
       "entry": [
@@ -1526,7 +1528,7 @@
       "designs": [],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:4860 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4055 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:9027 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:7938 (annot)"
       ],
       "entry": []
@@ -1871,7 +1873,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4488 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:9460 (annot)"
       ],
       "entry": []
     },
@@ -1954,7 +1956,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/parameterStandardLink.dom.test.tsx::toggle：未关联标准 GB 12952-2011 → POST 后按钮翻「解除关联」",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/parameterStandardLink.dom.test.tsx::关联弹窗：列出标准 + 已关联态（IP-0001 已关联 GB 175-2023，种子真数据穿透）",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4947 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:9919 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityList.tsx",
@@ -1989,7 +1991,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5863 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:10835 (annot)"
       ],
       "entry": []
     },
@@ -2052,7 +2054,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/endpoints-smoke.test.ts::inspection standard create endpoint generated",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/inspection-capability/inspectionCapabilityPages.dom.test.tsx::F04 新建按钮存在 + 标准编码列显示（种子锚 GB 175-2023）",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5405 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:10377 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityList.tsx"
