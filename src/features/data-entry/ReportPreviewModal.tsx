@@ -15,9 +15,10 @@ import {
   initReportTemplateData,
   resolveTemplateCode,
   templatePathFor,
-  type OrgInfo,
   type PrintTemplateManifestItem,
 } from "./reportTemplateData";
+import { ORG_INFO, type OrgInfo } from "./org-info";
+import { useI18n } from "@/i18n/use-i18n";
 import { PDF_TEMPLATES } from "@/data/templates/manifests";
 import { env } from "@/lib/env";
 import { TOKEN_STORAGE_KEYS } from "@/api/contracts";
@@ -106,6 +107,7 @@ async function assertPrintOk(res: Response): Promise<void> {
 async function renderPdfViaPrintService(opts: {
   basename: string;
   flat: Record<string, unknown>;
+  locale: string;
   isCancelled: () => boolean;
 }): Promise<Blob | null> {
   const manifestRes = await printFetch("/api/print/templates");
@@ -135,7 +137,9 @@ async function renderPdfViaPrintService(opts: {
 
   const renderRes = await printFetch("/api/print/render", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // Accept-Language：print 侧按头选模板语种（六语化批 2026-12-31 镜像波，
+    // 正典=lab-nextjs v0.4.0-20261231；仅 render 步带，templates/schema 不带）
+    headers: { "Content-Type": "application/json", "Accept-Language": opts.locale },
     body: JSON.stringify({ templateCode, fields }),
   });
   await assertPrintOk(renderRes);
@@ -171,6 +175,7 @@ async function renderPreview({
   samples,
   records,
   org,
+  locale,
   receipt: rcpt,
   setPdfBlobUrl,
   isCancelled,
@@ -179,6 +184,7 @@ async function renderPreview({
   samples: Sample[];
   records: TestRecord[];
   org: OrgInfo | null;
+  locale: string;
   receipt: SampleReceipt;
   setPdfBlobUrl: (url: string) => void;
   isCancelled: () => boolean;
@@ -206,6 +212,7 @@ async function renderPreview({
   const blob = await renderPdfViaPrintService({
     basename,
     flat: flat as Record<string, unknown>,
+    locale,
     isCancelled,
   });
   if (isCancelled() || !blob) return;
@@ -216,6 +223,8 @@ async function renderPreview({
  *  模板面（版式/AcroForm）归 print 仓 TemplateRegistry；前端只装数据。
  *  当前报告类别无模板或未登记时，显式提示。 */
 export function ReportPreviewModal({ open, receipt, onClose }: Props) {
+  // locale（六语化批 2026-12-31 镜像波）：render AL 头与 ORG_INFO 机构栏随 UI 语种
+  const { locale } = useI18n();
   // 打印专用 iframe（PDF 分支）：随 pdfUrl 挂载，打印钮分流到 contentWindow.print()
   const printIframeRef = useRef<HTMLIFrameElement>(null);
   const [loading, setLoading] = useState(false);
@@ -273,7 +282,6 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         }
         setNoTemplate(false);
         // 样品并发拉取；检测记录按样品归集（见 recordsOfSamples）。
-        // 机构信息：契约无 org-info 端点（GAP），org 恒 null，模板机构字段留空。
         const samples = await samplesListSamples({
           receiptId: receipt.id,
           page: 1,
@@ -282,7 +290,9 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           .then((r) => r.data.items ?? [])
           .catch(() => [] as Sample[]);
         const records = await recordsOfSamples(samples.map((s) => s.id));
-        const org: OrgInfo | null = null;
+        // per-locale 机构信息（六语化批 2026-12-31 镜像波）：报告头机构栏随 UI
+        // 语种出对应译名，替换原 org=null 恒空缺口（真源=lab-nextjs org-info.ts）。
+        const org: OrgInfo = ORG_INFO[locale];
 
         // 类别级扩展属性补录决策：当前类别若有 extFields 且首个样品未覆盖，
         // 弹窗先开；保存后再继续渲染。
@@ -309,6 +319,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           samples,
           records,
           org,
+          locale,
           receipt,
           setPdfBlobUrl,
           isCancelled: () => cancelled,
@@ -326,7 +337,9 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
       // 防 blob 泄漏（下一次渲染会 createObjectURL 新 URL）
       revokePdfUrl();
     };
-  }, [open, receipt, reloadTick, revokePdfUrl, setPdfBlobUrl]);
+    // locale 入 deps：弹窗开着切语种 → 预览整链重跑（AL 头与 org 六语同步翻语，
+    // 不留旧语预览）——六语化批 2026-12-31 镜像波，正典=lab-nextjs
+  }, [open, receipt, reloadTick, locale, revokePdfUrl, setPdfBlobUrl]);
 
   // 补录提交：合并 ext → 调 PUT /api/samples/:id/ext → 用合并后的 samples 重新渲染。
   async function handleExtSubmit(mergedExt: Record<string, string>): Promise<void> {
@@ -339,13 +352,14 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
       setLoading(true);
       await samplesUpdateSampleExt(target.id, { ext: mergedExt });
       const updatedSamples: Sample[] = [{ ...target, ext: mergedExt }];
-      // 重新拉一次该样品的 records（org 契约无端点，恒 null——见 run() 注释）。
+      // 重新拉一次该样品的 records；org 同样 per-locale（见 run() 注释）。
       const records = await recordsOfSamples(updatedSamples.map((s) => s.id));
       await renderPreview({
         categoryCode: receipt.categoryCode,
         samples: updatedSamples,
         records,
-        org: null,
+        org: ORG_INFO[locale],
+        locale,
         receipt,
         setPdfBlobUrl,
         isCancelled: () => false,
