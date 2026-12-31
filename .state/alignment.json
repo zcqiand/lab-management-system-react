@@ -1332,6 +1332,9 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::标题栏拖拽：pointer 按下移动后面板施加 translate 位移（cursor-move 头）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::登记面内（110）但 print manifest 无登记：显式「模板未登记」（print 登记面是第二道门）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::试点模板：三步链直连 print → 渲染 iframe（blob URL），render 载荷带 templateCode 且 Bearer 透传",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/reportPreviewLocale.dom.test.tsx::setLocale('en') 后开弹窗：AL 头 en 且 jgmc 为英文机构名",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/reportPreviewLocale.dom.test.tsx::弹窗开着切 en：预览整链重跑，第二次 render 带新头与新 jgmc（locale 入 deps）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/data-entry/reportPreviewLocale.dom.test.tsx::默认 zh-CN：render 请求带 Accept-Language: zh-CN 且 jgmc 为中文机构名；templates/schema 不带该头",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-react/tests/features/receipts/receiptDetail.dom.test.tsx::接样单详情：报告预览按钮开弹窗"
       ],
       "entry": [
