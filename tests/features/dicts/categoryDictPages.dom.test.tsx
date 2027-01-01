@@ -98,6 +98,25 @@ describe("M04.F06-F09 码表维护 4 页", () => {
     );
   }
 
+  /** 「新建」按钮点击验效：同 clickDeleteAndAwaitDialog 的吸收形状。rules 直连
+   *  refetch 重门控瞬窗里 findByRole 拿到的按钮可随门控卸载成游离节点——
+   *  fireEvent 打在游离节点上 React 根委托收不到，弹窗原地不开（CI 真链路
+   *  三连红实证，红面 4→1→2 漂移=典型竞态）。每轮看弹窗 h3 是否出现，没出现
+   *  就（重）找（重）点，弹窗开了才放行标题断言；锚不变（标题精确匹配）。 */
+  async function clickNewAndAwaitModal(expectedTitle: string) {
+    await waitFor(
+      async () => {
+        if (document.querySelector("h3") === null) {
+          fireEvent.click(
+            await screen.findByRole("button", { name: "新建" }, { timeout: 10_000 }),
+          );
+        }
+        expect(document.querySelector("h3")?.textContent).toBe(expectedTitle);
+      },
+      { timeout: 30_000 },
+    );
+  }
+
   fnTest(
     ["M04.F06.I01"],
     "型号维护：渲染标题 + 检测项目树 + 默认选中项目下列表（真库穿透）",
@@ -170,7 +189,7 @@ describe("M04.F06-F09 码表维护 4 页", () => {
   fnTest(
     ["M04.F06.I02"],
     "型号维护：新建按钮开弹窗（检测项目/名称/备注表单）",
-    { timeout: 45_000 },
+    { timeout: 90_000 },
     async () => {
       render(
         <CategoryDictList
@@ -180,15 +199,7 @@ describe("M04.F06-F09 码表维护 4 页", () => {
         />,
       );
       await waitForTree();
-      // 数据源 rules 直连后主列表装载窗口可观测（PageLoading 挡交互）：
-      // findByRole 轮询吸收装载窗，锚不变（REQ-2026-044 批②）。
-      fireEvent.click(
-        await screen.findByRole("button", { name: "新建" }, { timeout: 30_000 }),
-      );
-      await waitFor(() => {
-        const h3 = document.querySelector("h3");
-        expect(h3?.textContent).toBe("新建型号");
-      });
+      await clickNewAndAwaitModal("新建型号");
       expect(screen.getByText("检测项目", { selector: "label" })).toBeTruthy();
     },
   );
@@ -210,7 +221,7 @@ describe("M04.F06-F09 码表维护 4 页", () => {
     },
   );
 
-  fnTest(["M04.F07.I02"], "规格维护：新建按钮开弹窗", { timeout: 45_000 }, async () => {
+  fnTest(["M04.F07.I02"], "规格维护：新建按钮开弹窗", { timeout: 90_000 }, async () => {
     render(
       <CategoryDictList
         endpoint="/specifications"
@@ -219,15 +230,7 @@ describe("M04.F06-F09 码表维护 4 页", () => {
       />,
     );
     await waitForTree();
-    // 数据源 rules 直连后主列表装载窗口可观测（PageLoading 挡交互）：
-    // findByRole 轮询吸收装载窗，锚不变（REQ-2026-044 批②）。
-    fireEvent.click(
-      await screen.findByRole("button", { name: "新建" }, { timeout: 30_000 }),
-    );
-    await waitFor(() => {
-      const h3 = document.querySelector("h3");
-      expect(h3?.textContent).toBe("新建规格");
-    });
+    await clickNewAndAwaitModal("新建规格");
   });
 
   fnTest(
@@ -247,20 +250,12 @@ describe("M04.F06-F09 码表维护 4 页", () => {
     },
   );
 
-  fnTest(["M04.F08.I02"], "等级维护：新建按钮开弹窗", { timeout: 45_000 }, async () => {
+  fnTest(["M04.F08.I02"], "等级维护：新建按钮开弹窗", { timeout: 90_000 }, async () => {
     render(
       <CategoryDictList endpoint="/grades" title="等级维护" createDataFn="M04.F08.I02" />,
     );
     await waitForTree();
-    // 数据源 rules 直连后主列表装载窗口可观测（PageLoading 挡交互）：
-    // findByRole 轮询吸收装载窗，锚不变（REQ-2026-044 批②）。
-    fireEvent.click(
-      await screen.findByRole("button", { name: "新建" }, { timeout: 30_000 }),
-    );
-    await waitFor(() => {
-      const h3 = document.querySelector("h3");
-      expect(h3?.textContent).toBe("新建等级");
-    });
+    await clickNewAndAwaitModal("新建等级");
   });
 
   fnTest(
@@ -280,20 +275,12 @@ describe("M04.F06-F09 码表维护 4 页", () => {
     },
   );
 
-  fnTest(["M04.F09.I02"], "牌号维护：新建按钮开弹窗", { timeout: 45_000 }, async () => {
+  fnTest(["M04.F09.I02"], "牌号维护：新建按钮开弹窗", { timeout: 90_000 }, async () => {
     render(
       <CategoryDictList endpoint="/brands" title="牌号维护" createDataFn="M04.F09.I02" />,
     );
     await waitForTree();
-    // 数据源 rules 直连后主列表装载窗口可观测（PageLoading 挡交互）：
-    // findByRole 轮询吸收装载窗，锚不变（REQ-2026-044 批②）。
-    fireEvent.click(
-      await screen.findByRole("button", { name: "新建" }, { timeout: 30_000 }),
-    );
-    await waitFor(() => {
-      const h3 = document.querySelector("h3");
-      expect(h3?.textContent).toBe("新建牌号");
-    });
+    await clickNewAndAwaitModal("新建牌号");
   });
 
   fnTest(
