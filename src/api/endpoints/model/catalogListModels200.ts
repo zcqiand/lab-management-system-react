@@ -8,9 +8,9 @@ import type { InspectionModel } from "./inspectionModel";
 
 export type CatalogListModels200 = {
   items: InspectionModel[];
-  /** 当前实现仅回显，不切片：参照实现返回全量，无分页语义。 */
+  /** 通用分页参数；具体语义以各 op 级 @doc 为准。 */
   page: number;
-  /** 当前实现仅回显，不切片。 */
+  /** 通用分页参数；具体语义以各 op 级 @doc 为准。 */
   pageSize: number;
   total: number;
 };

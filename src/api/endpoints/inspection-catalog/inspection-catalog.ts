@@ -42,7 +42,7 @@ import type {
 } from ".././model";
 
 /**
- * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+ * 分页 1 基切片：page 缺省 1；pageSize 缺省=total（缺省返回全量不切片），显式传入正整数才按页切片。
  */
 export const catalogListBrands = (
   params?: CatalogListBrandsParams,
@@ -401,7 +401,7 @@ export const useCatalogDeleteBrand = <
   return useMutation(mutationOptions, queryClient);
 };
 /**
- * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+ * 分页 1 基切片：page 缺省 1；pageSize 缺省=total（缺省返回全量不切片），显式传入正整数才按页切片。
  */
 export const catalogListGrades = (
   params?: CatalogListGradesParams,
@@ -760,7 +760,7 @@ export const useCatalogDeleteGrade = <
   return useMutation(mutationOptions, queryClient);
 };
 /**
- * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+ * 分页 1 基切片：page 缺省 1；pageSize 缺省=total（缺省返回全量不切片），显式传入正整数才按页切片。
  */
 export const catalogListModels = (
   params?: CatalogListModelsParams,
@@ -1119,7 +1119,7 @@ export const useCatalogDeleteModel = <
   return useMutation(mutationOptions, queryClient);
 };
 /**
- * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+ * 分页 1 基切片：page 缺省 1；pageSize 缺省=total（缺省返回全量不切片），显式传入正整数才按页切片。
  */
 export const catalogListSpecs = (
   params?: CatalogListSpecsParams,
