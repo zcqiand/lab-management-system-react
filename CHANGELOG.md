@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **shared 5.147 分页 @doc 校准镜像（2027-01-01，shared 0888649）**：gen-shared regen
+  生成物（op/model 描述注释面漂移，纯描述零线格式）；shared 侧通用 `Page<T>` 中性化 +
+  切片域 8 op 语义落定见 shared CHANGELOG 正典条。
+
+
 - fix(test): **dict 新建点击验效吸收——CI 真链路重门控瞬窗空打根修（2027-01-01，tag v0.3.39-20261231 CI 三连红实付）**——`tests/features/dicts/categoryDictPages.dom.test.tsx` 四处「新建按钮开弹窗」测试（M04.F06/F07/F08/F09.I02）原为裸 `fireEvent.click(findByRole(...))`：rules 直连 refetch 重门控瞬窗里拿到的按钮可随门控卸载成游离节点，点击空打弹窗不开（红面 4→1→2 漂移=竞态指纹）。修法照本文件 5.74 先例 `clickDeleteAndAwaitDialog` 同形状：新增 `clickNewAndAwaitModal(expectedTitle)` 验效 helper（没点开就重找重点，弹窗 h3 标题精确匹配才放行，锚不放宽），四处替换；四测试 timeout 45s→90s（waitForTree 30s+验效轮询 30s 最坏叠加预算，I04 删除族 180s 先例同族）。组件零改动。本地单文件 21/21 绿+全门 L0-L5 exit 0。
 
 - feat(print-al): **报告预览链 Accept-Language + ORG_INFO 六语镜像（2026-12-31，四仓镜像波②，正典=lab-nextjs 六语化批 v0.4.0-20261231，vue 仓 a596e5a 同波①）**——①print render 请求始终带 `Accept-Language: <当前 UI locale>`（zh-CN 也带，与 nextjs 逐字节同形；仅 render 步带，templates/schema 两步不带），print 侧按头选模板语种；②机构信息 `ORG_INFO: Record<Locale, OrgInfo>` 六语常量（`src/features/data-entry/org-info.ts`，nextjs 逐字拷贝仅 import 行适配 `@/i18n/messages`；zh-CN=原单例值逐字保真，译名用户批 2026-12-31），`ReportPreviewModal` 机构栏随 UI 语种出对应译名，替换原 `org = null` 恒空缺口；locale 入 effect deps（弹窗开着切语种整链重跑）。接线：`renderPdfViaPrintService`/`renderPreview` 链参数加 `locale`，两调用点（主渲染 + ext 补录重渲）传 `ORG_INFO[locale]`。测试 `tests/features/data-entry/reportPreviewLocale.dom.test.tsx` 3 例 red-first（fnTest M03.F09.I03；AL 头捕获仅 render 分支 + templates/schema 键面无外溢断言 + 开窗切语种二渲断言；**测试卫生教训**（vue 仓同款）：locale 入 deps 后未卸载的组件会在下用例 setLocale 时重跑渲染污染共享捕获数组——afterEach 必须 unmount 本文件全部 render 返回的 unmount，否则③首渲计数污染）。phase lock 二轮在案：首轮红证后出红，绿区跑绿时发现测试 stub 自身抄漏（schema 分支漏 push nonRenderHeaderKeys）——按「测试返工配方」回退实现→修测试→L4 重取真红（红证 2027-01-01T04:36:00+0800）→出红→恢复实现→3/3+既有 pdfPreviewModal 11/11 绿→全门 L0-L5 exit 0。契约零改动（print 侧上批已钉），兄弟仓同步清单：angular/flutter 两仓镜像待办。
