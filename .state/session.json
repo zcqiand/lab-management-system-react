@@ -1,23 +1,19 @@
 {
-  "schema": 1,
-  "project": "lab-management-system-react",
-  "updated_at": "2026-12-28",
-  "current_task": "六语登录镜像波 + 内页波 R-A~R-D1 收官落账（5b40610，59 文件，门 L0-L5 exit 0）；erp/crm 剔除消费端回放本仓零命中（无 erp/crm 字面量）",
+  "current_task": "菜单五语发版缺口批（2027-01-02 人批六后端）：5/6 落地探活过，laravel 卡腾讯镜像 567 待自愈 rerun",
   "done": [
-    "登录波（2026-12-26）：零依赖 i18n 内核 src/i18n/{messages,core,index,use-i18n}.ts + language-switcher.tsx；LoginPage t() 化 key+params 即时重译；SSO callback ?locale= 落地（state 校验后）+ authorize withLocaleParam 随行；测试 21 例；phase lock 合规；全门 L0-L5 exit 0",
-    "内页波 R-A/R-B/R-C/R-D1（2026-12-27）：inner-common/shell/dict/contracts/flow/task-report/dashboard/receipt-list/receipt-detail 词目录×6 语合并进 messages.ts；接线壳层 12 组件 + 字典四页 + CategoryDictList + ContractsList + flowStageLabel + FlowStagePage + 4 报告页 + TaskAssignmentList + SummaryList + ReceiptsList + ReceiptDetail；inner 测试 16 例；各波 phase lock L4 红证合规",
-    "2026-12-28 收官落账：全量 vitest 复跑 361/361（首跑 dataEntryPageServerEval 负载假红隔离复跑过定性非真红）+ 全门 L0-L5 exit 0 → commit 5b40610（59 文件 +4688/-471）；CHANGELOG [Unreleased] 已带五波全记录与兄弟仓同步清单",
-    "erp/crm 剔除（2026-12-28 人裁 shared cc7e9a4）消费端回放：本仓全树 grep 零 erp/crm 字面量命中，无需回放"
+    "六后端 tag 全推：go v0.2.9 / django v0.1.4 / kotlin v0.2.6 / laravel v0.2.8 / rails v0.1.16 / fastapi v0.1.10（均 20270102，轻量 tag，menu 五语修复上 prod）",
+    "CI 落地 5/6 绿 + prod 探活：go/kotlin/rails 域根 302、fastapi 307、django /health 200（django 一发红=Docker Hub digest 瞬断 rerun 即绿）",
+    "laravel 三连败定性=腾讯 composer 镜像持续性 567（dist URL 烘在 lock，CI 换源无效；181 行 567/轮）；指纹已落 deploy-chain-fingerprints",
+    "此前本日：swift 11b12ca/RN ceaf151+03b6a2c 补交推送、rules gen-shared prettier 时序修复 1dd73b5（regen 零 diff+门绿）、三项旧挂账全清偿（aspnetcore --force 实为已清偿）"
   ],
-  "next": [
-    "lab-vue / lab-angular 镜像波 gate + commit（lab-vue 已 14 文件在飞、lab-angular 在 feat/ui-review-batch1 分支）",
-    "lab-react 内页波后续域：R-D2 收样表单/样品域、R-E 检测能力域、R-F 数据录入域（词条正典=lab-nextjs inner-*-messages.ts）",
-    "移动栈内页镜像；跨仓共享 i18n SSOT 升格 shared 需人批",
-    "Phase 2 参考数据 code→label 翻译挂账；提交/推送待人裁"
-  ],
-  "open_questions": [
-    "六仓 i18n 内核同构复制是否升格 shared 生成物需人裁"
-  ],
-  "dont": "负载假红禁改断言（隔离复跑定性）；i18n 默认语言不追加 ?locale=；?locale= 非法值忽略不 throw；Phase 1 只译 UI chrome，禁翻测试/演示数据/契约字面量；新增 UI 文案必须走 t() 且六语键集合对齐；写测试文件自动入 red 区；内联拼接键 en/de/es 值尾带空格、zh/ja 全角冒号不补",
-  "last_gate_passed_at": "2026-12-28 (L0-L5 全绿, 361/361)"
+  "next": "第一步=腾讯镜像自愈后 `gh run rerun 53167205735 -R zcqiand/lab-management-system-laravel`（tag v0.2.8-20270102 在架，rerun 即发版）→ 盯守 → laravel prod 探活（探活路径先查 deploy 脚本，如 django 是 /health）→ 本批 6/6 收官",
+  "open_questions": [],
+  "dont": [
+    "laravel CI test/contract-baseline 红≠代码红：先 grep 567——腾讯镜像 URL 烘在 composer.lock dist url，composer.json 无 repositories 覆盖点，CI 侧 composer config 换源无效；真换源=lock 重写须人批+saas-laravel 同步+新 tag",
+    "gh run view/log 偶发 TLS handshake timeout 空结果——重查即可，勿当 run 消失；盯守脚本空查询要当 pending 别 break",
+    "PowerShell 5.1 提交 CJK message 回显 mojibake=显示层伪影，git log + gh api 双验即可",
+    "挂账先核实现状：session/摘要里的「待人裁」项可能已被顺手清偿（rules prettier、aspnetcore --force 双实证）",
+    "跑 gate 不前置 anaconda3 PATH 会得 L4 假红（python 3.10 缺 tomllib）；禁双根 mypy_path",
+    "验证脚本复用补丁常量：exec 加载会连带执行脚本主体写盘——常量抽独立文件（ADR-0044 补录教训）"
+  ]
 }
